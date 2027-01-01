@@ -1,4 +1,4 @@
-.md# GawaiTrans
+# GawaiTrans
 
 Aplikasi web statis GawaiTrans (Travel • Taxi • Charter • Wisata & Kargo) untuk Pontianak dan sekitarnya, berisi dua PWA terpisah:
 
