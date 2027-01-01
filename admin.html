@@ -572,7 +572,23 @@
                     </div>
 
                     <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
-                        <h3 class="font-extrabold text-sm text-slate-900">Moderasi Ulasan & Saran Pelanggan</h3>
+                        <div class="flex flex-wrap items-start justify-between gap-3">
+                            <div class="min-w-0">
+                                <h3 class="font-extrabold text-sm text-slate-900">Ulasan, Kritik &amp; Saran Pelanggan</h3>
+                                <p class="text-xs text-slate-500 mt-1 leading-relaxed">
+                                    Edit nama, kategori, rating, tanggal, dan pesan langsung di kolomnya. Tombol <strong>Simpan &amp; Publish</strong> langsung menayangkan perubahan di website.
+                                </p>
+                            </div>
+                            <button type="button" onclick="addReviewEntry()" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-4 py-2.5 rounded-xl shrink-0 transition">
+                                <i class="fa-solid fa-plus mr-1"></i> Tambah Ulasan
+                            </button>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button type="button" data-review-filter="all" onclick="setAdminReviewFilter('all')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-600">Semua</button>
+                            <button type="button" data-review-filter="ulasan" onclick="setAdminReviewFilter('ulasan')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-600">Ulasan</button>
+                            <button type="button" data-review-filter="kritik" onclick="setAdminReviewFilter('kritik')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-600">Kritik &amp; Saran</button>
+                            <span id="admin-review-count" class="text-[11px] font-semibold text-slate-400 sm:ml-auto"></span>
+                        </div>
                         <div id="admin-reviews-list" class="space-y-2.5"></div>
                     </div>
                 </section>
@@ -781,6 +797,7 @@
         }
 
         function persistAndSync(msg) {
+            appState.reviews = appState.reviews.filter(r => String(r.name || '').trim() && String(r.message || '').trim());
             appState = GT.saveState(appState, 'owner');
             refreshStatsAndHeader();
             schedulePublish();
@@ -1553,23 +1570,160 @@
             persistAndSync('Halaman Info berhasil diperbarui!');
         }
 
+        let adminReviewFilter = 'all';
+        const ADMIN_REVIEW_CATEGORIES = ['Ulasan Perjalanan', 'Kritik & Saran', 'Layanan Paket Wisata', 'Pengiriman Barang'];
+
+        function setAdminReviewFilter(filter) {
+            adminReviewFilter = filter;
+            renderReviewsList();
+        }
+
+        function isKritikSaran(review) {
+            return String((review && review.category) || '') === 'Kritik & Saran';
+        }
+
+        function formatReviewDate(review) {
+            const stored = review && String(review.date || '').trim();
+            if (stored) return stored;
+            return new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+        }
+
+        function reviewCategoryOptions(current) {
+            const esc = GT.escapeHtml;
+            const list = !current || ADMIN_REVIEW_CATEGORIES.includes(current)
+                ? ADMIN_REVIEW_CATEGORIES
+                : [...ADMIN_REVIEW_CATEGORIES, current];
+            return list.map(c => `<option value="${esc(c)}"${c === current ? ' selected' : ''}>${esc(c)}</option>`).join('');
+        }
+
+        function reviewRatingOptions(current) {
+            const rating = Math.max(1, Math.min(5, Number(current) || 5));
+            return [5, 4, 3, 2, 1].map(v =>
+                `<option value="${v}"${v === rating ? ' selected' : ''}>${'★'.repeat(v)}${'☆'.repeat(5 - v)} (${v}/5)</option>`
+            ).join('');
+        }
+
         function renderReviewsList() {
             const esc = GT.escapeHtml;
             const box = document.getElementById('admin-reviews-list');
-            if (!appState.reviews.length) {
-                box.innerHTML = `<div class="text-xs text-slate-400 italic">Belum ada ulasan.</div>`;
+            if (!box) return;
+
+            document.querySelectorAll('[data-review-filter]').forEach(btn => {
+                const active = btn.getAttribute('data-review-filter') === adminReviewFilter;
+                btn.className = active
+                    ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white'
+                    : 'px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200';
+            });
+
+            const countEl = document.getElementById('admin-review-count');
+            if (countEl) {
+                const kritikTotal = appState.reviews.filter(isKritikSaran).length;
+                countEl.textContent = `${appState.reviews.length} ulasan • ${kritikTotal} kritik & saran`;
+            }
+
+            const rows = appState.reviews
+                .map((review, idx) => ({ review, idx }))
+                .filter(({ review }) => {
+                    if (adminReviewFilter === 'kritik') return isKritikSaran(review);
+                    if (adminReviewFilter === 'ulasan') return !isKritikSaran(review);
+                    return true;
+                });
+
+            if (!rows.length) {
+                box.innerHTML = `<div class="text-xs text-slate-400 italic">Belum ada ulasan pada kategori ini.</div>`;
                 return;
             }
-            box.innerHTML = appState.reviews.map((r, idx) => `
-                <div class="flex items-start justify-between gap-3 bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs">
-                    <div>
-                        <div class="font-bold text-slate-900">${esc(r.name)} <span class="text-amber-500 ml-1">${'★'.repeat(Math.max(1, Math.min(5, Number(r.rating) || 5)))}</span></div>
-                        <div class="text-[10px] text-slate-400">${esc(r.category)} • ${esc(r.date)}</div>
-                        <p class="text-slate-700 mt-1">${esc(r.message)}</p>
+
+            box.innerHTML = rows.map(({ review, idx }) => `
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            ${isKritikSaran(review) ? 'Kritik & Saran' : 'Ulasan'} #${idx + 1}
+                        </span>
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" onclick="saveReviewEdit(${idx})" class="bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold px-3 py-1.5 rounded-lg transition">
+                                <i class="fa-solid fa-cloud-arrow-up mr-1"></i> Simpan &amp; Publish
+                            </button>
+                            <button type="button" onclick="deleteReviewEntry(${idx})" aria-label="Hapus ulasan nomor ${idx + 1}" class="text-red-600 hover:bg-red-100 px-2.5 py-1.5 rounded-lg transition">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </div>
                     </div>
-                    <button type="button" onclick="appState.reviews.splice(${idx},1); persistAndSync('Ulasan dihapus.'); renderReviewsList();" class="text-red-600 hover:bg-red-100 px-2 py-1 rounded-lg shrink-0"><i class="fa-solid fa-trash"></i></button>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <div>
+                            <label for="adm-rev-name-${idx}" class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Nama</label>
+                            <input id="adm-rev-name-${idx}" type="text" value="${esc(review.name || '')}" placeholder="Nama pelanggan" class="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-xs font-semibold text-slate-800 outline-none focus:ring-2 focus:ring-emerald-500">
+                        </div>
+                        <div>
+                            <label for="adm-rev-category-${idx}" class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Kategori</label>
+                            <select id="adm-rev-category-${idx}" class="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-xs font-semibold text-slate-800 outline-none focus:ring-2 focus:ring-emerald-500">
+                                ${reviewCategoryOptions(String(review.category || ''))}
+                            </select>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label for="adm-rev-rating-${idx}" class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Rating</label>
+                            <select id="adm-rev-rating-${idx}" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-2 text-xs font-bold text-amber-600 outline-none focus:ring-2 focus:ring-emerald-500">
+                                ${reviewRatingOptions(review.rating)}
+                            </select>
+                        </div>
+                        <div>
+                            <label for="adm-rev-date-${idx}" class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Tanggal</label>
+                            <input id="adm-rev-date-${idx}" type="text" value="${esc(formatReviewDate(review))}" placeholder="10 Des 2026" class="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-xs font-semibold text-slate-800 outline-none focus:ring-2 focus:ring-emerald-500">
+                        </div>
+                    </div>
+                    <div>
+                        <label for="adm-rev-message-${idx}" class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Pesan Ulasan / Kritik &amp; Saran</label>
+                        <textarea id="adm-rev-message-${idx}" rows="2" class="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-700 outline-none focus:ring-2 focus:ring-emerald-500">${esc(review.message || '')}</textarea>
+                    </div>
                 </div>
             `).join('');
+        }
+
+        function saveReviewEdit(idx) {
+            const review = appState.reviews[idx];
+            if (!review) return;
+            const name = document.getElementById(`adm-rev-name-${idx}`).value.trim();
+            const message = document.getElementById(`adm-rev-message-${idx}`).value.trim();
+            if (!name || !message) {
+                GT.showToast('Nama dan pesan ulasan wajib diisi.', 'warning');
+                return;
+            }
+            appState.reviews[idx] = {
+                ...review,
+                name,
+                category: document.getElementById(`adm-rev-category-${idx}`).value,
+                rating: Number(document.getElementById(`adm-rev-rating-${idx}`).value) || 5,
+                date: document.getElementById(`adm-rev-date-${idx}`).value.trim() || formatReviewDate(review),
+                message
+            };
+            persistAndSync('Ulasan tersimpan & langsung dipublikasikan.');
+            renderReviewsList();
+        }
+
+        function deleteReviewEntry(idx) {
+            const review = appState.reviews[idx];
+            if (!review) return;
+            const label = isKritikSaran(review) ? 'kritik & saran' : 'ulasan';
+            if (!confirm(`Hapus ${label} dari ${review.name || 'pelanggan ini'}?`)) return;
+            appState.reviews.splice(idx, 1);
+            persistAndSync('Ulasan dihapus & website diperbarui.');
+            renderReviewsList();
+        }
+
+        function addReviewEntry() {
+            appState.reviews.unshift({
+                id: Date.now(),
+                name: '',
+                category: adminReviewFilter === 'kritik' ? 'Kritik & Saran' : 'Ulasan Perjalanan',
+                rating: 5,
+                date: formatReviewDate(null),
+                message: ''
+            });
+            renderReviewsList();
+            const nameInput = document.getElementById('adm-rev-name-0');
+            if (nameInput) nameInput.focus();
         }
 
         // PUBLISH, BACKUP & SECURITY
