@@ -107,6 +107,9 @@
                 <button type="button" onclick="switchOwnerTab('hotel')" data-otab="hotel" class="otab-desk w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2.5 hover:bg-slate-800 text-slate-300">
                     <i class="fa-solid fa-hotel w-4"></i> Hotel & Promo Traveloka
                 </button>
+                <button type="button" onclick="switchOwnerTab('promo')" data-otab="promo" class="otab-desk w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2.5 hover:bg-slate-800 text-slate-300">
+                    <i class="fa-solid fa-percent w-4"></i> Kode Promo
+                </button>
                 <button type="button" onclick="switchOwnerTab('orders')" data-otab="orders" class="otab-desk w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2.5 hover:bg-slate-800 text-slate-300">
                     <i class="fa-solid fa-ticket w-4"></i> Pesanan & Resi
                     <span id="sidebar-orders-badge" class="ml-auto bg-amber-400 text-slate-950 text-[10px] font-extrabold px-1.5 py-0.5 rounded-full">0</span>
@@ -169,6 +172,7 @@
                     <button type="button" onclick="switchOwnerTab('charter')" data-otab="charter" class="otab-mob shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700">Charter</button>
                     <button type="button" onclick="switchOwnerTab('tours')" data-otab="tours" class="otab-mob shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700">Wisata</button>
                     <button type="button" onclick="switchOwnerTab('hotel')" data-otab="hotel" class="otab-mob shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700">Hotel & Promo</button>
+                <button type="button" onclick="switchOwnerTab('promo')" data-otab="promo" class="otab-mob shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700">Kode Promo</button>
                     <button type="button" onclick="switchOwnerTab('orders')" data-otab="orders" class="otab-mob shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700">Pesanan</button>
                     <button type="button" onclick="switchOwnerTab('info')" data-otab="info" class="otab-mob shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700">Info & Ulasan</button>
                     <button type="button" onclick="switchOwnerTab('publish')" data-otab="publish" class="otab-mob shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700">Publish</button>
@@ -259,6 +263,11 @@
                                 <i class="fa-solid fa-bullhorn text-blue-600 mb-1.5 block text-lg"></i>
                                 <div class="text-xs font-extrabold text-slate-900">Banner & Logo</div>
                                 <div class="text-[10px] text-slate-500">Nama, Hero & No WA</div>
+                            </button>
+                            <button type="button" onclick="switchOwnerTab('promo')" class="p-3.5 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-left transition">
+                                <i class="fa-solid fa-percent text-rose-600 mb-1.5 block text-lg"></i>
+                                <div class="text-xs font-extrabold text-slate-900">Kode Promo</div>
+                                <div class="text-[10px] text-slate-500">Diskon & Masa Berlaku</div>
                             </button>
                         </div>
                     </div>
@@ -530,6 +539,44 @@
                     </div>
                 </section>
 
+                <!-- TAB: KODE PROMO -->
+                <section id="opanel-promo" class="opanel hidden space-y-5">
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+                        <div>
+                            <h2 class="font-extrabold text-base text-slate-900">Kode Promo & Masa Berlaku</h2>
+                            <p class="text-xs text-slate-500 mt-1 leading-relaxed">
+                                Kode promo tampil otomatis di form pemesanan penumpang dan hanya bisa dipakai
+                                selama tanggal hari ini berada di antara <strong>tanggal mulai</strong> dan <strong>tanggal berakhir</strong>.
+                            </p>
+                        </div>
+
+                        <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-2.5">
+                            <div class="grid grid-cols-1 sm:grid-cols-5 gap-2">
+                                <input type="text" id="new-promo-code" placeholder="KODE PROMO" aria-label="Kode promo baru" class="sm:col-span-2 border border-slate-300 rounded-lg px-3 py-2 text-xs font-mono font-bold uppercase bg-white">
+                                <select id="new-promo-type" aria-label="Tipe potongan promo baru" class="border border-slate-300 rounded-lg px-3 py-2 text-xs bg-white">
+                                    <option value="percent">Potongan Persen (%)</option>
+                                    <option value="nominal">Potongan Nominal (Rp)</option>
+                                </select>
+                                <input type="number" id="new-promo-value" min="1" placeholder="Nilai (10 / 50000)" aria-label="Nilai potongan promo baru" class="border border-slate-300 rounded-lg px-3 py-2 text-xs bg-white">
+                                <button type="button" onclick="addPromo()" class="bg-slate-900 hover:bg-red-600 text-white font-bold rounded-lg px-3 py-2 text-xs transition">+ Tambah Promo</button>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                <div>
+                                    <label for="new-promo-start" class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Tanggal Mulai</label>
+                                    <input type="date" id="new-promo-start" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs bg-white">
+                                </div>
+                                <div>
+                                    <label for="new-promo-end" class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Tanggal Berakhir</label>
+                                    <input type="date" id="new-promo-end" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs bg-white">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="admin-promos-summary" class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Saring kode promo berdasarkan status"></div>
+                        <div id="admin-promos-list" class="space-y-2.5"></div>
+                    </div>
+                </section>
+
                 <!-- TAB: ORDERS & RESI -->
                 <section id="opanel-orders" class="opanel hidden space-y-5">
                     <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
@@ -572,7 +619,23 @@
                     </div>
 
                     <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
-                        <h3 class="font-extrabold text-sm text-slate-900">Moderasi Ulasan & Saran Pelanggan</h3>
+                        <div class="flex flex-wrap items-start justify-between gap-3">
+                            <div class="min-w-0">
+                                <h3 class="font-extrabold text-sm text-slate-900">Ulasan, Kritik &amp; Saran Pelanggan</h3>
+                                <p class="text-xs text-slate-500 mt-1 leading-relaxed">
+                                    Edit nama, kategori, rating, tanggal, dan pesan langsung di kolomnya. Tombol <strong>Simpan &amp; Publish</strong> langsung menayangkan perubahan di website.
+                                </p>
+                            </div>
+                            <button type="button" onclick="addReviewEntry()" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-4 py-2.5 rounded-xl shrink-0 transition">
+                                <i class="fa-solid fa-plus mr-1"></i> Tambah Ulasan
+                            </button>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button type="button" data-review-filter="all" onclick="setAdminReviewFilter('all')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-600">Semua</button>
+                            <button type="button" data-review-filter="ulasan" onclick="setAdminReviewFilter('ulasan')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-600">Ulasan</button>
+                            <button type="button" data-review-filter="kritik" onclick="setAdminReviewFilter('kritik')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-600">Kritik &amp; Saran</button>
+                            <span id="admin-review-count" class="text-[11px] font-semibold text-slate-400 sm:ml-auto"></span>
+                        </div>
                         <div id="admin-reviews-list" class="space-y-2.5"></div>
                     </div>
                 </section>
@@ -716,6 +779,7 @@
             charter: 'Layanan Charter / Drop Off',
             tours: 'Kelola Paket Wisata',
             hotel: 'Hotel & Promo Traveloka',
+            promo: 'Kode Promo & Masa Berlaku',
             orders: 'Pesanan Tiket & Resi Masuk',
             info: 'Halaman Info & Ulasan',
             publish: 'Publish, Backup & Keamanan'
@@ -781,6 +845,7 @@
         }
 
         function persistAndSync(msg) {
+            appState.reviews = appState.reviews.filter(r => String(r.name || '').trim() && String(r.message || '').trim());
             appState = GT.saveState(appState, 'owner');
             refreshStatsAndHeader();
             schedulePublish();
@@ -976,7 +1041,18 @@
             document.getElementById('adm-terms-text').value = appState.info.terms;
             document.getElementById('adm-contact-text').value = appState.info.contact;
 
+            // Promo: siapkan tanggal bawaan agar form tambah promo langsung terisi
+            const promoStartInput = document.getElementById('new-promo-start');
+            const promoEndInput = document.getElementById('new-promo-end');
+            if (promoStartInput && !promoStartInput.value) promoStartInput.value = GT.toDateKey(new Date());
+            if (promoEndInput && !promoEndInput.value) {
+                const defaultEnd = new Date();
+                defaultEnd.setDate(defaultEnd.getDate() + 30);
+                promoEndInput.value = GT.toDateKey(defaultEnd);
+            }
+
             renderRoutesList();
+            renderPromoList();
             renderFleetList();
             renderSeatsToggle();
             renderCargoList();
@@ -1100,6 +1176,187 @@
             if (!lines.length) return GT.showToast('Isi minimal 1 jadwal keberangkatan.', 'warning');
             appState.departures = lines;
             persistAndSync('Jadwal jam keberangkatan disimpan!');
+        }
+
+        // KODE PROMO & MASA BERLAKU
+        const PROMO_STATUS_STYLE = {
+            active: 'bg-emerald-100 text-emerald-800',
+            upcoming: 'bg-sky-100 text-sky-800',
+            expired: 'bg-red-100 text-red-700',
+            off: 'bg-slate-200 text-slate-600'
+        };
+        const PROMO_STATUS_ORDER = { active: 0, upcoming: 1, expired: 2, off: 3 };
+        const PROMO_FILTERS = [
+            { key: 'all', label: 'Semua' },
+            { key: 'active', label: 'Berlaku' },
+            { key: 'upcoming', label: 'Belum mulai' },
+            { key: 'expired', label: 'Kedaluwarsa' },
+            { key: 'off', label: 'Nonaktif' }
+        ];
+        let promoFilter = 'all';
+
+        function setPromoFilter(key) {
+            promoFilter = key;
+            renderPromoList();
+        }
+
+        function promoStatusLabel(promo) {
+            const today = GT.toDateKey(new Date());
+            const start = String(promo.start || '').slice(0, 10);
+            const end = String(promo.end || '').slice(0, 10);
+            if (promo.active === false) return { key: 'off', label: 'Nonaktif' };
+            if (start && today < start) return { key: 'upcoming', label: `Belum mulai • ${GT.formatDateShort(start)}` };
+            if (end && today > end) return { key: 'expired', label: `Kedaluwarsa • ${GT.formatDateShort(end)}` };
+            if (end) return { key: 'active', label: `Berlaku s.d. ${GT.formatDateShort(end)}` };
+            return { key: 'active', label: 'Berlaku tanpa batas waktu' };
+        }
+
+        function renderPromoList() {
+            const esc = GT.escapeHtml;
+            const wrap = document.getElementById('admin-promos-list');
+            const summary = document.getElementById('admin-promos-summary');
+            if (!wrap) return;
+            const promos = Array.isArray(appState.promos) ? appState.promos : [];
+            const entries = promos.map((p, idx) => ({ promo: p, idx, status: promoStatusLabel(p) }));
+            const counts = entries.reduce((acc, e) => {
+                acc[e.status.key] = (acc[e.status.key] || 0) + 1;
+                return acc;
+            }, {});
+
+            if (summary) {
+                summary.innerHTML = entries.length ? PROMO_FILTERS.map(f => {
+                    const total = f.key === 'all' ? entries.length : (counts[f.key] || 0);
+                    const selected = promoFilter === f.key;
+                    const tone = selected
+                        ? 'bg-slate-900 border-slate-900 text-white'
+                        : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-100';
+                    const countTone = selected ? 'text-slate-300' : (f.key === 'expired' && total ? 'text-red-600' : 'text-slate-400');
+                    return `<button type="button" onclick="setPromoFilter('${f.key}')" aria-pressed="${selected}" class="inline-flex items-center gap-1.5 text-[10px] font-extrabold px-2.5 py-1.5 rounded-lg border transition ${tone}">${esc(f.label)} <span class="${countTone}">${total}</span></button>`;
+                }).join('') : '';
+            }
+
+            if (!entries.length) {
+                wrap.innerHTML = '<div class="text-xs text-slate-400 italic text-center py-6">Belum ada kode promo. Tambahkan kode pertama pada form di atas.</div>';
+                return;
+            }
+
+            const visible = entries
+                .filter(e => promoFilter === 'all' || e.status.key === promoFilter)
+                .sort((a, b) => (PROMO_STATUS_ORDER[a.status.key] - PROMO_STATUS_ORDER[b.status.key]) || (a.idx - b.idx));
+
+            if (!visible.length) {
+                const label = (PROMO_FILTERS.find(f => f.key === promoFilter) || {}).label || '';
+                wrap.innerHTML = `<div class="text-xs text-slate-400 italic text-center py-6">Tidak ada kode promo berstatus ${esc(label)}.</div>`;
+                return;
+            }
+
+            wrap.innerHTML = visible.map(({ promo: p, idx, status }) => {
+                const expired = status.key === 'expired';
+                return `
+                <div class="border rounded-xl p-3 space-y-2.5 ${expired ? 'bg-red-50/60 border-red-200' : 'bg-slate-50 border-slate-200'}">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2 items-end">
+                        <div class="lg:col-span-3">
+                            <label for="promo-code-${idx}" class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Kode Promo</label>
+                            <input type="text" id="promo-code-${idx}" value="${esc(p.code)}" onchange="updatePromo(${idx},'code',this.value)" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-mono font-bold uppercase bg-white">
+                        </div>
+                        <div class="lg:col-span-3">
+                            <label for="promo-type-${idx}" class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Tipe Potongan</label>
+                            <select id="promo-type-${idx}" onchange="updatePromo(${idx},'type',this.value)" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white">
+                                <option value="percent" ${p.type !== 'nominal' ? 'selected' : ''}>Persen (%)</option>
+                                <option value="nominal" ${p.type === 'nominal' ? 'selected' : ''}>Nominal (Rp)</option>
+                            </select>
+                        </div>
+                        <div class="lg:col-span-2">
+                            <label for="promo-value-${idx}" class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Nilai</label>
+                            <div class="flex items-center gap-1">
+                                <input type="number" id="promo-value-${idx}" min="0" value="${Number(p.value)}" onchange="updatePromo(${idx},'value',this.value)" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-extrabold text-red-600 bg-white">
+                                <span class="text-[10px] font-bold text-slate-500">${p.type === 'nominal' ? 'Rp' : '%'}</span>
+                            </div>
+                        </div>
+                        <div class="lg:col-span-2">
+                            <label for="promo-start-${idx}" class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Tanggal Mulai</label>
+                            <input type="date" id="promo-start-${idx}" value="${esc(p.start)}" onchange="updatePromo(${idx},'start',this.value)" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white">
+                        </div>
+                        <div class="lg:col-span-2">
+                            <label for="promo-end-${idx}" class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Tanggal Berakhir</label>
+                            <input type="date" id="promo-end-${idx}" value="${esc(p.end)}" onchange="updatePromo(${idx},'end',this.value)" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white">
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t ${expired ? 'border-red-200' : 'border-slate-200'}">
+                        <span class="text-[10px] font-extrabold px-2.5 py-1 rounded-lg ${PROMO_STATUS_STYLE[status.key]}">${expired ? '<i class="fa-solid fa-ban mr-1" aria-hidden="true"></i>' : ''}${esc(status.label)}</span>
+                        <div class="flex items-center gap-1.5">
+                            ${expired ? `<button type="button" onclick="extendPromo(${idx})" class="text-[10px] font-bold px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-red-600 text-white transition">Perpanjang 30 hari</button>` : ''}
+                            <button type="button" onclick="togglePromoActive(${idx})" class="text-[10px] font-bold px-2.5 py-1.5 rounded-lg ${p.active !== false ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'}">
+                                ${p.active !== false ? 'Aktif' : 'Nonaktif'}
+                            </button>
+                            <button type="button" onclick="deletePromo(${idx})" aria-label="Hapus kode promo ${esc(p.code)}" class="text-red-600 hover:bg-red-100 px-2 py-1.5 rounded-lg text-xs">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            }).join('');
+        }
+
+        function updatePromo(idx, field, value) {
+            const promo = appState.promos[idx];
+            if (!promo) return;
+            if (field === 'code') promo.code = String(value || '').toUpperCase().replace(/\s+/g, '');
+            else if (field === 'value') promo.value = Math.max(0, Number(value) || 0);
+            else promo[field] = value;
+            persistAndSync('Kode promo diperbarui!');
+            renderPromoList();
+        }
+
+        function togglePromoActive(idx) {
+            const promo = appState.promos[idx];
+            if (!promo) return;
+            promo.active = promo.active === false;
+            persistAndSync(promo.active ? 'Promo diaktifkan!' : 'Promo dinonaktifkan!');
+            renderPromoList();
+        }
+
+        function extendPromo(idx) {
+            const promo = appState.promos[idx];
+            if (!promo) return;
+            const today = new Date();
+            const todayKey = GT.toDateKey(today);
+            promo.end = GT.toDateKey(new Date(today.getFullYear(), today.getMonth(), today.getDate() + 30));
+            if (promo.start && promo.start > todayKey) promo.start = todayKey;
+            promo.active = true;
+            persistAndSync(`Promo ${promo.code} diperpanjang sampai ${GT.formatDateShort(promo.end)}!`);
+            renderPromoList();
+        }
+
+        function deletePromo(idx) {
+            const promo = appState.promos[idx];
+            if (!promo) return;
+            appState.promos.splice(idx, 1);
+            persistAndSync(`Kode promo ${promo.code} dihapus.`);
+            renderPromoList();
+        }
+
+        function addPromo() {
+            const codeInput = document.getElementById('new-promo-code');
+            const code = (codeInput.value || '').toUpperCase().replace(/\s+/g, '');
+            const type = document.getElementById('new-promo-type').value === 'nominal' ? 'nominal' : 'percent';
+            const value = Number(document.getElementById('new-promo-value').value);
+            const start = document.getElementById('new-promo-start').value;
+            const end = document.getElementById('new-promo-end').value;
+
+            if (!code) return GT.showToast('Isi kode promo terlebih dahulu.', 'warning');
+            if (!value || value <= 0) return GT.showToast('Isi nilai potongan lebih dari 0.', 'warning');
+            if (type === 'percent' && value > 100) return GT.showToast('Potongan persen maksimal 100%.', 'warning');
+            if (start && end && start > end) return GT.showToast('Tanggal mulai tidak boleh melewati tanggal berakhir.', 'warning');
+            if (GT.findPromo(appState.promos, code)) return GT.showToast(`Kode ${code} sudah terdaftar.`, 'warning');
+
+            appState.promos.push({ id: Date.now(), code, type, value, start, end, active: true });
+            codeInput.value = '';
+            document.getElementById('new-promo-value').value = '';
+            promoFilter = 'all';
+            persistAndSync('Kode promo baru ditambahkan!');
+            renderPromoList();
         }
 
         // FLEET / ARMADA
@@ -1553,23 +1810,160 @@
             persistAndSync('Halaman Info berhasil diperbarui!');
         }
 
+        let adminReviewFilter = 'all';
+        const ADMIN_REVIEW_CATEGORIES = ['Ulasan Perjalanan', 'Kritik & Saran', 'Layanan Paket Wisata', 'Pengiriman Barang'];
+
+        function setAdminReviewFilter(filter) {
+            adminReviewFilter = filter;
+            renderReviewsList();
+        }
+
+        function isKritikSaran(review) {
+            return String((review && review.category) || '') === 'Kritik & Saran';
+        }
+
+        function formatReviewDate(review) {
+            const stored = review && String(review.date || '').trim();
+            if (stored) return stored;
+            return new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+        }
+
+        function reviewCategoryOptions(current) {
+            const esc = GT.escapeHtml;
+            const list = !current || ADMIN_REVIEW_CATEGORIES.includes(current)
+                ? ADMIN_REVIEW_CATEGORIES
+                : [...ADMIN_REVIEW_CATEGORIES, current];
+            return list.map(c => `<option value="${esc(c)}"${c === current ? ' selected' : ''}>${esc(c)}</option>`).join('');
+        }
+
+        function reviewRatingOptions(current) {
+            const rating = Math.max(1, Math.min(5, Number(current) || 5));
+            return [5, 4, 3, 2, 1].map(v =>
+                `<option value="${v}"${v === rating ? ' selected' : ''}>${'★'.repeat(v)}${'☆'.repeat(5 - v)} (${v}/5)</option>`
+            ).join('');
+        }
+
         function renderReviewsList() {
             const esc = GT.escapeHtml;
             const box = document.getElementById('admin-reviews-list');
-            if (!appState.reviews.length) {
-                box.innerHTML = `<div class="text-xs text-slate-400 italic">Belum ada ulasan.</div>`;
+            if (!box) return;
+
+            document.querySelectorAll('[data-review-filter]').forEach(btn => {
+                const active = btn.getAttribute('data-review-filter') === adminReviewFilter;
+                btn.className = active
+                    ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white'
+                    : 'px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200';
+            });
+
+            const countEl = document.getElementById('admin-review-count');
+            if (countEl) {
+                const kritikTotal = appState.reviews.filter(isKritikSaran).length;
+                countEl.textContent = `${appState.reviews.length} ulasan • ${kritikTotal} kritik & saran`;
+            }
+
+            const rows = appState.reviews
+                .map((review, idx) => ({ review, idx }))
+                .filter(({ review }) => {
+                    if (adminReviewFilter === 'kritik') return isKritikSaran(review);
+                    if (adminReviewFilter === 'ulasan') return !isKritikSaran(review);
+                    return true;
+                });
+
+            if (!rows.length) {
+                box.innerHTML = `<div class="text-xs text-slate-400 italic">Belum ada ulasan pada kategori ini.</div>`;
                 return;
             }
-            box.innerHTML = appState.reviews.map((r, idx) => `
-                <div class="flex items-start justify-between gap-3 bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs">
-                    <div>
-                        <div class="font-bold text-slate-900">${esc(r.name)} <span class="text-amber-500 ml-1">${'★'.repeat(Math.max(1, Math.min(5, Number(r.rating) || 5)))}</span></div>
-                        <div class="text-[10px] text-slate-400">${esc(r.category)} • ${esc(r.date)}</div>
-                        <p class="text-slate-700 mt-1">${esc(r.message)}</p>
+
+            box.innerHTML = rows.map(({ review, idx }) => `
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            ${isKritikSaran(review) ? 'Kritik & Saran' : 'Ulasan'} #${idx + 1}
+                        </span>
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" onclick="saveReviewEdit(${idx})" class="bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold px-3 py-1.5 rounded-lg transition">
+                                <i class="fa-solid fa-cloud-arrow-up mr-1"></i> Simpan &amp; Publish
+                            </button>
+                            <button type="button" onclick="deleteReviewEntry(${idx})" aria-label="Hapus ulasan nomor ${idx + 1}" class="text-red-600 hover:bg-red-100 px-2.5 py-1.5 rounded-lg transition">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </div>
                     </div>
-                    <button type="button" onclick="appState.reviews.splice(${idx},1); persistAndSync('Ulasan dihapus.'); renderReviewsList();" class="text-red-600 hover:bg-red-100 px-2 py-1 rounded-lg shrink-0"><i class="fa-solid fa-trash"></i></button>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <div>
+                            <label for="adm-rev-name-${idx}" class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Nama</label>
+                            <input id="adm-rev-name-${idx}" type="text" value="${esc(review.name || '')}" placeholder="Nama pelanggan" class="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-xs font-semibold text-slate-800 outline-none focus:ring-2 focus:ring-emerald-500">
+                        </div>
+                        <div>
+                            <label for="adm-rev-category-${idx}" class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Kategori</label>
+                            <select id="adm-rev-category-${idx}" class="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-xs font-semibold text-slate-800 outline-none focus:ring-2 focus:ring-emerald-500">
+                                ${reviewCategoryOptions(String(review.category || ''))}
+                            </select>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label for="adm-rev-rating-${idx}" class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Rating</label>
+                            <select id="adm-rev-rating-${idx}" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-2 text-xs font-bold text-amber-600 outline-none focus:ring-2 focus:ring-emerald-500">
+                                ${reviewRatingOptions(review.rating)}
+                            </select>
+                        </div>
+                        <div>
+                            <label for="adm-rev-date-${idx}" class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Tanggal</label>
+                            <input id="adm-rev-date-${idx}" type="text" value="${esc(formatReviewDate(review))}" placeholder="10 Des 2026" class="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-xs font-semibold text-slate-800 outline-none focus:ring-2 focus:ring-emerald-500">
+                        </div>
+                    </div>
+                    <div>
+                        <label for="adm-rev-message-${idx}" class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Pesan Ulasan / Kritik &amp; Saran</label>
+                        <textarea id="adm-rev-message-${idx}" rows="2" class="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-700 outline-none focus:ring-2 focus:ring-emerald-500">${esc(review.message || '')}</textarea>
+                    </div>
                 </div>
             `).join('');
+        }
+
+        function saveReviewEdit(idx) {
+            const review = appState.reviews[idx];
+            if (!review) return;
+            const name = document.getElementById(`adm-rev-name-${idx}`).value.trim();
+            const message = document.getElementById(`adm-rev-message-${idx}`).value.trim();
+            if (!name || !message) {
+                GT.showToast('Nama dan pesan ulasan wajib diisi.', 'warning');
+                return;
+            }
+            appState.reviews[idx] = {
+                ...review,
+                name,
+                category: document.getElementById(`adm-rev-category-${idx}`).value,
+                rating: Number(document.getElementById(`adm-rev-rating-${idx}`).value) || 5,
+                date: document.getElementById(`adm-rev-date-${idx}`).value.trim() || formatReviewDate(review),
+                message
+            };
+            persistAndSync('Ulasan tersimpan & langsung dipublikasikan.');
+            renderReviewsList();
+        }
+
+        function deleteReviewEntry(idx) {
+            const review = appState.reviews[idx];
+            if (!review) return;
+            const label = isKritikSaran(review) ? 'kritik & saran' : 'ulasan';
+            if (!confirm(`Hapus ${label} dari ${review.name || 'pelanggan ini'}?`)) return;
+            appState.reviews.splice(idx, 1);
+            persistAndSync('Ulasan dihapus & website diperbarui.');
+            renderReviewsList();
+        }
+
+        function addReviewEntry() {
+            appState.reviews.unshift({
+                id: Date.now(),
+                name: '',
+                category: adminReviewFilter === 'kritik' ? 'Kritik & Saran' : 'Ulasan Perjalanan',
+                rating: 5,
+                date: formatReviewDate(null),
+                message: ''
+            });
+            renderReviewsList();
+            const nameInput = document.getElementById('adm-rev-name-0');
+            if (nameInput) nameInput.focus();
         }
 
         // PUBLISH, BACKUP & SECURITY

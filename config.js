@@ -122,6 +122,11 @@
             { id: 2, name: 'Swiss-Belinn Singkawang', city: 'Singkawang', price: 590000, rating: '4.7', desc: 'Akses langsung ke Singkawang Grand Mall, cocok untuk keluarga.' },
             { id: 3, name: 'Harper Malioboro Yogyakarta', city: 'Jogjakarta', price: 780000, rating: '4.8', desc: 'Dekat Stasiun Tugu dan kawasan wisata Malioboro.' }
         ],
+        promos: [
+            { id: 1, code: 'GAWAITRANS10', type: 'percent', value: 10, start: '2026-01-01', end: '2027-12-31', active: true },
+            { id: 2, code: 'HEMAT50K', type: 'nominal', value: 50000, start: '2026-01-01', end: '2027-12-31', active: true },
+            { id: 3, code: 'NATAL2025', type: 'percent', value: 15, start: '2025-12-01', end: '2025-12-31', active: true }
+        ],
         affiliate: {
             badge: 'Partner Resmi Affiliate Traveloka',
             title: 'Promo Tiket Pesawat dari Pontianak & Voucher Hotel Hemat hingga 50%!',
@@ -191,6 +196,66 @@
         return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
     }
 
+    function toDateKey(date) {
+        const d = date instanceof Date ? date : new Date(date);
+        if (Number.isNaN(d.getTime())) return '';
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function formatDateShort(value) {
+        const [year, month, day] = String(value || '').slice(0, 10).split('-');
+        if (!year || !month || !day) return '';
+        const date = new Date(Number(year), Number(month) - 1, Number(day));
+        if (Number.isNaN(date.getTime())) return '';
+        return date.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+    }
+
+    function normalizePromo(promo, index) {
+        const raw = promo && typeof promo === 'object' ? promo : {};
+        return {
+            id: raw.id || index + 1,
+            code: String(raw.code || '').toUpperCase().replace(/\s+/g, ''),
+            type: raw.type === 'nominal' ? 'nominal' : 'percent',
+            value: Math.max(0, Number(raw.value) || 0),
+            start: String(raw.start || '').slice(0, 10),
+            end: String(raw.end || '').slice(0, 10),
+            active: raw.active !== false
+        };
+    }
+
+    function isPromoValid(promo, dateKey) {
+        if (!promo || promo.active === false) return false;
+        const today = dateKey || toDateKey(new Date());
+        if (promo.start && today < String(promo.start).slice(0, 10)) return false;
+        if (promo.end && today > String(promo.end).slice(0, 10)) return false;
+        return true;
+    }
+
+    function promoLabel(promo) {
+        if (!promo) return '';
+        return promo.type === 'nominal'
+            ? formatRupiah(promo.value)
+            : `${Number(promo.value) || 0}%`;
+    }
+
+    function promoDiscount(promo, amount) {
+        const base = Math.max(0, Number(amount) || 0);
+        if (!base || !isPromoValid(promo)) return 0;
+        const nominal = Number(promo.value) || 0;
+        const raw = promo.type === 'nominal'
+            ? nominal
+            : Math.round(base * nominal / 100);
+        return Math.min(base, Math.max(0, Math.round(raw)));
+    }
+
+    function findPromo(promos, code) {
+        const target = String(code || '').toUpperCase().replace(/\s+/g, '');
+        if (!target) return null;
+        return (Array.isArray(promos) ? promos : []).find(p =>
+            String(p && p.code ? p.code : '').toUpperCase().replace(/\s+/g, '') === target
+        ) || null;
+    }
+
     function normalizeState(raw) {
         const base = deepClone(FALLBACK_STATE);
         if (!raw || typeof raw !== 'object') return base;
@@ -230,6 +295,7 @@
             }),
             fleet: Array.isArray(raw.fleet) && raw.fleet.length ? raw.fleet : base.fleet,
             hotels: Array.isArray(raw.hotels) ? raw.hotels : base.hotels,
+            promos: (Array.isArray(raw.promos) ? raw.promos : base.promos).map(normalizePromo),
             bookedSeats: Array.isArray(raw.bookedSeats) ? raw.bookedSeats : [],
             orders: Array.isArray(raw.orders) ? raw.orders : [],
             reviews: Array.isArray(raw.reviews) ? raw.reviews : base.reviews
@@ -708,6 +774,13 @@
         formatWaNumber,
         formatWaDisplay,
         formatRupiah,
+        toDateKey,
+        formatDateShort,
+        normalizePromo,
+        isPromoValid,
+        promoLabel,
+        promoDiscount,
+        findPromo,
         normalizeState,
         loadState,
         saveState,
