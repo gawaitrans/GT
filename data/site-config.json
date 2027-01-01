@@ -21,10 +21,10 @@
     "copyright": "© 2026 GawaiTrans. All rights reserved."
   },
   "departures": [
-    "07:00 WIB (Pagi)",
-    "10:00 WIB (Siang)",
-    "14:00 WIB (Sore)",
-    "19:00 WIB (Malam)"
+    "08:00 WIB (Pagi)",
+    "14:00 WIB (Siang)",
+    "16:00 WIB (Sore)",
+    "20:00 WIB (Malam)"
   ],
   "routes": [
     { "id": 1, "name": "Pontianak → Singkawang", "price": 150000, "est": "3 Jam", "armada": "Innova Reborn / Avanza", "active": true },
