@@ -1,4 +1,4 @@
-const CACHE_NAME = 'gawaitrans-pwa-v2';
+const CACHE_NAME = 'gawaitrans-pwa-v3';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -38,6 +38,9 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(req.url);
 
+  // API sinkron data (GET/POST/DELETE) tidak boleh di-cache service worker
+  if (url.pathname.includes('/api/')) return;
+
   // Never serve stale site-config.json when online: network-first with cache fallback
   if (url.pathname.endsWith('/site-config.json')) {
     event.respondWith(
@@ -50,6 +53,22 @@ self.addEventListener('fetch', (event) => {
           return res;
         })
         .catch(() => caches.match('./data/site-config.json'))
+    );
+    return;
+  }
+
+  // config.js berisi logika sinkron data: network-first agar versi terbaru langsung terpakai
+  if (url.pathname.endsWith('/config.js')) {
+    event.respondWith(
+      fetch(req)
+        .then((res) => {
+          if (res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((c) => c.put('./config.js', copy));
+          }
+          return res;
+        })
+        .catch(() => caches.match('./config.js'))
     );
     return;
   }

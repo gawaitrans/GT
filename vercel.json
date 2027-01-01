@@ -45,12 +45,16 @@
   ],
   "rewrites": [
     {
+      "source": "/admin",
+      "destination": "/admin.html"
+    },
+    {
       "source": "/owner",
-      "destination": "/admin"
+      "destination": "/admin.html"
     },
     {
       "source": "/pemilik",
-      "destination": "/admin"
+      "destination": "/admin.html"
     }
   ]
 }

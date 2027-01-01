@@ -9,6 +9,9 @@
     const STORAGE_KEY = 'gawaitrans_full_state_v2';
     const PROFILE_KEY = 'gawaitrans_passenger_profile';
     const SYNC_CHANNEL_NAME = 'gawaitrans_sync_channel_v2';
+    const SITE_CONFIG_API = './api/site-config';
+    const OWNER_PIN_API = './api/owner-pin';
+    const REMOTE_POLL_MS = 60000;
 
     const FALLBACK_STATE = {
         meta: { version: '2.0', updatedAt: '2026-12-31T00:00:00.000Z' },
@@ -179,41 +182,89 @@
         }
     }
 
-    async function loadState() {
-        let remoteConfig = null;
+    async function fetchJsonWithMeta(url) {
         try {
-            const res = await fetch('./data/site-config.json?t=' + Date.now(), { cache: 'no-store' });
-            if (res.ok) {
-                remoteConfig = await res.json();
-            }
+            const res = await fetch(url + (url.includes('?') ? '&' : '?') + 't=' + Date.now(), { cache: 'no-store' });
+            if (!res.ok) return null;
+            const type = res.headers.get('content-type') || '';
+            if (!type.includes('json')) return null;
+            return { data: await res.json(), headers: res.headers };
         } catch {
-            // Offline or opened via file:// - fall back gracefully
+            return null;
         }
+    }
 
+    // Data produksi diambil dari server sinkron (Vercel Blob) lebih dulu,
+    // lalu jatuh ke file statis data/site-config.json untuk hosting statis/offline.
+    async function fetchRemoteConfig() {
+        const cloudRes = await fetchJsonWithMeta(SITE_CONFIG_API);
+        if (cloudRes && cloudRes.data && typeof cloudRes.data === 'object' && cloudRes.data.brand) {
+            // Server sinkron menandai data tersimpan sebagai 'cloud';
+            // 'default' berarti masih memakai data bawaan (belum pernah diterbitkan / sudah direset).
+            return { config: cloudRes.data, fromCloud: cloudRes.headers.get('x-config-source') !== 'default' };
+        }
+        const staticRes = await fetchJsonWithMeta('./data/site-config.json');
+        if (staticRes && staticRes.data && typeof staticRes.data === 'object') {
+            return { config: staticRes.data, fromCloud: false };
+        }
+        return { config: null, fromCloud: false };
+    }
+
+    function shouldTakeRemote(local, remote) {
+        const remoteTime = Date.parse((remote.meta && remote.meta.updatedAt) || '') || 0;
+        if (!remoteTime) return false;
+        const localMeta = local.meta || {};
+        if (localMeta.pendingPublish) return false;
+        if (typeof localMeta.publishedAt === 'string' && localMeta.publishedAt) {
+            return remoteTime > (Date.parse(localMeta.publishedAt) || 0);
+        }
+        // Data lokal lama (sebelum sinkron otomatis): pertahankan perbandingan timestamp
+        return remoteTime > (Date.parse(localMeta.updatedAt || '') || 0);
+    }
+
+    function mergeLocalOnly(merged, local) {
+        if (!local) return merged;
+        if (Array.isArray(local.orders) && local.orders.length > 0) {
+            const seen = new Set(merged.orders.map(o => o.code));
+            merged.orders = [...local.orders.filter(o => !seen.has(o.code)), ...merged.orders];
+        }
+        if (Array.isArray(local.reviews) && local.reviews.length > 0) {
+            const seenReviews = new Set(merged.reviews.map(r => String(r.id)));
+            merged.reviews = [...local.reviews.filter(r => !seenReviews.has(String(r.id))), ...merged.reviews];
+        }
+        return merged;
+    }
+
+    async function loadState() {
+        const remote = await fetchRemoteConfig();
+        const remoteConfig = remote.config;
+        // Stempel waktu produksi hanya berlaku untuk data dari server sinkron (bukan file statis)
+        const remoteStamp = remote.fromCloud && remoteConfig && remoteConfig.meta && remoteConfig.meta.updatedAt
+            ? remoteConfig.meta.updatedAt
+            : '';
         const local = readLocalState();
-        const remoteTime = Date.parse(remoteConfig?.meta?.updatedAt || '') || 0;
-        const localTime = Date.parse(local?.meta?.updatedAt || '') || 0;
 
-        // Priority: local owner edits if newer or present without remote update;
-        // if remote file was re-uploaded with a newer updatedAt timestamp, use remote
-        // while keeping local orders intact.
-        if (local && remoteConfig && remoteTime > localTime) {
-            const merged = normalizeState(remoteConfig);
-            if (Array.isArray(local.orders) && local.orders.length > 0) {
-                const seen = new Set(merged.orders.map(o => o.code));
-                const localOnly = local.orders.filter(o => !seen.has(o.code));
-                merged.orders = [...localOnly, ...merged.orders];
-            }
-            return { state: merged, source: 'remote-updated', remoteConfig };
+        // Data produksi lebih baru dari salinan di perangkat ini: pakai katalog produksi
+        // sambil mempertahankan pesanan & ulasan yang dibuat lokal.
+        if (local && remoteConfig && shouldTakeRemote(local, remoteConfig)) {
+            const merged = mergeLocalOnly(normalizeState(remoteConfig), local);
+            merged.meta.publishedAt = remoteStamp;
+            return { state: merged, source: 'remote-updated', remoteConfig, remoteStamp };
         }
 
         if (local) {
-            return { state: normalizeState(local), source: 'local', remoteConfig };
+            const state = normalizeState(local);
+            if (remoteStamp && !state.meta.publishedAt && !state.meta.pendingPublish) {
+                state.meta.publishedAt = remoteStamp;
+            }
+            return { state, source: 'local', remoteConfig, remoteStamp };
         }
         if (remoteConfig) {
-            return { state: normalizeState(remoteConfig), source: 'remote', remoteConfig };
+            const state = normalizeState(remoteConfig);
+            state.meta.publishedAt = remoteStamp;
+            return { state, source: 'remote', remoteConfig, remoteStamp };
         }
-        return { state: normalizeState(FALLBACK_STATE), source: 'fallback', remoteConfig: null };
+        return { state: normalizeState(FALLBACK_STATE), source: 'fallback', remoteConfig: null, remoteStamp: '' };
     }
 
     const syncChannel = typeof BroadcastChannel !== 'undefined'
@@ -223,11 +274,140 @@
     function saveState(state, origin) {
         const next = normalizeState(state);
         next.meta.updatedAt = new Date().toISOString();
+        if (origin === 'owner') next.meta.pendingPublish = true;
         localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
         if (syncChannel) {
             syncChannel.postMessage({ type: 'state-updated', origin: origin || 'app', updatedAt: next.meta.updatedAt });
         }
         return next;
+    }
+
+    // Tandai data lokal sudah sama dengan versi produksi terakhir yang tersimpan.
+    function markPublished(publishedAt) {
+        const local = readLocalState();
+        if (!local) return null;
+        const next = normalizeState(local);
+        next.meta.publishedAt = publishedAt || next.meta.updatedAt;
+        delete next.meta.pendingPublish;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+        return next;
+    }
+
+    function buildPublicConfig(state) {
+        const payload = deepClone(state);
+        payload.meta = { ...(payload.meta || {}), updatedAt: new Date().toISOString() };
+        delete payload.meta.pendingPublish;
+        delete payload.meta.publishedAt;
+        delete payload.auth;
+        payload.orders = [];
+        return payload;
+    }
+
+    async function verifyOwnerPin(pin) {
+        try {
+            const res = await fetch(OWNER_PIN_API, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ pin: String(pin || '') })
+            });
+            const data = await res.json().catch(() => null);
+            if (!data || typeof data !== 'object') {
+                return { reachable: false, configured: false, valid: false, rateLimited: false };
+            }
+            return {
+                reachable: true,
+                configured: Boolean(data.configured),
+                valid: Boolean(data.valid),
+                rateLimited: res.status === 429 || data.error === 'rate_limited'
+            };
+        } catch {
+            return { reachable: false, configured: false, valid: false, rateLimited: false };
+        }
+    }
+
+    async function publishState(state, pin) {
+        let res;
+        try {
+            res = await fetch(SITE_CONFIG_API, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'x-owner-pin': String(pin || '') },
+                body: JSON.stringify(buildPublicConfig(state))
+            });
+        } catch {
+            throw Object.assign(new Error('Tidak ada koneksi internet. Perubahan akan dikirim ulang otomatis.'), { code: 'offline' });
+        }
+        const data = await res.json().catch(() => null);
+        if (!res.ok || !data || !data.ok) {
+            throw Object.assign(
+                new Error((data && data.message) || 'Gagal menyinkronkan ke produksi.'),
+                { status: res.status, code: (data && data.error) || (res.status === 404 ? 'endpoint_missing' : 'publish_failed') }
+            );
+        }
+        return data;
+    }
+
+    async function resetPublishedState(pin) {
+        let res;
+        try {
+            res = await fetch(SITE_CONFIG_API, {
+                method: 'DELETE',
+                headers: { 'x-owner-pin': String(pin || '') }
+            });
+        } catch {
+            throw Object.assign(new Error('Tidak ada koneksi internet. Reset produksi dilewati.'), { code: 'offline' });
+        }
+        const data = await res.json().catch(() => null);
+        if (!res.ok || !data || !data.ok) {
+            throw Object.assign(
+                new Error((data && data.message) || 'Gagal mereset data produksi.'),
+                { status: res.status, code: (data && data.error) || (res.status === 404 ? 'endpoint_missing' : 'reset_failed') }
+            );
+        }
+        return data;
+    }
+
+    // Pantau data produksi secara berkala agar halaman yang sudah terbuka ikut terbarui.
+    function watchRemoteUpdates(callback, options) {
+        const intervalMs = (options && options.intervalMs) || REMOTE_POLL_MS;
+        let lastSeen = (options && options.since) || null;
+        let stopped = false;
+        let checking = false;
+
+        async function check() {
+            if (stopped || checking || document.hidden) return;
+            checking = true;
+            try {
+                const remote = await fetchRemoteConfig();
+                const stamp = remote.fromCloud && remote.config && remote.config.meta && remote.config.meta.updatedAt
+                    ? remote.config.meta.updatedAt
+                    : '';
+                if (!stamp) return;
+                if (stamp === lastSeen) return;
+                const isFirstObservation = lastSeen === null;
+                lastSeen = stamp;
+                // Bila halaman dimuat saat data produksi sudah ada, pengamatan pertama hanya jadi patokan
+                if (isFirstObservation && options && options.since) return;
+                const loaded = await loadState();
+                // 'remote' = belum ada salinan lokal (perangkat baru), 'remote-updated' = salinan lokal diganti data produksi terbaru
+                if (loaded.source === 'remote-updated' || loaded.source === 'remote') callback(loaded);
+            } finally {
+                checking = false;
+            }
+        }
+
+        const timer = setInterval(check, intervalMs);
+        const onVisible = () => {
+            if (!document.hidden) check();
+        };
+        document.addEventListener('visibilitychange', onVisible);
+        window.addEventListener('focus', onVisible);
+
+        return function stop() {
+            stopped = true;
+            clearInterval(timer);
+            document.removeEventListener('visibilitychange', onVisible);
+            window.removeEventListener('focus', onVisible);
+        };
     }
 
     function clearLocalState() {
@@ -458,6 +638,12 @@
         normalizeState,
         loadState,
         saveState,
+        markPublished,
+        buildPublicConfig,
+        verifyOwnerPin,
+        publishState,
+        resetPublishedState,
+        watchRemoteUpdates,
         clearLocalState,
         onExternalStateChange,
         showToast,

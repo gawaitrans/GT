@@ -52,7 +52,7 @@
             <img id="login-logo" src="./assets/logo.jpg" alt="GawaiTrans" class="h-16 w-16 mx-auto object-contain rounded-2xl border border-slate-200 p-1 mb-4">
             <span class="inline-block bg-slate-900 text-white text-[10px] font-bold uppercase tracking-widest px-3 py-1 rounded-full mb-2">Panel Pemilik (Owner)</span>
             <h1 class="text-xl font-extrabold text-slate-900">Masuk Dashboard</h1>
-            <p class="text-xs text-slate-500 mt-1 mb-5">Kelola harga, isi website, kursi armada & pesanan.<br>PIN default awal: <strong class="text-slate-800">1234</strong></p>
+            <p class="text-xs text-slate-500 mt-1 mb-5">Kelola harga, isi website, kursi armada & pesanan.<br>PIN default awal: <strong class="text-slate-800">1234</strong><br>Jika sinkron produksi aktif, gunakan PIN <code class="bg-slate-100 px-1 rounded">OWNER_PIN</code> di Vercel.</p>
             <form onsubmit="handleLogin(event)" class="space-y-3">
                 <input type="password" id="owner-pin-input" inputmode="numeric" autocomplete="current-password" placeholder="••••"
                        class="w-full text-center tracking-[0.5em] text-xl font-extrabold border-2 border-slate-300 focus:border-red-600 rounded-2xl px-4 py-3 outline-none">
@@ -142,7 +142,7 @@
                             <i class="fa-solid fa-mobile-screen-button"></i> <span class="hidden sm:inline">Install Owner App</span>
                         </button>
                         <button type="button" onclick="downloadSiteConfigJson()" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-3 py-2 rounded-xl flex items-center gap-1.5 shadow-sm">
-                            <i class="fa-solid fa-download"></i> <span class="hidden sm:inline">Download config.json</span>
+                            <i class="fa-solid fa-download"></i> <span class="hidden sm:inline">Download cadangan</span>
                         </button>
                         <a href="./index.html" target="_blank" rel="noopener" class="lg:hidden bg-emerald-600 text-white text-xs font-bold px-3 py-2 rounded-xl flex items-center gap-1" title="Buka App Penumpang">
                             <i class="fa-solid fa-eye"></i>
@@ -202,10 +202,10 @@
                     <div class="bg-slate-900 text-white rounded-2xl p-6 shadow-md">
                         <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
                             <div>
-                                <h2 class="text-base font-extrabold mb-1"><i class="fa-solid fa-arrows-rotate text-emerald-400 mr-1.5"></i> Cara Update Harga & Isi ke Semua Penumpang</h2>
+                                <h2 class="text-base font-extrabold mb-1"><i class="fa-solid fa-arrows-rotate text-emerald-400 mr-1.5"></i> Perubahan Otomatis Tersinkron ke Produksi</h2>
                                 <p class="text-xs text-slate-300 leading-relaxed max-w-2xl">
-                                    1. Setiap perubahan yang Anda simpan langsung <strong>aktif seketika</strong> di Dashboard Penumpang (<code class="bg-white/10 px-1.5 py-0.5 rounded">index.html</code>) pada perangkat/browser ini.<br>
-                                    2. Agar perubahan juga tampil di <strong>semua HP penumpang lain</strong> di Vercel / LinkyHost, klik <strong>Download site-config.json</strong> lalu timpa file <code class="bg-white/10 px-1.5 py-0.5 rounded">data/site-config.json</code> di hosting Anda.
+                                    1. Setiap perubahan yang Anda simpan langsung <strong>aktif seketika</strong> di Dashboard Penumpang (<code class="bg-white/10 px-1.5 py-0.5 rounded">index.html</code>) pada perangkat ini.<br>
+                                    2. Dalam beberapa detik, perubahan juga <strong>otomatis diterbitkan ke website produksi</strong> sehingga tampil di semua HP penumpang lain. Status sinkron terlihat di bagian atas halaman.
                                 </p>
                             </div>
                             <div class="flex flex-wrap gap-2 shrink-0">
@@ -511,15 +511,34 @@
                 <!-- TAB: PUBLISH & SECURITY -->
                 <section id="opanel-publish" class="opanel hidden space-y-5">
                     <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
-                        <h2 class="font-extrabold text-base text-slate-900">Publish Perubahan & Backup Data</h2>
+                        <h2 class="font-extrabold text-base text-slate-900">Sinkron Otomatis ke Produksi & Backup Data</h2>
+                        <div id="publish-sync-card" class="rounded-2xl border p-4 sm:p-5 bg-emerald-50 border-emerald-200">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                <div class="flex items-start gap-3 min-w-0">
+                                    <i id="publish-status-icon" class="fa-solid fa-cloud-arrow-up text-emerald-600 text-lg mt-0.5"></i>
+                                    <div class="min-w-0">
+                                        <div id="publish-status-title" class="text-sm font-extrabold text-emerald-900">Sinkron otomatis ke produksi</div>
+                                        <p id="publish-status-detail" class="text-xs text-emerald-800 leading-relaxed">Setiap perubahan yang Anda simpan otomatis diterbitkan ke website produksi agar tampil di semua perangkat pelanggan.</p>
+                                    </div>
+                                </div>
+                                <div class="flex flex-wrap gap-2 shrink-0">
+                                    <button type="button" onclick="publishNow()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl">
+                                        <i class="fa-solid fa-arrows-rotate mr-1"></i> Sinkronkan Sekarang
+                                    </button>
+                                    <button type="button" onclick="downloadSiteConfigJson()" class="bg-white hover:bg-blue-50 border border-blue-200 text-blue-700 text-xs font-bold px-4 py-2.5 rounded-xl">
+                                        <i class="fa-solid fa-download mr-1"></i> Download cadangan
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
                         <p class="text-xs text-slate-600 leading-relaxed">
                             Perubahan Anda langsung tersimpan di perangkat ini dan terlihat real-time di <strong>Dashboard Penumpang</strong> pada browser yang sama.
-                            Untuk menerbitkan harga & isi terbaru ke <strong>seluruh pelanggan di internet (Vercel / LinkyHost)</strong>, download file di bawah dan unggah ke hosting Anda.
+                            Bila server sinkron aktif (Vercel), perubahan juga langsung diterbitkan ke <strong>seluruh pelanggan di internet</strong> tanpa perlu mengunggah file manual.
                         </p>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <button type="button" onclick="downloadSiteConfigJson()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold p-4 rounded-2xl text-left transition">
                                 <div class="text-sm font-extrabold"><i class="fa-solid fa-file-code mr-1.5"></i> Download site-config.json</div>
-                                <div class="text-[11px] text-blue-100 mt-1">Timpa ke folder <code>data/site-config.json</code> di Vercel / LinkyHost.</div>
+                                <div class="text-[11px] text-blue-100 mt-1">Cadangan manual untuk hosting statis (LinkyHost) atau arsip.</div>
                             </button>
                             <button type="button" onclick="downloadFullBackupJson()" class="bg-slate-900 hover:bg-slate-800 text-white font-bold p-4 rounded-2xl text-left transition">
                                 <div class="text-sm font-extrabold"><i class="fa-solid fa-box-archive mr-1.5"></i> Download Backup Lengkap</div>
@@ -531,6 +550,16 @@
                             <label class="block text-xs font-bold text-slate-800">Import / Pulihkan File JSON Backup</label>
                             <input type="file" accept="application/json,.json" onchange="handleImportJson(event)" class="text-xs w-full">
                         </div>
+
+                        <details class="bg-slate-50 border border-slate-200 rounded-2xl p-4">
+                            <summary class="text-xs font-bold text-slate-800 cursor-pointer">Cara mengaktifkan sinkron otomatis di Vercel</summary>
+                            <ol class="text-[11px] text-slate-600 space-y-1.5 list-decimal list-inside mt-3 leading-relaxed">
+                                <li>Buka proyek ini di Vercel → <strong>Settings</strong> → <strong>Environment Variables</strong>.</li>
+                                <li>Tambahkan <code class="bg-white border border-slate-200 px-1 rounded">OWNER_PIN</code> berisi PIN pemilik pilihan Anda (minimal 4 karakter).</li>
+                                <li>Pastikan penyimpanan <strong>Vercel Blob</strong> sudah terhubung ke proyek (variabel <code class="bg-white border border-slate-200 px-1 rounded">BLOB_READ_WRITE_TOKEN</code> tersedia).</li>
+                                <li>Deploy ulang (Redeploy). Setelah itu setiap perubahan otomatis tersimpan ke produksi.</li>
+                            </ol>
+                        </details>
                     </div>
 
                     <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
@@ -548,14 +577,14 @@
                         </div>
                         <p class="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-xl p-3">
                             <i class="fa-solid fa-circle-info mr-1"></i>
-                            Catatan: Pada hosting statis (Vercel / LinkyHost), PIN tersimpan di perangkat/konfigurasi browser untuk mencegah salah klik. Untuk login pemilik yang terhubung ke database cloud antar HP, gunakan backend atau Firebase Auth/Firestore.
+                            Catatan: Saat sinkron produksi aktif, PIN yang dipakai untuk masuk dan menerbitkan perubahan adalah <code class="bg-white border border-amber-200 px-1 rounded">OWNER_PIN</code> di Environment Variables Vercel. Form di atas hanya mengubah PIN lokal untuk mode offline / hosting statis.
                         </p>
                     </div>
 
                     <div class="bg-red-50 border border-red-200 rounded-2xl p-5 flex flex-wrap justify-between items-center gap-3">
                         <div>
                             <h3 class="font-extrabold text-sm text-red-900">Reset Data ke Pengaturan Awal</h3>
-                            <p class="text-xs text-red-700">Hapus perubahan lokal dan muat ulang data dari <code>data/site-config.json</code>.</p>
+                            <p class="text-xs text-red-700">Hapus perubahan lokal dan kembalikan data produksi ke <code>data/site-config.json</code>.</p>
                         </div>
                         <button type="button" onclick="openResetConfirm()" class="bg-red-600 hover:bg-red-700 text-white font-bold px-4 py-2.5 rounded-xl text-xs">
                             Reset Data
@@ -570,7 +599,7 @@
     <dialog id="reset-confirm-dialog" aria-labelledby="reset-dialog-title" class="gt-dialog">
         <div class="bg-white rounded-2xl border border-slate-200 p-6">
             <h1 id="reset-dialog-title" class="text-base font-extrabold text-slate-900 mb-2">Kembalikan Semua Data Awal?</h1>
-            <p class="text-xs text-slate-600 mb-5">Semua perubahan harga dan konten lokal di perangkat ini akan diganti dengan data awal dari file <code>data/site-config.json</code>.</p>
+            <p class="text-xs text-slate-600 mb-5">Semua perubahan harga dan konten di perangkat ini <strong>serta data yang sudah diterbitkan ke produksi</strong> akan diganti dengan data awal dari file <code>data/site-config.json</code>.</p>
             <div class="flex justify-end gap-2">
                 <form method="dialog">
                     <button type="submit" autofocus class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold px-4 py-2 rounded-xl text-xs">Batal</button>
@@ -599,7 +628,15 @@
     <script>
         const GT = window.GawaiTrans;
         const SESSION_KEY = 'gawaitrans_owner_unlocked';
+        const OWNER_PIN_KEY = 'gawaitrans_owner_pin';
         let appState = GT.normalizeState(GT.FALLBACK_STATE);
+        let ownerPin = sessionStorage.getItem(OWNER_PIN_KEY) || '';
+        let publishTimer = null;
+        let retryTimer = null;
+        let publishInFlight = false;
+        let publishQueued = false;
+        let lastPublishedAt = '';
+        let deferredRemote = null;
 
         const TAB_TITLES = {
             overview: 'Ringkasan Bisnis',
@@ -622,36 +659,174 @@
             'Dibatalkan'
         ];
 
+        const SYNC_VISUALS = {
+            ok: { label: 'text-emerald-700', icon: 'fa-cloud-arrow-up', card: 'bg-emerald-50 border-emerald-200', iconColor: 'text-emerald-600', title: 'text-emerald-900', detail: 'text-emerald-800' },
+            syncing: { label: 'text-sky-700', icon: 'fa-arrows-rotate', card: 'bg-sky-50 border-sky-200', iconColor: 'text-sky-600', title: 'text-sky-900', detail: 'text-sky-800' },
+            warn: { label: 'text-amber-700', icon: 'fa-triangle-exclamation', card: 'bg-amber-50 border-amber-200', iconColor: 'text-amber-600', title: 'text-amber-900', detail: 'text-amber-800' },
+            error: { label: 'text-red-700', icon: 'fa-circle-exclamation', card: 'bg-red-50 border-red-200', iconColor: 'text-red-600', title: 'text-red-900', detail: 'text-red-800' },
+            idle: { label: 'text-slate-500', icon: 'fa-cloud', card: 'bg-slate-50 border-slate-200', iconColor: 'text-slate-500', title: 'text-slate-900', detail: 'text-slate-600' }
+        };
+
+        function formatSyncClock(iso) {
+            const date = iso ? new Date(iso) : new Date();
+            if (Number.isNaN(date.getTime())) return '';
+            return date.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+        }
+
+        function setSyncStatus(kind, label, detail) {
+            const visual = SYNC_VISUALS[kind] || SYNC_VISUALS.idle;
+            const headerLabel = document.getElementById('sync-status-label');
+            if (headerLabel) {
+                headerLabel.className = `text-[11px] font-semibold truncate ${visual.label}`;
+                headerLabel.innerHTML = `<i class="fa-solid ${visual.icon} text-[8px] mr-1"></i>${GT.escapeHtml(label)}`;
+            }
+            const card = document.getElementById('publish-sync-card');
+            if (card) card.className = `rounded-2xl border p-4 sm:p-5 ${visual.card}`;
+            const icon = document.getElementById('publish-status-icon');
+            if (icon) icon.className = `fa-solid ${visual.icon} text-lg mt-0.5 ${visual.iconColor}`;
+            const title = document.getElementById('publish-status-title');
+            if (title) {
+                title.className = `text-sm font-extrabold ${visual.title}`;
+                title.textContent = label;
+            }
+            const detailEl = document.getElementById('publish-status-detail');
+            if (detailEl) {
+                detailEl.className = `text-xs leading-relaxed ${visual.detail}`;
+                detailEl.textContent = detail || '';
+            }
+        }
+
+        function restoreSyncStatus() {
+            if (lastPublishedAt) {
+                setSyncStatus('ok', 'Tersinkron otomatis ke produksi', `Perubahan tampil di semua perangkat pelanggan. Terakhir diterbitkan pukul ${formatSyncClock(lastPublishedAt)}.`);
+            } else if (appState.meta && appState.meta.publishedAt) {
+                lastPublishedAt = appState.meta.publishedAt;
+                setSyncStatus('ok', 'Tersinkron otomatis ke produksi', `Perubahan tampil di semua perangkat pelanggan. Terakhir diterbitkan pukul ${formatSyncClock(lastPublishedAt)}.`);
+            } else if (ownerPin) {
+                setSyncStatus('ok', 'Sinkron otomatis ke produksi siap', 'Setiap perubahan yang Anda simpan otomatis diterbitkan ke website produksi.');
+            } else {
+                setSyncStatus('warn', 'Masuk ulang untuk sinkron otomatis', 'Sesi pemilik sudah berakhir. Kunci dashboard lalu masuk kembali agar perubahan bisa diterbitkan.');
+            }
+        }
+
         function persistAndSync(msg) {
             appState = GT.saveState(appState, 'owner');
             refreshStatsAndHeader();
+            schedulePublish();
             if (msg) GT.showToast(msg, 'success');
         }
 
-        function handleLogin(e) {
-            e.preventDefault();
-            const pin = document.getElementById('owner-pin-input').value.trim();
-            const currentPin = String((appState.auth && appState.auth.adminPin) || '1234');
-            if (pin === currentPin) {
-                sessionStorage.setItem(SESSION_KEY, '1');
-                document.getElementById('login-error').classList.add('hidden');
-                document.getElementById('owner-pin-input').value = '';
-                showOwnerApp();
-            } else {
-                document.getElementById('login-error').classList.remove('hidden');
+        function schedulePublish() {
+            clearTimeout(publishTimer);
+            setSyncStatus('syncing', 'Menyinkronkan ke produksi…', 'Perubahan sedang dikirim ke server agar tampil di semua pelanggan.');
+            publishTimer = setTimeout(() => publishNow({ silent: true }), 1200);
+        }
+
+        async function publishNow(options) {
+            const silent = Boolean(options && options.silent);
+            clearTimeout(publishTimer);
+            if (!ownerPin) {
+                setSyncStatus('warn', 'Masuk ulang untuk sinkron otomatis', 'Sesi pemilik sudah berakhir. Kunci dashboard lalu masuk kembali agar perubahan bisa diterbitkan.');
+                if (!silent) GT.showToast('Sesi pemilik berakhir. Kunci lalu masuk kembali.', 'warning');
+                return;
             }
+            if (publishInFlight) {
+                publishQueued = true;
+                return;
+            }
+            publishInFlight = true;
+            setSyncStatus('syncing', 'Menyinkronkan ke produksi…', 'Mengirim perubahan terbaru ke server produksi.');
+            try {
+                const result = await GT.publishState(appState, ownerPin);
+                GT.markPublished(result.updatedAt);
+                appState.meta.publishedAt = result.updatedAt;
+                delete appState.meta.pendingPublish;
+                lastPublishedAt = result.updatedAt;
+                setSyncStatus('ok', 'Tersinkron otomatis ke produksi', `Perubahan tampil di semua perangkat pelanggan. Terakhir diterbitkan pukul ${formatSyncClock(result.updatedAt)}.`);
+                if (!silent) GT.showToast('Perubahan berhasil diterbitkan ke produksi!', 'success');
+            } catch (error) {
+                handlePublishError(error);
+                if (!silent) GT.showToast(error.message || 'Gagal menyinkronkan ke produksi.', 'error');
+            } finally {
+                publishInFlight = false;
+                if (publishQueued) {
+                    publishQueued = false;
+                    publishNow({ silent: true });
+                }
+            }
+        }
+
+        function handlePublishError(error) {
+            const code = error && error.code;
+            const status = error && error.status;
+            if (code === 'not_configured') {
+                setSyncStatus('warn', 'Sinkron produksi belum aktif', 'Tambahkan environment variable OWNER_PIN di pengaturan proyek Vercel, lalu deploy ulang. Sementara itu gunakan Download cadangan.');
+            } else if (code === 'storage_not_configured') {
+                setSyncStatus('warn', 'Penyimpanan produksi belum terhubung', 'Hubungkan integrasi Vercel Blob pada proyek Vercel, lalu tekan Sinkronkan Sekarang.');
+            } else if (status === 401) {
+                setSyncStatus('error', 'PIN pemilik tidak cocok', 'Gunakan PIN yang sama dengan environment variable OWNER_PIN di Vercel. Kunci dashboard lalu masuk kembali dengan PIN tersebut.');
+            } else if (status === 429) {
+                setSyncStatus('error', 'Terlalu banyak percobaan', 'Tunggu sekitar 1 menit, lalu tekan Sinkronkan Sekarang.');
+            } else if (status === 400 || status === 413) {
+                setSyncStatus('error', 'Data belum bisa diterbitkan', error.message || 'Periksa kembali isian data Anda.');
+            } else if (code === 'endpoint_missing' || status === 404 || status === 405) {
+                setSyncStatus('idle', 'Hosting ini belum mendukung sinkron otomatis', 'Sinkron otomatis aktif di Vercel. Di hosting statis lain, gunakan Download cadangan lalu unggah ke hosting.');
+            } else if (status) {
+                setSyncStatus('error', 'Gagal menyinkronkan ke produksi', error.message || 'Terjadi kendala di server. Coba lagi beberapa saat.');
+            } else {
+                setSyncStatus('warn', 'Koneksi terputus — mencoba lagi', 'Perubahan masih tersimpan di perangkat ini dan akan dikirim ulang otomatis.');
+                clearTimeout(retryTimer);
+                retryTimer = setTimeout(() => publishNow({ silent: true }), 15000);
+            }
+        }
+
+        async function handleLogin(e) {
+            e.preventDefault();
+            const input = document.getElementById('owner-pin-input');
+            const errorBox = document.getElementById('login-error');
+            const pin = input.value.trim();
+            if (!pin) {
+                errorBox.classList.remove('hidden');
+                return;
+            }
+
+            const localPin = String((appState.auth && appState.auth.adminPin) || '1234');
+            const remote = await GT.verifyOwnerPin(pin);
+            // Saat server sinkron aktif, PIN produksi (OWNER_PIN) menjadi acuan utama
+            const valid = remote.reachable && remote.configured ? remote.valid : pin === localPin;
+
+            if (!valid) {
+                errorBox.textContent = remote.rateLimited
+                    ? 'Terlalu banyak percobaan. Coba lagi dalam 1 menit.'
+                    : 'PIN tidak sesuai. Silakan coba lagi.';
+                errorBox.classList.remove('hidden');
+                return;
+            }
+
+            ownerPin = pin;
+            sessionStorage.setItem(OWNER_PIN_KEY, pin);
+            errorBox.classList.add('hidden');
+            input.value = '';
+            showOwnerApp();
+
+            if (appState.meta && appState.meta.pendingPublish) publishNow({ silent: true });
         }
 
         function showOwnerApp() {
             document.getElementById('owner-login-screen').classList.add('hidden');
             document.getElementById('owner-app').classList.remove('hidden');
             populateAllForms();
+            restoreSyncStatus();
             const hash = location.hash.replace('#', '').toLowerCase();
             if (TAB_TITLES[hash]) switchOwnerTab(hash);
         }
 
         function lockOwnerDashboard() {
             sessionStorage.removeItem(SESSION_KEY);
+            sessionStorage.removeItem(OWNER_PIN_KEY);
+            ownerPin = '';
+            clearTimeout(publishTimer);
+            clearTimeout(retryTimer);
             document.getElementById('owner-app').classList.add('hidden');
             document.getElementById('owner-login-screen').classList.remove('hidden');
         }
@@ -1095,12 +1270,10 @@
 
         // PUBLISH, BACKUP & SECURITY
         function downloadSiteConfigJson() {
-            const payload = GT.deepClone(appState);
-            payload.meta.updatedAt = new Date().toISOString();
-            // Do not publish personal customer orders into public site-config.json
-            payload.orders = [];
+            // Tidak menyertakan PIN pemilik maupun data pesanan pelanggan pada file publik
+            const payload = GT.buildPublicConfig(appState);
             GT.downloadFile('site-config.json', JSON.stringify(payload, null, 2), 'application/json;charset=utf-8');
-            GT.showToast('site-config.json diunduh! Ganti file data/site-config.json di hosting Anda.', 'success');
+            GT.showToast('site-config.json cadangan diunduh!', 'success');
         }
 
         function downloadFullBackupJson() {
@@ -1137,7 +1310,7 @@
             appState.auth.adminPin = newPin;
             document.getElementById('adm-old-pin').value = '';
             document.getElementById('adm-new-pin').value = '';
-            persistAndSync('PIN Pemilik berhasil diubah!');
+            persistAndSync('PIN lokal perangkat ini berhasil diubah!');
         }
 
         function openResetConfirm() {
@@ -1146,11 +1319,28 @@
 
         async function confirmResetAllData() {
             document.getElementById('reset-confirm-dialog').close();
+            clearTimeout(publishTimer);
+            clearTimeout(retryTimer);
             GT.clearLocalState();
+            let remoteReset = false;
+            if (ownerPin) {
+                try {
+                    await GT.resetPublishedState(ownerPin);
+                    remoteReset = true;
+                } catch (error) {
+                    if (error.code !== 'endpoint_missing') {
+                        GT.showToast(error.message || 'Data produksi gagal direset.', 'error');
+                    }
+                }
+            }
             const loaded = await GT.loadState();
             appState = loaded.state;
+            lastPublishedAt = '';
             populateAllForms();
+            restoreSyncStatus();
             GT.showToast('Semua data dikembalikan ke pengaturan awal.', 'info');
+            // Terbitkan data awal sebagai versi produksi baru agar perangkat pelanggan ikut kembali ke pengaturan awal
+            if (remoteReset && ownerPin) publishNow({ silent: true });
         }
 
         // Init
@@ -1163,10 +1353,12 @@
 
             const loaded = await GT.loadState();
             appState = loaded.state;
+            lastPublishedAt = (appState.meta && appState.meta.publishedAt) || '';
             refreshStatsAndHeader();
 
             if (sessionStorage.getItem(SESSION_KEY) === '1') {
                 showOwnerApp();
+                if (appState.meta && appState.meta.pendingPublish && ownerPin) publishNow({ silent: true });
             }
 
             // Live sync if a passenger places an order in another tab
@@ -1179,6 +1371,42 @@
                     GT.showToast('Data pesanan/ulasan terbaru masuk!', 'info');
                 }
             });
+
+            // Tarik perubahan produksi dari perangkat pemilik lain tanpa menimpa isian yang sedang diketik
+            const isFormEditing = () => {
+                const active = document.activeElement;
+                if (active && ['INPUT', 'TEXTAREA', 'SELECT'].includes(active.tagName)) return true;
+                return Boolean(document.querySelector('dialog[open]'));
+            };
+            const applyRemoteUpdate = (update) => {
+                appState = update.state;
+                lastPublishedAt = (appState.meta && appState.meta.publishedAt) || '';
+                refreshStatsAndHeader();
+                populateAllForms();
+                renderOrdersList();
+                renderReviewsList();
+                restoreSyncStatus();
+                GT.showToast('Data produksi terbaru dari perangkat lain diterapkan.', 'info');
+            };
+            const flushDeferredRemote = () => {
+                setTimeout(() => {
+                    if (deferredRemote && !isFormEditing() && !document.hidden) {
+                        const pending = deferredRemote;
+                        deferredRemote = null;
+                        applyRemoteUpdate(pending);
+                    }
+                }, 0);
+            };
+
+            GT.watchRemoteUpdates((update) => {
+                if (document.getElementById('owner-app').classList.contains('hidden')) return;
+                if (isFormEditing()) {
+                    deferredRemote = update;
+                    return;
+                }
+                applyRemoteUpdate(update);
+            }, { since: loaded.remoteStamp || '' });
+            document.addEventListener('focusout', flushDeferredRemote);
         })();
     </script>
 </body>

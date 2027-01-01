@@ -1580,6 +1580,13 @@
                 renderEverything();
                 GT.showToast('Harga & konten terbaru dari pemilik telah diperbarui.', 'info');
             });
+
+            // Sinkron otomatis: tarik harga & konten terbaru yang diterbitkan pemilik ke produksi
+            GT.watchRemoteUpdates((update) => {
+                appState = GT.saveState(update.state, 'passenger');
+                renderEverything();
+                GT.showToast('Harga & konten terbaru dari pemilik telah diperbarui.', 'info');
+            }, { since: loaded.remoteStamp || '' });
         })();
     </script>
 </body>
