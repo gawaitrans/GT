@@ -339,8 +339,20 @@
                                         <div class="text-xs text-slate-400">Total Pembayaran</div>
                                         <div id="summary-total" class="text-2xl font-extrabold text-emerald-400">Rp 0</div>
                                         <div id="summary-unit-price" class="text-[11px] text-slate-400">-</div>
+                                        <div id="summary-promo-note" class="text-[11px] font-bold text-emerald-300 mt-0.5 hidden"></div>
                                     </div>
                                 </div>
+
+                                <div class="mt-4 pt-4 border-t border-slate-700">
+                                    <label for="promo-code-input" class="block text-[11px] font-bold uppercase tracking-wide text-slate-400 mb-1.5">Kode Promo</label>
+                                    <div class="flex gap-2">
+                                        <input type="text" id="promo-code-input" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Contoh: GAWAITRANS10" aria-describedby="promo-feedback" class="flex-1 min-w-0 bg-slate-800 border border-slate-600 rounded-xl px-3.5 py-2.5 text-sm font-bold uppercase tracking-wide text-white placeholder:text-slate-500 placeholder:normal-case placeholder:tracking-normal outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-400/30">
+                                        <button type="button" onclick="applyPromoCode()" class="bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-extrabold px-4 rounded-xl text-xs transition">Pakai</button>
+                                    </div>
+                                    <p id="promo-feedback" role="status" aria-live="polite" class="text-[11px] font-semibold mt-2 hidden"></p>
+                                    <div id="promo-chip-list" class="flex flex-wrap items-center gap-1.5 mt-2.5"></div>
+                                </div>
+
                                 <button type="button" onclick="submitBookingToWhatsApp()" class="w-full mt-4 bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-extrabold py-3.5 px-6 rounded-xl shadow-lg transition flex items-center justify-center gap-2 text-sm sm:text-base">
                                     <i class="fa-brands fa-whatsapp text-xl"></i>
                                     Buat Nomor Tiket & Kirim ke WhatsApp
@@ -902,6 +914,7 @@
         let appState = GT.normalizeState(GT.FALLBACK_STATE);
         let passengerProfile = null;
         let selectedSeats = [];
+        let appliedPromoCode = '';
         let activeTourFilter = 'all';
 
         try {
@@ -1246,6 +1259,7 @@
             // Clear any selected seats that became booked by owner
             selectedSeats = selectedSeats.filter(s => !appState.bookedSeats.includes(s));
 
+            renderPromoChips();
             renderSeatMap();
             updateRouteSelection();
             updateTourPreview();
@@ -1300,7 +1314,6 @@
 
             if (selectedSeats.length === 0) {
                 document.getElementById('summary-seats').textContent = 'Silakan klik nomor bangku di denah (1 - 6)';
-                document.getElementById('summary-total').textContent = 'Rp 0';
             } else {
                 const labels = selectedSeats.map(s => {
                     if (s === 1) return 'Seat 1 (Depan Kiri)';
@@ -1308,7 +1321,133 @@
                     return `Seat ${s} (Belakang)`;
                 }).join(', ');
                 document.getElementById('summary-seats').textContent = `Kursi dipilih: ${labels}`;
-                document.getElementById('summary-total').textContent = GT.formatRupiah(route.price * selectedSeats.length);
+            }
+            renderBookingTotals();
+        }
+
+        // PROMO: kolom kode promo + perhitungan potongan pada ringkasan pembayaran
+        function resolveAppliedPromo() {
+            if (!appliedPromoCode) return null;
+            const promo = GT.findPromo(appState.promos, appliedPromoCode);
+            return promo && GT.isPromoValid(promo) ? promo : null;
+        }
+
+        function getBookingTotals() {
+            const route = getSelectedRoute();
+            const base = route ? Number(route.price) * selectedSeats.length : 0;
+            const promo = base > 0 ? resolveAppliedPromo() : null;
+            const discount = promo ? GT.promoDiscount(promo, base) : 0;
+            return { base, discount, total: Math.max(0, base - discount), promo };
+        }
+
+        function promoPeriodText(promo) {
+            const start = GT.formatDateShort(promo.start);
+            const end = GT.formatDateShort(promo.end);
+            if (start && end) return `${start} - ${end}`;
+            if (start) return `Mulai ${start}`;
+            if (end) return `Sampai ${end}`;
+            return 'Tanpa batas waktu';
+        }
+
+        function renderBookingTotals() {
+            const { total, discount, promo } = getBookingTotals();
+            document.getElementById('summary-total').textContent = GT.formatRupiah(total);
+
+            const note = document.getElementById('summary-promo-note');
+            if (!note) return;
+            if (promo && discount > 0) {
+                note.textContent = `Promo ${promo.code} · hemat ${GT.formatRupiah(discount)}`;
+                note.classList.remove('hidden');
+            } else {
+                note.textContent = '';
+                note.classList.add('hidden');
+            }
+        }
+
+        function renderPromoChips() {
+            const esc = GT.escapeHtml;
+            const wrap = document.getElementById('promo-chip-list');
+            if (!wrap) return;
+            const activePromos = (appState.promos || []).filter(p => GT.isPromoValid(p));
+            if (!activePromos.length) {
+                wrap.innerHTML = '<span class="text-[11px] text-slate-400">Belum ada promo aktif saat ini.</span>';
+                return;
+            }
+            wrap.innerHTML = '<span class="w-full text-[10px] font-bold uppercase tracking-wide text-slate-500">Promo aktif:</span>' + activePromos.map(p => `
+                <button type="button" data-promo-code="${esc(p.code)}" onclick="usePromoCode(this.dataset.promoCode)" title="Berlaku ${esc(promoPeriodText(p))}" class="bg-slate-800 hover:bg-emerald-500 hover:text-slate-950 hover:border-emerald-500 text-slate-200 border border-slate-600 rounded-lg px-2.5 py-1 text-[11px] font-bold transition">
+                    ${esc(p.code)} · ${esc(GT.promoLabel(p))}
+                </button>
+            `).join('');
+        }
+
+        function showPromoFeedback(message, kind) {
+            const feedback = document.getElementById('promo-feedback');
+            if (!feedback) return;
+            if (!message) {
+                feedback.textContent = '';
+                feedback.className = 'text-[11px] font-semibold mt-2 hidden';
+                return;
+            }
+            feedback.textContent = message;
+            feedback.className = `text-[11px] font-semibold mt-2 ${kind === 'ok' ? 'text-emerald-300' : 'text-amber-300'}`;
+        }
+
+        function usePromoCode(code) {
+            const input = document.getElementById('promo-code-input');
+            if (!input) return;
+            input.value = code;
+            applyPromoCode();
+        }
+
+        function applyPromoCode() {
+            const input = document.getElementById('promo-code-input');
+            const code = (input.value || '').toUpperCase().replace(/\s+/g, '');
+            input.value = code;
+
+            if (!code) {
+                appliedPromoCode = '';
+                showPromoFeedback('', 'ok');
+                renderBookingTotals();
+                return;
+            }
+
+            const promo = GT.findPromo(appState.promos, code);
+            if (!promo) {
+                appliedPromoCode = '';
+                showPromoFeedback(`Kode promo "${input.value}" tidak ditemukan. Coba kode lain pada daftar promo aktif.`, 'warn');
+                renderBookingTotals();
+                return;
+            }
+
+            const today = GT.toDateKey(new Date());
+            const start = String(promo.start || '').slice(0, 10);
+            const end = String(promo.end || '').slice(0, 10);
+            if (promo.active === false) {
+                appliedPromoCode = '';
+                showPromoFeedback(`Promo ${promo.code} sedang dinonaktifkan admin.`, 'warn');
+                renderBookingTotals();
+                return;
+            }
+            if (start && today < start) {
+                appliedPromoCode = '';
+                showPromoFeedback(`Promo ${promo.code} baru berlaku mulai ${GT.formatDateShort(start)}.`, 'warn');
+                renderBookingTotals();
+                return;
+            }
+            if (end && today > end) {
+                appliedPromoCode = '';
+                showPromoFeedback(`Promo ${promo.code} sudah berakhir pada ${GT.formatDateShort(end)}.`, 'warn');
+                renderBookingTotals();
+                return;
+            }
+
+            appliedPromoCode = promo.code;
+            const { base, discount } = getBookingTotals();
+            renderBookingTotals();
+            if (!base) {
+                showPromoFeedback(`Promo ${promo.code} siap dipakai. Pilih kursi untuk melihat potongannya.`, 'ok');
+            } else {
+                showPromoFeedback(`Promo ${promo.code} dipakai: hemat ${GT.formatRupiah(discount)}.`, 'ok');
             }
         }
 
@@ -1379,11 +1518,18 @@
             if (!name || !phone || !pickup || !dropoff) return GT.showToast('Lengkapi Nama, Nomor WA, Alamat Jemput, dan Tujuan.', 'warning');
 
             const ticketCode = generateTrackingCode('TKT');
-            const total = route.price * selectedSeats.length;
+            const { base, discount, total, promo } = getBookingTotals();
             const seatsStr = `Seat ${selectedSeats.join(', Seat ')} (${selectedSeats.length} Kursi)`;
 
-            const detailText = `No. Tiket: ${ticketCode}\nLayanan: Travel Reguler\nRute: ${route.name}\nJadwal: ${date} • ${time}\nKursi: ${seatsStr}\nPenumpang: ${name} (${phone})\nJemput: ${pickup}\nTujuan: ${dropoff}\nTotal Tarif: ${GT.formatRupiah(total)}`;
-            const waMsg = `*PEMESANAN TRAVEL - ${appState.brand.name.toUpperCase()}*\n-----------------------------------\n*NOMOR TIKET:* ${ticketCode}\n*Rute:* ${route.name}\n*Tanggal:* ${date}\n*Jam:* ${time}\n*Nomor Bangku:* ${seatsStr}\n*Total Tarif:* ${GT.formatRupiah(total)}\n-----------------------------------\n*Nama Pemesan:* ${name}\n*No. HP/WA:* ${phone}\n*Alamat Jemput:* ${pickup}\n*Alamat Tujuan:* ${dropoff}\n-----------------------------------\nMohon konfirmasi jadwal penjemputan. Terima kasih!`;
+            const promoDetail = promo && discount > 0
+                ? `Promo: ${promo.code} (Potongan ${GT.formatRupiah(discount)})\n`
+                : '';
+            const promoWa = promo && discount > 0
+                ? `*Subtotal:* ${GT.formatRupiah(base)}\n*Promo:* ${promo.code} (-${GT.formatRupiah(discount)})\n`
+                : '';
+
+            const detailText = `No. Tiket: ${ticketCode}\nLayanan: Travel Reguler\nRute: ${route.name}\nJadwal: ${date} • ${time}\nKursi: ${seatsStr}\nPenumpang: ${name} (${phone})\nJemput: ${pickup}\nTujuan: ${dropoff}\n${promoDetail}Total Tarif: ${GT.formatRupiah(total)}`;
+            const waMsg = `*PEMESANAN TRAVEL - ${appState.brand.name.toUpperCase()}*\n-----------------------------------\n*NOMOR TIKET:* ${ticketCode}\n*Rute:* ${route.name}\n*Tanggal:* ${date}\n*Jam:* ${time}\n*Nomor Bangku:* ${seatsStr}\n${promoWa}*Total Tarif:* ${GT.formatRupiah(total)}\n-----------------------------------\n*Nama Pemesan:* ${name}\n*No. HP/WA:* ${phone}\n*Alamat Jemput:* ${pickup}\n*Alamat Tujuan:* ${dropoff}\n-----------------------------------\nMohon konfirmasi jadwal penjemputan. Terima kasih!`;
 
             saveAndShowOrderModal({
                 code: ticketCode,
@@ -1394,6 +1540,8 @@
                 phone,
                 date,
                 amount: total,
+                promo: promo ? promo.code : '',
+                discount,
                 status: 'Menunggu Konfirmasi & Penjemputan Driver',
                 detailText
             }, waMsg);

@@ -32,6 +32,9 @@ function validateConfig(config) {
     if (config.fleet !== undefined && !Array.isArray(config.fleet)) {
         return 'Data fleet harus berupa daftar.';
     }
+    if (config.promos !== undefined && !Array.isArray(config.promos)) {
+        return 'Data promos harus berupa daftar.';
+    }
     const objectFields = ['meta', 'info', 'affiliate', 'cargoRates'];
     for (const field of objectFields) {
         if (!config[field] || typeof config[field] !== 'object' || Array.isArray(config[field])) {
@@ -55,6 +58,7 @@ function buildStoredConfig(input) {
         fleet: Array.isArray(input.fleet) && input.fleet.length ? input.fleet : DEFAULT_CONFIG.fleet,
         tours: input.tours,
         hotels: input.hotels,
+        promos: Array.isArray(input.promos) ? input.promos : [],
         bookedSeats: input.bookedSeats,
         reviews: input.reviews,
         orders: []

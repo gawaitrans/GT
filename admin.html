@@ -107,6 +107,9 @@
                 <button type="button" onclick="switchOwnerTab('hotel')" data-otab="hotel" class="otab-desk w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2.5 hover:bg-slate-800 text-slate-300">
                     <i class="fa-solid fa-hotel w-4"></i> Hotel & Promo Traveloka
                 </button>
+                <button type="button" onclick="switchOwnerTab('promo')" data-otab="promo" class="otab-desk w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2.5 hover:bg-slate-800 text-slate-300">
+                    <i class="fa-solid fa-percent w-4"></i> Kode Promo
+                </button>
                 <button type="button" onclick="switchOwnerTab('orders')" data-otab="orders" class="otab-desk w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2.5 hover:bg-slate-800 text-slate-300">
                     <i class="fa-solid fa-ticket w-4"></i> Pesanan & Resi
                     <span id="sidebar-orders-badge" class="ml-auto bg-amber-400 text-slate-950 text-[10px] font-extrabold px-1.5 py-0.5 rounded-full">0</span>
@@ -169,6 +172,7 @@
                     <button type="button" onclick="switchOwnerTab('charter')" data-otab="charter" class="otab-mob shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700">Charter</button>
                     <button type="button" onclick="switchOwnerTab('tours')" data-otab="tours" class="otab-mob shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700">Wisata</button>
                     <button type="button" onclick="switchOwnerTab('hotel')" data-otab="hotel" class="otab-mob shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700">Hotel & Promo</button>
+                <button type="button" onclick="switchOwnerTab('promo')" data-otab="promo" class="otab-mob shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700">Kode Promo</button>
                     <button type="button" onclick="switchOwnerTab('orders')" data-otab="orders" class="otab-mob shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700">Pesanan</button>
                     <button type="button" onclick="switchOwnerTab('info')" data-otab="info" class="otab-mob shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700">Info & Ulasan</button>
                     <button type="button" onclick="switchOwnerTab('publish')" data-otab="publish" class="otab-mob shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700">Publish</button>
@@ -259,6 +263,11 @@
                                 <i class="fa-solid fa-bullhorn text-blue-600 mb-1.5 block text-lg"></i>
                                 <div class="text-xs font-extrabold text-slate-900">Banner & Logo</div>
                                 <div class="text-[10px] text-slate-500">Nama, Hero & No WA</div>
+                            </button>
+                            <button type="button" onclick="switchOwnerTab('promo')" class="p-3.5 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-left transition">
+                                <i class="fa-solid fa-percent text-rose-600 mb-1.5 block text-lg"></i>
+                                <div class="text-xs font-extrabold text-slate-900">Kode Promo</div>
+                                <div class="text-[10px] text-slate-500">Diskon & Masa Berlaku</div>
                             </button>
                         </div>
                     </div>
@@ -530,6 +539,43 @@
                     </div>
                 </section>
 
+                <!-- TAB: KODE PROMO -->
+                <section id="opanel-promo" class="opanel hidden space-y-5">
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+                        <div>
+                            <h2 class="font-extrabold text-base text-slate-900">Kode Promo & Masa Berlaku</h2>
+                            <p class="text-xs text-slate-500 mt-1 leading-relaxed">
+                                Kode promo tampil otomatis di form pemesanan penumpang dan hanya bisa dipakai
+                                selama tanggal hari ini berada di antara <strong>tanggal mulai</strong> dan <strong>tanggal berakhir</strong>.
+                            </p>
+                        </div>
+
+                        <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-2.5">
+                            <div class="grid grid-cols-1 sm:grid-cols-5 gap-2">
+                                <input type="text" id="new-promo-code" placeholder="KODE PROMO" aria-label="Kode promo baru" class="sm:col-span-2 border border-slate-300 rounded-lg px-3 py-2 text-xs font-mono font-bold uppercase bg-white">
+                                <select id="new-promo-type" aria-label="Tipe potongan promo baru" class="border border-slate-300 rounded-lg px-3 py-2 text-xs bg-white">
+                                    <option value="percent">Potongan Persen (%)</option>
+                                    <option value="nominal">Potongan Nominal (Rp)</option>
+                                </select>
+                                <input type="number" id="new-promo-value" min="1" placeholder="Nilai (10 / 50000)" aria-label="Nilai potongan promo baru" class="border border-slate-300 rounded-lg px-3 py-2 text-xs bg-white">
+                                <button type="button" onclick="addPromo()" class="bg-slate-900 hover:bg-red-600 text-white font-bold rounded-lg px-3 py-2 text-xs transition">+ Tambah Promo</button>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                <div>
+                                    <label for="new-promo-start" class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Tanggal Mulai</label>
+                                    <input type="date" id="new-promo-start" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs bg-white">
+                                </div>
+                                <div>
+                                    <label for="new-promo-end" class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Tanggal Berakhir</label>
+                                    <input type="date" id="new-promo-end" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs bg-white">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="admin-promos-list" class="space-y-2.5"></div>
+                    </div>
+                </section>
+
                 <!-- TAB: ORDERS & RESI -->
                 <section id="opanel-orders" class="opanel hidden space-y-5">
                     <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
@@ -732,6 +778,7 @@
             charter: 'Layanan Charter / Drop Off',
             tours: 'Kelola Paket Wisata',
             hotel: 'Hotel & Promo Traveloka',
+            promo: 'Kode Promo & Masa Berlaku',
             orders: 'Pesanan Tiket & Resi Masuk',
             info: 'Halaman Info & Ulasan',
             publish: 'Publish, Backup & Keamanan'
@@ -993,7 +1040,18 @@
             document.getElementById('adm-terms-text').value = appState.info.terms;
             document.getElementById('adm-contact-text').value = appState.info.contact;
 
+            // Promo: siapkan tanggal bawaan agar form tambah promo langsung terisi
+            const promoStartInput = document.getElementById('new-promo-start');
+            const promoEndInput = document.getElementById('new-promo-end');
+            if (promoStartInput && !promoStartInput.value) promoStartInput.value = GT.toDateKey(new Date());
+            if (promoEndInput && !promoEndInput.value) {
+                const defaultEnd = new Date();
+                defaultEnd.setDate(defaultEnd.getDate() + 30);
+                promoEndInput.value = GT.toDateKey(defaultEnd);
+            }
+
             renderRoutesList();
+            renderPromoList();
             renderFleetList();
             renderSeatsToggle();
             renderCargoList();
@@ -1117,6 +1175,129 @@
             if (!lines.length) return GT.showToast('Isi minimal 1 jadwal keberangkatan.', 'warning');
             appState.departures = lines;
             persistAndSync('Jadwal jam keberangkatan disimpan!');
+        }
+
+        // KODE PROMO & MASA BERLAKU
+        const PROMO_STATUS_STYLE = {
+            active: 'bg-emerald-100 text-emerald-800',
+            upcoming: 'bg-sky-100 text-sky-800',
+            expired: 'bg-red-100 text-red-700',
+            off: 'bg-slate-200 text-slate-600'
+        };
+
+        function promoStatusLabel(promo) {
+            const today = GT.toDateKey(new Date());
+            const start = String(promo.start || '').slice(0, 10);
+            const end = String(promo.end || '').slice(0, 10);
+            if (promo.active === false) return { key: 'off', label: 'Nonaktif' };
+            if (start && today < start) return { key: 'upcoming', label: `Belum mulai • ${GT.formatDateShort(start)}` };
+            if (end && today > end) return { key: 'expired', label: `Kedaluwarsa • ${GT.formatDateShort(end)}` };
+            if (end) return { key: 'active', label: `Berlaku s.d. ${GT.formatDateShort(end)}` };
+            return { key: 'active', label: 'Berlaku tanpa batas waktu' };
+        }
+
+        function renderPromoList() {
+            const esc = GT.escapeHtml;
+            const wrap = document.getElementById('admin-promos-list');
+            if (!wrap) return;
+            const promos = Array.isArray(appState.promos) ? appState.promos : [];
+            if (!promos.length) {
+                wrap.innerHTML = '<div class="text-xs text-slate-400 italic text-center py-6">Belum ada kode promo. Tambahkan kode pertama pada form di atas.</div>';
+                return;
+            }
+            wrap.innerHTML = promos.map((p, idx) => {
+                const status = promoStatusLabel(p);
+                return `
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2.5">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2 items-end">
+                        <div class="lg:col-span-3">
+                            <label for="promo-code-${idx}" class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Kode Promo</label>
+                            <input type="text" id="promo-code-${idx}" value="${esc(p.code)}" onchange="updatePromo(${idx},'code',this.value)" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-mono font-bold uppercase bg-white">
+                        </div>
+                        <div class="lg:col-span-3">
+                            <label for="promo-type-${idx}" class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Tipe Potongan</label>
+                            <select id="promo-type-${idx}" onchange="updatePromo(${idx},'type',this.value)" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white">
+                                <option value="percent" ${p.type !== 'nominal' ? 'selected' : ''}>Persen (%)</option>
+                                <option value="nominal" ${p.type === 'nominal' ? 'selected' : ''}>Nominal (Rp)</option>
+                            </select>
+                        </div>
+                        <div class="lg:col-span-2">
+                            <label for="promo-value-${idx}" class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Nilai</label>
+                            <div class="flex items-center gap-1">
+                                <input type="number" id="promo-value-${idx}" min="0" value="${Number(p.value)}" onchange="updatePromo(${idx},'value',this.value)" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-extrabold text-red-600 bg-white">
+                                <span class="text-[10px] font-bold text-slate-500">${p.type === 'nominal' ? 'Rp' : '%'}</span>
+                            </div>
+                        </div>
+                        <div class="lg:col-span-2">
+                            <label for="promo-start-${idx}" class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Tanggal Mulai</label>
+                            <input type="date" id="promo-start-${idx}" value="${esc(p.start)}" onchange="updatePromo(${idx},'start',this.value)" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white">
+                        </div>
+                        <div class="lg:col-span-2">
+                            <label for="promo-end-${idx}" class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Tanggal Berakhir</label>
+                            <input type="date" id="promo-end-${idx}" value="${esc(p.end)}" onchange="updatePromo(${idx},'end',this.value)" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white">
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200">
+                        <span class="text-[10px] font-extrabold px-2.5 py-1 rounded-lg ${PROMO_STATUS_STYLE[status.key]}">${esc(status.label)}</span>
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" onclick="togglePromoActive(${idx})" class="text-[10px] font-bold px-2.5 py-1.5 rounded-lg ${p.active !== false ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'}">
+                                ${p.active !== false ? 'Aktif' : 'Nonaktif'}
+                            </button>
+                            <button type="button" onclick="deletePromo(${idx})" aria-label="Hapus kode promo ${esc(p.code)}" class="text-red-600 hover:bg-red-100 px-2 py-1.5 rounded-lg text-xs">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            }).join('');
+        }
+
+        function updatePromo(idx, field, value) {
+            const promo = appState.promos[idx];
+            if (!promo) return;
+            if (field === 'code') promo.code = String(value || '').toUpperCase().replace(/\s+/g, '');
+            else if (field === 'value') promo.value = Math.max(0, Number(value) || 0);
+            else promo[field] = value;
+            persistAndSync('Kode promo diperbarui!');
+            renderPromoList();
+        }
+
+        function togglePromoActive(idx) {
+            const promo = appState.promos[idx];
+            if (!promo) return;
+            promo.active = promo.active === false;
+            persistAndSync(promo.active ? 'Promo diaktifkan!' : 'Promo dinonaktifkan!');
+            renderPromoList();
+        }
+
+        function deletePromo(idx) {
+            const promo = appState.promos[idx];
+            if (!promo) return;
+            appState.promos.splice(idx, 1);
+            persistAndSync(`Kode promo ${promo.code} dihapus.`);
+            renderPromoList();
+        }
+
+        function addPromo() {
+            const codeInput = document.getElementById('new-promo-code');
+            const code = (codeInput.value || '').toUpperCase().replace(/\s+/g, '');
+            const type = document.getElementById('new-promo-type').value === 'nominal' ? 'nominal' : 'percent';
+            const value = Number(document.getElementById('new-promo-value').value);
+            const start = document.getElementById('new-promo-start').value;
+            const end = document.getElementById('new-promo-end').value;
+
+            if (!code) return GT.showToast('Isi kode promo terlebih dahulu.', 'warning');
+            if (!value || value <= 0) return GT.showToast('Isi nilai potongan lebih dari 0.', 'warning');
+            if (type === 'percent' && value > 100) return GT.showToast('Potongan persen maksimal 100%.', 'warning');
+            if (start && end && start > end) return GT.showToast('Tanggal mulai tidak boleh melewati tanggal berakhir.', 'warning');
+            if (GT.findPromo(appState.promos, code)) return GT.showToast(`Kode ${code} sudah terdaftar.`, 'warning');
+
+            appState.promos.push({ id: Date.now(), code, type, value, start, end, active: true });
+            codeInput.value = '';
+            document.getElementById('new-promo-value').value = '';
+            persistAndSync('Kode promo baru ditambahkan!');
+            renderPromoList();
         }
 
         // FLEET / ARMADA
