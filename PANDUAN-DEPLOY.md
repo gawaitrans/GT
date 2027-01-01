@@ -31,4 +31,18 @@ Paket ini berisi **2 dashboard PWA terpisah** yang siap dipasang di HP Android /
 
 ## Catatan Penting (Sinkronisasi & Keamanan)
 - Karena ini versi static-hosting (tanpa server/database), data pesanan dan PIN hanya tersimpan secara lokal di browser/file konfigurasi.
-- Jika suatu saat Anda ingin **sinkronisasi cloud real-time otomatis** (ubah harga dari HP pemilik langsung tampil di semua HP penumpang tanpa upload ulang file) + login pemilik aman, proyek ini dapat dihubungkan ke **Firebase Authentication & Cloud Firestore**.
+- Jika suatu saat Anda ingin **sinkronisasi cloud real-time otomatis** (ubah harga dari HP pemilik langsung tampil di semua HP penumpang tanpa upload ulang file) + login pemilik aman, proyek ini dapat dihubungkan ke backend cloud (mis. Supabase/Neon dengan autentikasi) atau Firebase Authentication & Cloud Firestore.
+
+## Hosting Selain Vercel
+
+- Clean URL `/admin`, `/owner`, `/pemilik` diatur oleh `vercel.json` dan hanya berlaku di Vercel. Di hosting statis lain (Netlify, cPanel, GitHub Pages) buka dashboard pemilik lewat `/admin.html`.
+- Tidak ada build step: cukup unggah seluruh isi repositori ke hosting (pastikan HTTPS aktif agar PWA bisa dipasang).
+- Setelah mengganti `data/site-config.json`, unggah ulang file tersebut (atau deploy ulang) agar semua pengunjung mendapat data baru.
+
+## Dokumentasi Lain
+
+- [README.md](README.md) — ringkasan fitur, struktur repo, dan cara memakai template.
+- [docs/MENGUBAH-KONTEN.md](docs/MENGUBAH-KONTEN.md) — cara mengubah & menambah konten lewat dashboard atau JSON.
+- [docs/MENAMBAH-FITUR.md](docs/MENAMBAH-FITUR.md) — panduan developer: arsitektur, resep fitur baru, ganti tema/logo.
+- [docs/CHECKLIST-TEMPLATE.md](docs/CHECKLIST-TEMPLATE.md) — checklist memulai proyek baru dari template.
+- Validasi sebelum deploy: `node scripts/validate-config.mjs`.
