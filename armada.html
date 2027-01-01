@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Detail Armada — GawaiTrans</title>
+    <meta id="meta-description" name="description" content="Detail armada resmi GawaiTrans: jumlah kursi, denah bangku, rute travel yang dilayani, dan pemesanan charter mobil.">
+    <meta name="theme-color" content="#0f172a">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="GawaiTrans">
+    <link rel="manifest" href="./manifest.json">
+    <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f8fafc; }
+        .hero-gradient { background: linear-gradient(135deg, #0f172a 0%, #1e293b 52%, #991b1b 100%); }
+        .armada-seat { background-color: #ffffff; border: 2px solid #cbd5e1; color: #1e293b; }
+        .armada-seat-driver { background-color: #0f172a; border: 2px solid #0f172a; color: #ffffff; }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <header class="bg-slate-950 text-slate-300 sticky top-0 z-40 border-b border-slate-800">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+            <a href="./index.html" class="flex items-center gap-2.5 min-w-0">
+                <img id="brand-logo" src="./assets/logo.jpg" alt="Logo GawaiTrans" class="h-10 w-10 rounded-xl bg-white p-0.5 object-contain shrink-0">
+                <span class="min-w-0">
+                    <span id="brand-name" class="block font-extrabold text-white text-sm truncate">GawaiTrans</span>
+                    <span class="block text-[10px] font-bold uppercase tracking-wider text-red-400">Armada Resmi</span>
+                </span>
+            </a>
+            <nav aria-label="Navigasi armada" class="flex items-center gap-1.5 text-xs font-bold">
+                <a href="./index.html#travel" class="hidden sm:inline-flex items-center gap-1.5 text-slate-300 hover:text-white px-3 py-2 rounded-lg hover:bg-slate-800 transition">
+                    <i class="fa-solid fa-van-shuttle"></i> Travel &amp; Charter
+                </a>
+                <a href="./armada" class="inline-flex items-center gap-1.5 text-slate-300 hover:text-white px-3 py-2 rounded-lg hover:bg-slate-800 transition">
+                    <i class="fa-solid fa-car-side"></i> <span class="hidden sm:inline">Semua Armada</span>
+                </a>
+                <a id="header-wa-link" href="https://wa.me/62811366113" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-2 rounded-lg transition">
+                    <i class="fa-brands fa-whatsapp text-sm"></i> <span class="hidden sm:inline">WhatsApp</span>
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    <main id="armada-main" class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-8">
+        <div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm text-slate-500">Memuat data armada…</div>
+    </main>
+
+    <footer class="bg-slate-950 text-slate-400 py-8 px-4 border-t border-slate-800">
+        <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
+            <div class="flex items-center gap-2.5">
+                <img id="footer-logo" src="./assets/logo.jpg" alt="" class="h-9 w-9 rounded-lg bg-white p-0.5 object-contain">
+                <div>
+                    <div id="footer-brand" class="text-white font-extrabold text-sm">GawaiTrans</div>
+                    <div id="footer-copy" class="text-[11px]">© 2026 GawaiTrans. All rights reserved.</div>
+                </div>
+            </div>
+            <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 font-semibold">
+                <a href="./index.html#travel" class="hover:text-white">Travel &amp; Charter</a>
+                <a href="./index.html#cargo" class="hover:text-white">Kirim Barang</a>
+                <a href="./index.html#wisata" class="hover:text-white">Paket Wisata</a>
+                <a href="./armada" class="text-white">Armada</a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="./config.js"></script>
+    <script>
+        const GT = window.GawaiTrans;
+        let appState = GT.normalizeState(GT.FALLBACK_STATE);
+        const params = new URLSearchParams(location.search);
+        const unitParam = (params.get('unit') || '').trim();
+        const main = document.getElementById('armada-main');
+
+        function slugify(text) {
+            return String(text || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+        }
+
+        function findFleet(list, param) {
+            if (!param) return null;
+            const key = param.toLowerCase();
+            return list.find(f => String(f.id) === key) || list.find(f => slugify(f.name) === key) || null;
+        }
+
+        function fleetDetailHref(fleet) {
+            return `./armada?unit=${encodeURIComponent(fleet.id)}`;
+        }
+
+        function fleetAliases(fleet) {
+            const generic = new Set(['toyota', 'daihatsu', 'suzuki', 'honda', 'mitsubishi', 'mobil', 'armada', 'commuter']);
+            return String(fleet.name || '').toLowerCase().split(/[^a-z0-9]+/).filter(t => t.length >= 3 && !generic.has(t));
+        }
+
+        function routesForFleet(fleet) {
+            const aliases = fleetAliases(fleet);
+            if (!aliases.length) return [];
+            return appState.routes.filter(r => r.active !== false && aliases.some(a => String(r.armada || '').toLowerCase().includes(a)));
+        }
+
+        function seatBox(num) {
+            return `
+                <div class="armada-seat h-14 sm:h-16 rounded-xl flex flex-col items-center justify-center font-bold" aria-label="Kursi ${num}">
+                    <span class="text-sm">${num}</span>
+                    <span class="text-[10px] font-normal opacity-70">Kursi</span>
+                </div>`;
+        }
+
+        function buildSeatMapHtml(fleet) {
+            const total = Math.max(1, Math.min(60, Number(fleet.seats) || 1));
+            const cols = total > 8 ? 3 : 2;
+            let nextSeat = 1;
+            const rows = [];
+
+            const front = [];
+            const frontSeats = Math.min(cols - 1, total);
+            for (let i = 0; i < frontSeats; i++) front.push(seatBox(nextSeat++));
+            while (front.length < cols - 1) front.push('<div></div>');
+            front.push(`
+                <div class="armada-seat-driver h-14 sm:h-16 rounded-xl flex flex-col items-center justify-center select-none" aria-label="Posisi sopir">
+                    <i class="fa-solid fa-dharmachakra text-base text-red-500 mb-0.5" aria-hidden="true"></i>
+                    <span class="text-[10px] font-bold">SOPIR</span>
+                </div>`);
+            rows.push({ label: 'Baris Depan', cells: front });
+
+            let rowNumber = 2;
+            while (nextSeat <= total) {
+                const cells = [];
+                for (let i = 0; i < cols && nextSeat <= total; i++) cells.push(seatBox(nextSeat++));
+                while (cells.length < cols) cells.push('<div></div>');
+                rows.push({ label: `Baris ${rowNumber}`, cells });
+                rowNumber += 1;
+            }
+
+            return `
+                <div class="max-w-xs sm:max-w-sm mx-auto bg-white border-2 border-slate-300 rounded-t-[40px] rounded-b-3xl p-5 shadow-inner">
+                    <div class="text-center text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-4 border-b border-slate-100 pb-2">Bagian Depan Mobil</div>
+                    <div class="space-y-4">
+                        ${rows.map(row => `
+                            <div>
+                                <div class="text-[11px] font-semibold text-slate-400 mb-1.5 text-center">${row.label}</div>
+                                <div class="grid gap-2.5" style="grid-template-columns: repeat(${cols}, minmax(0, 1fr));">
+                                    ${row.cells.join('')}
+                                </div>
+                            </div>`).join('')}
+                    </div>
+                    <div class="text-center text-[10px] font-bold uppercase tracking-widest text-slate-400 mt-4 pt-2 border-t border-slate-100">Bagian Belakang / Bagasi</div>
+                </div>`;
+        }
+
+        function buildRouteCardsHtml(fleet) {
+            const esc = GT.escapeHtml;
+            const routes = routesForFleet(fleet);
+            if (!routes.length) {
+                return `
+                    <div class="bg-slate-50 border border-dashed border-slate-300 rounded-2xl p-6 text-center">
+                        <i class="fa-solid fa-route text-2xl text-slate-300 mb-2" aria-hidden="true"></i>
+                        <p class="text-sm font-bold text-slate-700">Belum ada rute travel reguler khusus untuk armada ini</p>
+                        <p class="text-xs text-slate-500 mt-1">Armada ${esc(fleet.name)} tersedia untuk pemesanan Charter / Drop Off ke seluruh tujuan.</p>
+                        <a href="./?car=${encodeURIComponent(fleet.name)}" class="inline-flex items-center gap-2 bg-slate-900 hover:bg-red-600 text-white text-xs font-bold px-4 py-2.5 rounded-xl mt-4 transition">
+                            <i class="fa-solid fa-taxi"></i> Pesan sebagai Charter
+                        </a>
+                    </div>`;
+            }
+            return `
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    ${routes.map(r => `
+                        <article class="bg-slate-50 border border-slate-200 rounded-2xl p-5 flex flex-col justify-between gap-4">
+                            <div>
+                                <div class="flex items-start justify-between gap-2 mb-2">
+                                    <h3 class="font-extrabold text-slate-900 text-base">${esc(r.name)}</h3>
+                                    <span class="shrink-0 text-[11px] font-bold text-slate-500 bg-white border border-slate-200 px-2 py-1 rounded-lg"><i class="fa-regular fa-clock mr-1"></i>${esc(r.est || '-')}</span>
+                                </div>
+                                <p class="text-xs text-slate-500">Armada: ${esc(r.armada || '-')}</p>
+                            </div>
+                            <div class="flex items-center justify-between gap-3 pt-3 border-t border-slate-200">
+                                <div>
+                                    <span class="block text-[11px] text-slate-400">Tarif per kursi</span>
+                                    <span class="text-lg font-extrabold text-red-600">${GT.formatRupiah(r.price)}</span>
+                                </div>
+                                <a href="./?route=${encodeURIComponent(r.id)}" class="bg-slate-900 hover:bg-red-600 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition">Pilih Kursi</a>
+                            </div>
+                        </article>`).join('')}
+                </div>`;
+        }
+
+        function buildFleetCard(fleet) {
+            const esc = GT.escapeHtml;
+            const href = fleetDetailHref(fleet);
+            const imgSrc = fleet.image ? GT.sanitizeUrl(fleet.image, '') : '';
+            return `
+                <article class="bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition overflow-hidden flex flex-col">
+                    <a href="${href}" class="block overflow-hidden" aria-label="Lihat detail ${esc(fleet.name)}">
+                        ${imgSrc
+                            ? `<img src="${esc(imgSrc)}" alt="${esc(fleet.name)}" loading="lazy" class="w-full aspect-[16/10] object-cover bg-slate-100 hover:scale-[1.03] transition duration-300">`
+                            : `<div class="w-full aspect-[16/10] bg-slate-100 flex items-center justify-center text-slate-300" aria-hidden="true"><i class="fa-solid fa-car-side text-4xl"></i></div>`}
+                    </a>
+                    <div class="p-5 flex flex-col flex-1">
+                        <div class="flex items-start justify-between gap-2 mb-1.5">
+                            <h3 class="font-extrabold text-slate-900 text-base">
+                                <a href="${href}" class="hover:text-red-600 transition">${esc(fleet.name)}</a>
+                            </h3>
+                            <span class="shrink-0 bg-red-50 text-red-600 text-[11px] font-bold px-2.5 py-1 rounded-lg"><i class="fa-solid fa-user-group mr-1"></i>${Number(fleet.seats) || 0} Seat</span>
+                        </div>
+                        <p class="text-xs text-slate-600 leading-relaxed mb-4 flex-1">${esc(fleet.desc || '')}</p>
+                        <a href="${href}" class="w-full bg-slate-900 hover:bg-red-600 text-white font-bold text-xs px-4 py-2.5 rounded-xl transition flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-circle-info"></i> Lihat Rute &amp; Kursi
+                        </a>
+                    </div>
+                </article>`;
+        }
+
+        function renderDetail(fleet) {
+            const esc = GT.escapeHtml;
+            const seats = Math.max(1, Number(fleet.seats) || 0);
+            const routeCount = routesForFleet(fleet).length;
+            const others = appState.fleet.filter(f => String(f.id) !== String(fleet.id));
+            const imageSrc = fleet.image ? GT.sanitizeUrl(fleet.image, '') : '';
+            const waNum = GT.formatWaNumber(appState.brand.wa);
+            const charterHref = `./?car=${encodeURIComponent(fleet.name)}`;
+            const waHref = `https://wa.me/${waNum}?text=${encodeURIComponent(`Halo Admin ${appState.brand.name}, saya ingin tanya sewa/charter armada ${fleet.name} (${seats} seat).`)}`;
+
+            document.title = `${fleet.name} — ${appState.brand.name}`;
+            const metaDesc = document.getElementById('meta-description');
+            if (metaDesc) metaDesc.setAttribute('content', `Armada ${fleet.name} ${seats} kursi di ${appState.brand.name}: denah kursi, rute travel yang dilayani, dan pemesanan charter mobil.`);
+
+            main.innerHTML = `
+                <section class="hero-gradient text-white rounded-3xl p-6 sm:p-9">
+                    <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+                        <div class="max-w-2xl">
+                            <a href="./armada" class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-red-200 hover:text-white mb-3">
+                                <i class="fa-solid fa-arrow-left"></i> Semua Armada
+                            </a>
+                            <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight text-balance">${esc(fleet.name)}</h1>
+                            <p class="text-slate-300 text-xs sm:text-sm mt-2 leading-relaxed">${esc(fleet.desc || '')}</p>
+                            <div class="flex flex-wrap gap-2 mt-4">
+                                <a href="#kursi" class="inline-flex items-center gap-1.5 bg-white/10 hover:bg-white/20 border border-white/15 px-3 py-2 rounded-xl text-xs font-bold transition"><i class="fa-solid fa-chair"></i> Kursi ${seats}</a>
+                                <a href="#rute" class="inline-flex items-center gap-1.5 bg-white/10 hover:bg-white/20 border border-white/15 px-3 py-2 rounded-xl text-xs font-bold transition"><i class="fa-solid fa-route"></i> Rute Travel</a>
+                                <span class="inline-flex items-center gap-1.5 bg-white/10 border border-white/15 px-3 py-2 rounded-xl text-xs font-bold"><i class="fa-solid fa-snowflake"></i> AC Dingin</span>
+                            </div>
+                        </div>
+                        <div class="flex flex-wrap gap-2 shrink-0">
+                            <a href="${charterHref}" class="bg-red-600 hover:bg-red-700 text-white font-extrabold text-xs sm:text-sm px-5 py-3 rounded-xl inline-flex items-center gap-2 transition"><i class="fa-solid fa-taxi"></i> Charter Mobil Ini</a>
+                            <a href="${waHref}" target="_blank" rel="noopener" class="bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-extrabold text-xs sm:text-sm px-5 py-3 rounded-xl inline-flex items-center gap-2 transition"><i class="fa-brands fa-whatsapp text-base"></i> Tanya Admin</a>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                    <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                        ${imageSrc
+                            ? `<img src="${esc(imageSrc)}" alt="${esc(fleet.name)}" class="w-full aspect-[16/10] object-cover bg-slate-100">`
+                            : `<div class="w-full aspect-[16/10] bg-slate-100 flex items-center justify-center text-slate-300" aria-hidden="true"><i class="fa-solid fa-car-side text-5xl"></i></div>`}
+                    </div>
+                    <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 flex flex-col gap-4">
+                        <h2 class="text-sm font-extrabold text-slate-900">Spesifikasi Singkat</h2>
+                        <dl class="grid grid-cols-2 gap-3">
+                            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+                                <dt class="text-[11px] font-bold text-slate-500">Kapasitas</dt>
+                                <dd class="text-xl font-extrabold text-red-600">${seats} <span class="text-xs font-bold text-slate-500">kursi</span></dd>
+                            </div>
+                            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+                                <dt class="text-[11px] font-bold text-slate-500">Rute Reguler</dt>
+                                <dd class="text-xl font-extrabold text-slate-900">${routeCount} <span class="text-xs font-bold text-slate-500">rute</span></dd>
+                            </div>
+                        </dl>
+                        <ul class="space-y-2 text-xs text-slate-600">
+                            <li class="flex gap-2"><i class="fa-solid fa-circle-check text-emerald-600 mt-0.5"></i><span>Kabin ber-AC dingin &amp; unit dibersihkan sebelum berangkat</span></li>
+                            <li class="flex gap-2"><i class="fa-solid fa-circle-check text-emerald-600 mt-0.5"></i><span>Driver berpengalaman untuk rute dalam &amp; luar kota</span></li>
+                            <li class="flex gap-2"><i class="fa-solid fa-circle-check text-emerald-600 mt-0.5"></i><span>Bisa dipakai Travel Reguler, Charter Harian, maupun Drop Off Bandara</span></li>
+                        </ul>
+                        <a href="${charterHref}" class="mt-auto w-full bg-slate-900 hover:bg-red-600 text-white font-bold text-xs px-4 py-3 rounded-xl transition inline-flex items-center justify-center gap-2"><i class="fa-solid fa-file-signature"></i> Pesan Armada Ini</a>
+                    </div>
+                </section>
+
+                <section id="kursi" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-7 scroll-mt-24">
+                    <div class="flex flex-wrap items-start justify-between gap-3 mb-5">
+                        <div>
+                            <span class="text-red-600 font-bold text-[11px] uppercase tracking-wider">Kursi</span>
+                            <h2 class="text-xl font-extrabold text-slate-900 mt-0.5">Denah Kursi ${esc(fleet.name)}</h2>
+                            <p class="text-xs text-slate-500 mt-1">Total ${seats} kursi penumpang. Nomor kursi dipilih saat memesan tiket Travel Reguler.</p>
+                        </div>
+                        <span class="bg-red-50 text-red-600 text-xs font-bold px-3 py-1.5 rounded-full shrink-0">${seats} Seat</span>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+                        <div class="md:col-span-7">${buildSeatMapHtml(fleet)}</div>
+                        <div class="md:col-span-5 space-y-3">
+                            <div class="flex items-center gap-2 text-xs font-semibold text-slate-600 bg-slate-50 border border-slate-200 rounded-xl p-3">
+                                <span class="w-5 h-5 rounded-md armada-seat inline-block shrink-0"></span> Kursi penumpang bernomor
+                            </div>
+                            <div class="flex items-center gap-2 text-xs font-semibold text-slate-600 bg-slate-50 border border-slate-200 rounded-xl p-3">
+                                <span class="w-5 h-5 rounded-md armada-seat-driver inline-block shrink-0"></span> Posisi sopir
+                            </div>
+                            <p class="text-xs text-slate-500 leading-relaxed">Pilihan kursi spesifik (nomor bangku) tersedia di menu <strong>Travel Reguler</strong>. Untuk kebutuhan rombongan satu mobil penuh, gunakan pemesanan Charter.</p>
+                            <div class="flex flex-col sm:flex-row gap-2">
+                                <a href="./index.html#travel" class="flex-1 text-center bg-red-600 hover:bg-red-700 text-white font-bold text-xs px-4 py-2.5 rounded-xl transition">Pilih Kursi Travel</a>
+                                <a href="${charterHref}" class="flex-1 text-center bg-slate-900 hover:bg-red-600 text-white font-bold text-xs px-4 py-2.5 rounded-xl transition">Charter Full Mobil</a>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="rute" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-7 scroll-mt-24">
+                    <div class="mb-5">
+                        <span class="text-red-600 font-bold text-[11px] uppercase tracking-wider">Rute</span>
+                        <h2 class="text-xl font-extrabold text-slate-900 mt-0.5">Rute Travel yang Dilayani</h2>
+                        <p class="text-xs text-slate-500 mt-1">Tarif sudah termasuk antar-jemput alamat (door-to-door).</p>
+                    </div>
+                    ${buildRouteCardsHtml(fleet)}
+                </section>
+
+                ${others.length ? `
+                    <section class="space-y-4">
+                        <div>
+                            <span class="text-red-600 font-bold text-[11px] uppercase tracking-wider">Armada Lainnya</span>
+                            <h2 class="text-xl font-extrabold text-slate-900 mt-0.5">Pilih Armada Lain</h2>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                            ${others.map(f => buildFleetCard(f)).join('')}
+                        </div>
+                    </section>` : ''}
+            `;
+        }
+
+        function renderFleetIndex() {
+            const esc = GT.escapeHtml;
+            document.title = `Armada Resmi — ${appState.brand.name}`;
+            const metaDesc = document.getElementById('meta-description');
+            if (metaDesc) metaDesc.setAttribute('content', `Pilihan armada resmi ${appState.brand.name}: lihat jumlah kursi, denah bangku, dan rute travel yang dilayani setiap mobil.`);
+            main.innerHTML = `
+                <section class="hero-gradient text-white rounded-3xl p-6 sm:p-9">
+                    <span class="inline-block bg-red-600/25 border border-red-400/40 text-red-200 text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full mb-3">Armada Resmi ${esc(appState.brand.name)}</span>
+                    <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight">Pilih Mobil Sesuai Kebutuhan</h1>
+                    <p class="text-slate-300 text-xs sm:text-sm mt-2 max-w-2xl">Klik kartu armada untuk melihat denah kursi dan rute travel yang dilayani.</p>
+                </section>
+                <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                    ${appState.fleet.map(f => buildFleetCard(f)).join('')}
+                </section>`;
+        }
+
+        function renderNotFound() {
+            document.title = `Armada Tidak Ditemukan — ${appState.brand.name}`;
+            main.innerHTML = `
+                <section class="bg-white rounded-2xl border border-slate-200 p-8 text-center max-w-lg mx-auto">
+                    <i class="fa-solid fa-car-side text-4xl text-slate-300 mb-3" aria-hidden="true"></i>
+                    <h1 class="text-lg font-extrabold text-slate-900">Armada tidak ditemukan</h1>
+                    <p class="text-xs text-slate-500 mt-1">Unit yang Anda cari sudah dihapus atau tautannya tidak valid.</p>
+                    <a href="./armada" class="inline-flex items-center gap-2 bg-slate-900 hover:bg-red-600 text-white text-xs font-bold px-4 py-2.5 rounded-xl mt-4 transition">
+                        <i class="fa-solid fa-list"></i> Lihat Semua Armada
+                    </a>
+                </section>`;
+        }
+
+        function render() {
+            const logoSrc = GT.sanitizeUrl(appState.brand.logo, './assets/logo.jpg');
+            const waNum = GT.formatWaNumber(appState.brand.wa);
+
+            document.getElementById('brand-logo').src = logoSrc;
+            document.getElementById('footer-logo').src = logoSrc;
+            document.getElementById('brand-name').textContent = appState.brand.name;
+            document.getElementById('footer-brand').textContent = appState.brand.name;
+            document.getElementById('footer-copy').textContent = appState.brand.copyright || `© ${new Date().getFullYear()} ${appState.brand.name}. All rights reserved.`;
+            document.getElementById('header-wa-link').href = `https://wa.me/${waNum}?text=${encodeURIComponent(`Halo Admin ${appState.brand.name}, saya ingin bertanya tentang armada.`)}`;
+
+            if (!unitParam) return renderFleetIndex();
+            const fleet = findFleet(appState.fleet, unitParam);
+            if (!fleet) return renderNotFound();
+            renderDetail(fleet);
+        }
+
+        (async function init() {
+            GT.initDialogLightDismissFallback();
+            const loaded = await GT.loadState();
+            appState = loaded.state;
+            render();
+
+            GT.onExternalStateChange((newState) => {
+                appState = newState;
+                render();
+            });
+
+            GT.watchRemoteUpdates((update) => {
+                appState = GT.saveState(update.state, 'passenger');
+                render();
+            }, { since: loaded.remoteStamp || '' });
+        })();
+    </script>
+</body>
+</html>

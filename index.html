@@ -753,6 +753,7 @@
                     <a href="#cargo" onclick="switchMainPage('cargo'); return false;" class="hover:text-white">• Kirim Barang & Resi</a>
                     <a href="#wisata" onclick="switchMainPage('wisata'); return false;" class="hover:text-white">• Paket Wisata</a>
                     <a href="#hotel" onclick="switchMainPage('hotel'); return false;" class="hover:text-white">• Hotel & Traveloka</a>
+                    <a href="./armada" class="hover:text-white">• Armada & Kursi</a>
                     <a href="#tracking" onclick="switchMainPage('tracking'); return false;" class="hover:text-white">• Lacak Tiket / Resi</a>
                     <a href="#info" onclick="switchMainPage('info'); return false;" class="hover:text-white">• Ulasan & Kontak</a>
                 </div>
@@ -1115,23 +1116,34 @@
             `).join('');
 
             // Fleet / Armada Mobil
-            document.getElementById('fleet-grid').innerHTML = appState.fleet.map(f => `
+            document.getElementById('fleet-grid').innerHTML = appState.fleet.map(f => {
+                const detailHref = `./armada?unit=${encodeURIComponent(f.id)}`;
+                return `
                 <article class="bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition overflow-hidden flex flex-col">
-                    ${f.image
-                        ? `<img src="${GT.sanitizeUrl(f.image, '')}" alt="${esc(f.name)}" loading="lazy" class="w-full aspect-[16/10] object-cover bg-slate-100">`
-                        : `<div class="w-full aspect-[16/10] bg-slate-100 flex items-center justify-center text-slate-300"><i class="fa-solid fa-car-side text-4xl"></i></div>`}
+                    <a href="${detailHref}" class="block overflow-hidden" aria-label="Lihat detail ${esc(f.name)}">
+                        ${f.image
+                            ? `<img src="${GT.sanitizeUrl(f.image, '')}" alt="${esc(f.name)}" loading="lazy" class="w-full aspect-[16/10] object-cover bg-slate-100 hover:scale-[1.03] transition duration-300">`
+                            : `<div class="w-full aspect-[16/10] bg-slate-100 flex items-center justify-center text-slate-300" aria-hidden="true"><i class="fa-solid fa-car-side text-4xl"></i></div>`}
+                    </a>
                     <div class="p-5 flex flex-col flex-1">
                         <div class="flex items-start justify-between gap-2 mb-1.5">
-                            <h3 class="font-extrabold text-slate-900 text-base">${esc(f.name)}</h3>
+                            <h3 class="font-extrabold text-slate-900 text-base">
+                                <a href="${detailHref}" class="hover:text-red-600 transition">${esc(f.name)}</a>
+                            </h3>
                             <span class="shrink-0 bg-red-50 text-red-600 text-[11px] font-bold px-2.5 py-1 rounded-lg"><i class="fa-solid fa-user-group mr-1"></i>${Number(f.seats) || 0} Seat</span>
                         </div>
                         <p class="text-xs text-slate-600 leading-relaxed mb-4 flex-1">${esc(f.desc || '')}</p>
-                        <button type="button" data-fleet-name="${esc(f.name)}" onclick="charterFleet(this.dataset.fleetName)" class="w-full bg-slate-900 hover:bg-red-600 text-white font-bold text-xs px-4 py-2.5 rounded-xl transition flex items-center justify-center gap-2">
-                            <i class="fa-solid fa-car-side"></i> Charter Mobil Ini
-                        </button>
+                        <div class="flex flex-col sm:flex-row gap-2">
+                            <a href="${detailHref}" class="flex-1 bg-white hover:bg-slate-100 border border-slate-300 text-slate-800 font-bold text-xs px-4 py-2.5 rounded-xl transition flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-circle-info"></i> Detail
+                            </a>
+                            <button type="button" data-fleet-name="${esc(f.name)}" onclick="charterFleet(this.dataset.fleetName)" class="flex-1 bg-slate-900 hover:bg-red-600 text-white font-bold text-xs px-4 py-2.5 rounded-xl transition flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-car-side"></i> Charter Mobil Ini
+                            </button>
+                        </div>
                     </div>
-                </article>
-            `).join('');
+                </article>`;
+            }).join('');
 
             // Tours
             const tourSel = document.getElementById('select-tour');
@@ -1892,6 +1904,21 @@
             const hash = location.hash.replace('#', '').toLowerCase();
             if (['travel', 'cargo', 'wisata', 'hotel', 'tracking', 'info'].includes(hash)) {
                 switchMainPage(hash);
+            }
+
+            // Deep link dari halaman detail armada (?route= untuk Travel Reguler, ?car= untuk Charter)
+            const params = new URLSearchParams(location.search);
+            const deepRoute = params.get('route');
+            const deepCar = params.get('car');
+            if (deepCar) {
+                const carSel = document.getElementById('charter-car');
+                if (carSel && [...carSel.options].some(o => o.value === deepCar)) carSel.value = deepCar;
+                switchMainPage('travel');
+                switchTravelSubTab('charter');
+                document.getElementById('charter-type').scrollIntoView({ behavior: 'smooth', block: 'center' });
+            } else if (deepRoute) {
+                switchMainPage('travel');
+                quickSelectRoute(deepRoute);
             }
 
             // Live real-time sync whenever Owner updates prices/content in admin.html

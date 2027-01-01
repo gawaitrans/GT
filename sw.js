@@ -1,8 +1,9 @@
-const CACHE_NAME = 'gawaitrans-pwa-v3';
+const CACHE_NAME = 'gawaitrans-pwa-v4';
 const CORE_ASSETS = [
   './',
   './index.html',
   './admin.html',
+  './armada.html',
   './config.js',
   './offline.html',
   './manifest.json',

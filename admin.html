@@ -96,7 +96,10 @@
                     <i class="fa-solid fa-car-side w-4"></i> Armada Mobil
                 </button>
                 <button type="button" onclick="switchOwnerTab('cargo')" data-otab="cargo" class="otab-desk w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2.5 hover:bg-slate-800 text-slate-300">
-                    <i class="fa-solid fa-box-open w-4"></i> Tarif Kargo & Charter
+                    <i class="fa-solid fa-box-open w-4"></i> Tarif Kargo
+                </button>
+                <button type="button" onclick="switchOwnerTab('charter')" data-otab="charter" class="otab-desk w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2.5 hover:bg-slate-800 text-slate-300">
+                    <i class="fa-solid fa-taxi w-4"></i> Charter / Drop Off
                 </button>
                 <button type="button" onclick="switchOwnerTab('tours')" data-otab="tours" class="otab-desk w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2.5 hover:bg-slate-800 text-slate-300">
                     <i class="fa-solid fa-plane-departure w-4"></i> Paket Wisata
@@ -162,7 +165,8 @@
                     <button type="button" onclick="switchOwnerTab('brand')" data-otab="brand" class="otab-mob shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700">Brand & Hero</button>
                     <button type="button" onclick="switchOwnerTab('routes')" data-otab="routes" class="otab-mob shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700">Rute & Kursi</button>
                     <button type="button" onclick="switchOwnerTab('fleet')" data-otab="fleet" class="otab-mob shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700">Armada</button>
-                    <button type="button" onclick="switchOwnerTab('cargo')" data-otab="cargo" class="otab-mob shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700">Kargo & Charter</button>
+                    <button type="button" onclick="switchOwnerTab('cargo')" data-otab="cargo" class="otab-mob shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700">Kargo</button>
+                    <button type="button" onclick="switchOwnerTab('charter')" data-otab="charter" class="otab-mob shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700">Charter</button>
                     <button type="button" onclick="switchOwnerTab('tours')" data-otab="tours" class="otab-mob shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700">Wisata</button>
                     <button type="button" onclick="switchOwnerTab('hotel')" data-otab="hotel" class="otab-mob shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700">Hotel & Promo</button>
                     <button type="button" onclick="switchOwnerTab('orders')" data-otab="orders" class="otab-mob shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700">Pesanan</button>
@@ -225,7 +229,7 @@
 
                     <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
                         <h3 class="text-sm font-extrabold text-slate-900 mb-3">Akses Cepat Edit</h3>
-                        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
                             <button type="button" onclick="switchOwnerTab('routes')" class="p-3.5 rounded-xl bg-red-50 hover:bg-red-100 border border-red-200 text-left transition">
                                 <i class="fa-solid fa-tag text-red-600 mb-1.5 block text-lg"></i>
                                 <div class="text-xs font-extrabold text-slate-900">Ubah Harga Rute</div>
@@ -239,7 +243,12 @@
                             <button type="button" onclick="switchOwnerTab('cargo')" class="p-3.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-left transition">
                                 <i class="fa-solid fa-box text-amber-600 mb-1.5 block text-lg"></i>
                                 <div class="text-xs font-extrabold text-slate-900">Tarif Kargo</div>
-                                <div class="text-[10px] text-slate-500">Paket & Charter</div>
+                                <div class="text-[10px] text-slate-500">Ongkir & Jenis Paket</div>
+                            </button>
+                            <button type="button" onclick="switchOwnerTab('charter')" class="p-3.5 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-left transition">
+                                <i class="fa-solid fa-taxi text-sky-600 mb-1.5 block text-lg"></i>
+                                <div class="text-xs font-extrabold text-slate-900">Opsi Charter</div>
+                                <div class="text-[10px] text-slate-500">Layanan & Harga Mulai</div>
                             </button>
                             <button type="button" onclick="switchOwnerTab('tours')" class="p-3.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-left transition">
                                 <i class="fa-solid fa-umbrella-beach text-emerald-600 mb-1.5 block text-lg"></i>
@@ -402,10 +411,13 @@
                     </div>
                 </section>
 
-                <!-- TAB: CARGO & CHARTER -->
+                <!-- TAB: CARGO / KARGO -->
                 <section id="opanel-cargo" class="opanel hidden space-y-5">
                     <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
-                        <h2 class="font-extrabold text-base text-slate-900">Pengaturan Tarif Pengiriman Barang / Kargo</h2>
+                        <div>
+                            <h2 class="font-extrabold text-base text-slate-900">Pengaturan Tarif Pengiriman Barang / Kargo</h2>
+                            <p class="text-xs text-slate-500 mt-1">Hanya untuk layanan kargo. Opsi charter dikelola terpisah di tab <strong>Charter / Drop Off</strong>.</p>
+                        </div>
                         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200 items-end">
                             <div>
                                 <label for="adm-cargo-threshold" class="block text-xs font-bold text-slate-600 mb-1">Batas Berat Dasar (Kg)</label>
@@ -419,18 +431,24 @@
                         </div>
 
                         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                            <input type="text" id="new-cargo-name" placeholder="Nama jenis paket baru" class="border border-slate-300 rounded-lg px-3 py-2 text-xs">
-                            <input type="number" id="new-cargo-rate" placeholder="Tarif dasar (Rp)" class="border border-slate-300 rounded-lg px-3 py-2 text-xs">
+                            <input type="text" id="new-cargo-name" placeholder="Nama jenis paket baru" aria-label="Nama jenis paket kargo baru" class="border border-slate-300 rounded-lg px-3 py-2 text-xs">
+                            <input type="number" id="new-cargo-rate" placeholder="Tarif dasar (Rp)" aria-label="Tarif dasar jenis paket kargo baru" class="border border-slate-300 rounded-lg px-3 py-2 text-xs">
                             <button type="button" onclick="addCargoType()" class="bg-slate-900 text-white font-bold rounded-lg px-3 py-2 text-xs">+ Tambah Jenis Paket</button>
                         </div>
                         <div id="admin-cargo-list" class="space-y-2"></div>
                     </div>
+                </section>
 
+                <!-- TAB: CHARTER / DROP OFF -->
+                <section id="opanel-charter" class="opanel hidden space-y-5">
                     <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
-                        <h2 class="font-extrabold text-base text-slate-900">Opsi Layanan Charter / Drop Off</h2>
+                        <div>
+                            <h2 class="font-extrabold text-base text-slate-900">Opsi Layanan Charter / Drop Off</h2>
+                            <p class="text-xs text-slate-500 mt-1">Hanya untuk layanan charter. Opsi ini tampil di formulir charter halaman penumpang, terpisah dari tarif kargo.</p>
+                        </div>
                         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                            <input type="text" id="new-charter-name" placeholder="Nama layanan charter" class="border border-slate-300 rounded-lg px-3 py-2 text-xs">
-                            <input type="number" id="new-charter-price" placeholder="Harga mulai Rp (0 = tanya admin)" class="border border-slate-300 rounded-lg px-3 py-2 text-xs">
+                            <input type="text" id="new-charter-name" placeholder="Nama layanan charter" aria-label="Nama layanan charter baru" class="border border-slate-300 rounded-lg px-3 py-2 text-xs">
+                            <input type="number" id="new-charter-price" placeholder="Harga mulai Rp (0 = tanya admin)" aria-label="Harga mulai layanan charter baru" class="border border-slate-300 rounded-lg px-3 py-2 text-xs">
                             <button type="button" onclick="addCharterOption()" class="bg-slate-900 text-white font-bold rounded-lg px-3 py-2 text-xs">+ Tambah Charter</button>
                         </div>
                         <div id="admin-charter-list" class="space-y-2"></div>
@@ -523,9 +541,10 @@
                             <div class="flex gap-2">
                                 <input type="search" id="order-search-input" oninput="renderOrdersList()" placeholder="Cari kode / nama / HP..." class="border border-slate-300 rounded-xl px-3 py-2 text-xs outline-none">
                                 <select id="order-filter-select" onchange="renderOrdersList()" class="border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold outline-none">
-                                    <option value="all">Semua</option>
-                                    <option value="TIKET">Tiket</option>
-                                    <option value="RESI">Resi Kargo</option>
+                                    <option value="all">Semua Layanan</option>
+                                    <option value="tiket">Tiket Travel, Wisata & Hotel</option>
+                                    <option value="charter">Charter / Drop Off</option>
+                                    <option value="kargo">Resi Kargo</option>
                                 </select>
                             </div>
                         </div>
@@ -693,7 +712,8 @@
             brand: 'Brand, Hero & Kontak WA',
             routes: 'Rute Travel, Harga & Kursi',
             fleet: 'Kelola Armada Mobil',
-            cargo: 'Tarif Kargo & Charter',
+            cargo: 'Tarif Pengiriman / Kargo',
+            charter: 'Layanan Charter / Drop Off',
             tours: 'Kelola Paket Wisata',
             hotel: 'Hotel & Promo Traveloka',
             orders: 'Pesanan Tiket & Resi Masuk',
@@ -1195,6 +1215,9 @@
                         </div>
                     </div>
                     <div class="flex flex-wrap items-center justify-end gap-2 pt-3 border-t border-slate-200">
+                        <a href="./armada?unit=${encodeURIComponent(f.id)}" target="_blank" rel="noopener" class="mr-auto text-xs font-bold text-slate-700 hover:bg-white border border-slate-300 px-3 py-2 rounded-lg">
+                            <i class="fa-solid fa-up-right-from-square mr-1"></i> Lihat Detail
+                        </a>
                         <button type="button" onclick="deleteFleet(${idx})" class="text-xs font-bold text-red-600 hover:bg-red-100 px-3 py-2 rounded-lg">
                             <i class="fa-solid fa-trash mr-1"></i> Hapus Armada
                         </button>
@@ -1438,14 +1461,53 @@
         }
 
         // ORDERS
-        function renderOrdersList() {
+        const ORDER_CATEGORIES = {
+            tiket: { label: 'Tiket Travel, Wisata & Hotel', icon: 'fa-ticket', badge: 'bg-slate-200 text-slate-700' },
+            charter: { label: 'Charter Mobil / Drop Off', icon: 'fa-taxi', badge: 'bg-red-100 text-red-700' },
+            kargo: { label: 'Resi Kargo', icon: 'fa-box-open', badge: 'bg-amber-100 text-amber-800' }
+        };
+
+        function getOrderCategory(order) {
+            if (order.type === 'RESI') return 'kargo';
+            if (/charter/i.test(String(order.service || ''))) return 'charter';
+            return 'tiket';
+        }
+
+        function orderCardHtml(o, idx) {
             const esc = GT.escapeHtml;
+            const categoryKey = getOrderCategory(o);
+            const category = ORDER_CATEGORIES[categoryKey] || ORDER_CATEGORIES.tiket;
+            const waDigits = GT.formatWaNumber(o.phone || '');
+            const options = ORDER_STATUS_PRESETS.map(p => `<option value="${esc(p)}">`).join('');
+            return `
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2.5" data-order-category="${categoryKey}">
+                    <div class="flex flex-wrap justify-between items-start gap-2">
+                        <div>
+                            <span class="font-mono font-extrabold text-xs text-red-600">${esc(o.code)}</span>
+                            <span class="ml-1.5 text-[10px] font-bold px-2 py-0.5 rounded ${category.badge}"><i class="fa-solid ${category.icon} mr-1"></i>${esc(o.service)}</span>
+                            <div class="text-sm font-extrabold text-slate-900 mt-0.5">${esc(o.title)}</div>
+                            <div class="text-xs text-slate-600">${esc(o.customer)} • ${esc(o.phone || '-')} • ${esc(o.date || '-')} ${o.amount ? '• ' + GT.formatRupiah(o.amount) : ''}</div>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            ${o.phone && o.phone !== '-' ? `<a href="https://wa.me/${waDigits}?text=${encodeURIComponent('Halo ' + o.customer + ', update status pesanan ' + o.code + ': ' + o.status)}" target="_blank" rel="noopener" class="bg-emerald-600 text-white text-xs font-bold px-2.5 py-1.5 rounded-lg" aria-label="Chat WhatsApp pelanggan ${esc(o.code)}"><i class="fa-brands fa-whatsapp"></i></a>` : ''}
+                            <button type="button" onclick="deleteOrder(${idx})" class="text-red-600 hover:bg-red-100 px-2.5 py-1.5 rounded-lg text-xs" aria-label="Hapus pesanan ${esc(o.code)}"><i class="fa-solid fa-trash"></i></button>
+                        </div>
+                    </div>
+                    <div class="flex flex-col sm:flex-row gap-2">
+                        <input type="text" list="order-presets-${idx}" value="${esc(o.status)}" aria-label="Status pesanan ${esc(o.code)}" onchange="appState.orders[${idx}].status=this.value; persistAndSync('Status ${esc(o.code)} diperbarui!')" class="flex-1 border border-slate-300 rounded-lg px-3 py-1.5 text-xs font-bold text-emerald-700 bg-white">
+                        <datalist id="order-presets-${idx}">${options}</datalist>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderOrdersList() {
             const q = (document.getElementById('order-search-input')?.value || '').trim().toLowerCase();
             const filterType = document.getElementById('order-filter-select')?.value || 'all';
             const list = document.getElementById('admin-orders-list');
 
             const filtered = appState.orders.map((o, idx) => ({ o, idx })).filter(({ o }) => {
-                const matchType = filterType === 'all' || o.type === filterType;
+                const matchType = filterType === 'all' || getOrderCategory(o) === filterType;
                 const matchQ = !q || [o.code, o.customer, o.phone, o.title, o.service].some(v => String(v || '').toLowerCase().includes(q));
                 return matchType && matchQ;
             });
@@ -1455,27 +1517,23 @@
                 return;
             }
 
-            list.innerHTML = filtered.map(({ o, idx }) => {
-                const waDigits = GT.formatWaNumber(o.phone || '');
-                const options = ORDER_STATUS_PRESETS.map(p => `<option value="${esc(p)}">`).join('');
+            if (filterType !== 'all') {
+                list.innerHTML = filtered.map(({ o, idx }) => orderCardHtml(o, idx)).join('');
+                return;
+            }
+
+            // Tiap layanan ditampilkan di kelompok sendiri agar charter dan kargo tidak bercampur
+            list.innerHTML = Object.keys(ORDER_CATEGORIES).map(categoryKey => {
+                const items = filtered.filter(({ o }) => getOrderCategory(o) === categoryKey);
+                if (!items.length) return '';
+                const category = ORDER_CATEGORIES[categoryKey];
                 return `
-                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2.5">
-                        <div class="flex flex-wrap justify-between items-start gap-2">
-                            <div>
-                                <span class="font-mono font-extrabold text-xs text-red-600">${esc(o.code)}</span>
-                                <span class="ml-1.5 text-[10px] font-bold bg-slate-200 text-slate-700 px-2 py-0.5 rounded">${esc(o.service)}</span>
-                                <div class="text-sm font-extrabold text-slate-900 mt-0.5">${esc(o.title)}</div>
-                                <div class="text-xs text-slate-600">${esc(o.customer)} • ${esc(o.phone || '-')} • ${esc(o.date || '-')} ${o.amount ? '• ' + GT.formatRupiah(o.amount) : ''}</div>
-                            </div>
-                            <div class="flex items-center gap-1.5">
-                                ${o.phone && o.phone !== '-' ? `<a href="https://wa.me/${waDigits}?text=${encodeURIComponent('Halo ' + o.customer + ', update status pesanan ' + o.code + ': ' + o.status)}" target="_blank" rel="noopener" class="bg-emerald-600 text-white text-xs font-bold px-2.5 py-1.5 rounded-lg"><i class="fa-brands fa-whatsapp"></i></a>` : ''}
-                                <button type="button" onclick="deleteOrder(${idx})" class="text-red-600 hover:bg-red-100 px-2.5 py-1.5 rounded-lg text-xs" aria-label="Hapus pesanan"><i class="fa-solid fa-trash"></i></button>
-                            </div>
-                        </div>
-                        <div class="flex flex-col sm:flex-row gap-2">
-                            <input type="text" list="order-presets-${idx}" value="${esc(o.status)}" onchange="appState.orders[${idx}].status=this.value; persistAndSync('Status ${esc(o.code)} diperbarui!')" class="flex-1 border border-slate-300 rounded-lg px-3 py-1.5 text-xs font-bold text-emerald-700 bg-white">
-                            <datalist id="order-presets-${idx}">${options}</datalist>
-                        </div>
+                    <div class="space-y-2.5" data-order-group="${categoryKey}">
+                        <h3 class="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wide text-slate-700">
+                            <i class="fa-solid ${category.icon} text-slate-400"></i> ${category.label}
+                            <span class="bg-slate-200 text-slate-700 text-[10px] font-extrabold px-2 py-0.5 rounded-full">${items.length}</span>
+                        </h3>
+                        ${items.map(({ o, idx }) => orderCardHtml(o, idx)).join('')}
                     </div>
                 `;
             }).join('');
