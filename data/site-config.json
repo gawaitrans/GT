@@ -144,7 +144,8 @@
   ],
   "promos": [
     { "id": 1, "code": "GAWAITRANS10", "type": "percent", "value": 10, "start": "2026-01-01", "end": "2027-12-31", "active": true },
-    { "id": 2, "code": "HEMAT50K", "type": "nominal", "value": 50000, "start": "2026-01-01", "end": "2027-12-31", "active": true }
+    { "id": 2, "code": "HEMAT50K", "type": "nominal", "value": 50000, "start": "2026-01-01", "end": "2027-12-31", "active": true },
+    { "id": 3, "code": "NATAL2025", "type": "percent", "value": 15, "start": "2025-12-01", "end": "2025-12-31", "active": true }
   ],
   "affiliate": {
     "badge": "Partner Resmi Affiliate Traveloka",

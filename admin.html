@@ -572,6 +572,7 @@
                             </div>
                         </div>
 
+                        <div id="admin-promos-summary" class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Saring kode promo berdasarkan status"></div>
                         <div id="admin-promos-list" class="space-y-2.5"></div>
                     </div>
                 </section>
@@ -1184,6 +1185,20 @@
             expired: 'bg-red-100 text-red-700',
             off: 'bg-slate-200 text-slate-600'
         };
+        const PROMO_STATUS_ORDER = { active: 0, upcoming: 1, expired: 2, off: 3 };
+        const PROMO_FILTERS = [
+            { key: 'all', label: 'Semua' },
+            { key: 'active', label: 'Berlaku' },
+            { key: 'upcoming', label: 'Belum mulai' },
+            { key: 'expired', label: 'Kedaluwarsa' },
+            { key: 'off', label: 'Nonaktif' }
+        ];
+        let promoFilter = 'all';
+
+        function setPromoFilter(key) {
+            promoFilter = key;
+            renderPromoList();
+        }
 
         function promoStatusLabel(promo) {
             const today = GT.toDateKey(new Date());
@@ -1199,16 +1214,46 @@
         function renderPromoList() {
             const esc = GT.escapeHtml;
             const wrap = document.getElementById('admin-promos-list');
+            const summary = document.getElementById('admin-promos-summary');
             if (!wrap) return;
             const promos = Array.isArray(appState.promos) ? appState.promos : [];
-            if (!promos.length) {
+            const entries = promos.map((p, idx) => ({ promo: p, idx, status: promoStatusLabel(p) }));
+            const counts = entries.reduce((acc, e) => {
+                acc[e.status.key] = (acc[e.status.key] || 0) + 1;
+                return acc;
+            }, {});
+
+            if (summary) {
+                summary.innerHTML = entries.length ? PROMO_FILTERS.map(f => {
+                    const total = f.key === 'all' ? entries.length : (counts[f.key] || 0);
+                    const selected = promoFilter === f.key;
+                    const tone = selected
+                        ? 'bg-slate-900 border-slate-900 text-white'
+                        : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-100';
+                    const countTone = selected ? 'text-slate-300' : (f.key === 'expired' && total ? 'text-red-600' : 'text-slate-400');
+                    return `<button type="button" onclick="setPromoFilter('${f.key}')" aria-pressed="${selected}" class="inline-flex items-center gap-1.5 text-[10px] font-extrabold px-2.5 py-1.5 rounded-lg border transition ${tone}">${esc(f.label)} <span class="${countTone}">${total}</span></button>`;
+                }).join('') : '';
+            }
+
+            if (!entries.length) {
                 wrap.innerHTML = '<div class="text-xs text-slate-400 italic text-center py-6">Belum ada kode promo. Tambahkan kode pertama pada form di atas.</div>';
                 return;
             }
-            wrap.innerHTML = promos.map((p, idx) => {
-                const status = promoStatusLabel(p);
+
+            const visible = entries
+                .filter(e => promoFilter === 'all' || e.status.key === promoFilter)
+                .sort((a, b) => (PROMO_STATUS_ORDER[a.status.key] - PROMO_STATUS_ORDER[b.status.key]) || (a.idx - b.idx));
+
+            if (!visible.length) {
+                const label = (PROMO_FILTERS.find(f => f.key === promoFilter) || {}).label || '';
+                wrap.innerHTML = `<div class="text-xs text-slate-400 italic text-center py-6">Tidak ada kode promo berstatus ${esc(label)}.</div>`;
+                return;
+            }
+
+            wrap.innerHTML = visible.map(({ promo: p, idx, status }) => {
+                const expired = status.key === 'expired';
                 return `
-                <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2.5">
+                <div class="border rounded-xl p-3 space-y-2.5 ${expired ? 'bg-red-50/60 border-red-200' : 'bg-slate-50 border-slate-200'}">
                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2 items-end">
                         <div class="lg:col-span-3">
                             <label for="promo-code-${idx}" class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Kode Promo</label>
@@ -1237,9 +1282,10 @@
                             <input type="date" id="promo-end-${idx}" value="${esc(p.end)}" onchange="updatePromo(${idx},'end',this.value)" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white">
                         </div>
                     </div>
-                    <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200">
-                        <span class="text-[10px] font-extrabold px-2.5 py-1 rounded-lg ${PROMO_STATUS_STYLE[status.key]}">${esc(status.label)}</span>
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t ${expired ? 'border-red-200' : 'border-slate-200'}">
+                        <span class="text-[10px] font-extrabold px-2.5 py-1 rounded-lg ${PROMO_STATUS_STYLE[status.key]}">${expired ? '<i class="fa-solid fa-ban mr-1" aria-hidden="true"></i>' : ''}${esc(status.label)}</span>
                         <div class="flex items-center gap-1.5">
+                            ${expired ? `<button type="button" onclick="extendPromo(${idx})" class="text-[10px] font-bold px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-red-600 text-white transition">Perpanjang 30 hari</button>` : ''}
                             <button type="button" onclick="togglePromoActive(${idx})" class="text-[10px] font-bold px-2.5 py-1.5 rounded-lg ${p.active !== false ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'}">
                                 ${p.active !== false ? 'Aktif' : 'Nonaktif'}
                             </button>
@@ -1271,6 +1317,18 @@
             renderPromoList();
         }
 
+        function extendPromo(idx) {
+            const promo = appState.promos[idx];
+            if (!promo) return;
+            const today = new Date();
+            const todayKey = GT.toDateKey(today);
+            promo.end = GT.toDateKey(new Date(today.getFullYear(), today.getMonth(), today.getDate() + 30));
+            if (promo.start && promo.start > todayKey) promo.start = todayKey;
+            promo.active = true;
+            persistAndSync(`Promo ${promo.code} diperpanjang sampai ${GT.formatDateShort(promo.end)}!`);
+            renderPromoList();
+        }
+
         function deletePromo(idx) {
             const promo = appState.promos[idx];
             if (!promo) return;
@@ -1296,6 +1354,7 @@
             appState.promos.push({ id: Date.now(), code, type, value, start, end, active: true });
             codeInput.value = '';
             document.getElementById('new-promo-value').value = '';
+            promoFilter = 'all';
             persistAndSync('Kode promo baru ditambahkan!');
             renderPromoList();
         }
