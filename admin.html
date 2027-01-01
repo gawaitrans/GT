@@ -52,7 +52,7 @@
             <img id="login-logo" src="./assets/logo.jpg" alt="GawaiTrans" class="h-16 w-16 mx-auto object-contain rounded-2xl border border-slate-200 p-1 mb-4">
             <span class="inline-block bg-slate-900 text-white text-[10px] font-bold uppercase tracking-widest px-3 py-1 rounded-full mb-2">Panel Pemilik (Owner)</span>
             <h1 class="text-xl font-extrabold text-slate-900">Masuk Dashboard</h1>
-            <p class="text-xs text-slate-500 mt-1 mb-5">Kelola harga, isi website, kursi armada & pesanan.<br>PIN default awal: <strong class="text-slate-800">1234</strong></p>
+            <p class="text-xs text-slate-500 mt-1 mb-5">Kelola harga, isi website, kursi armada & pesanan.<br>PIN default awal: <strong class="text-slate-800">1234</strong><br>Jika sinkron produksi aktif, gunakan PIN <code class="bg-slate-100 px-1 rounded">OWNER_PIN</code> di Vercel.</p>
             <form onsubmit="handleLogin(event)" class="space-y-3">
                 <input type="password" id="owner-pin-input" inputmode="numeric" autocomplete="current-password" placeholder="••••"
                        class="w-full text-center tracking-[0.5em] text-xl font-extrabold border-2 border-slate-300 focus:border-red-600 rounded-2xl px-4 py-3 outline-none">
@@ -92,8 +92,14 @@
                 <button type="button" onclick="switchOwnerTab('routes')" data-otab="routes" class="otab-desk w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2.5 hover:bg-slate-800 text-slate-300">
                     <i class="fa-solid fa-route w-4"></i> Rute, Harga & Kursi
                 </button>
+                <button type="button" onclick="switchOwnerTab('fleet')" data-otab="fleet" class="otab-desk w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2.5 hover:bg-slate-800 text-slate-300">
+                    <i class="fa-solid fa-car-side w-4"></i> Armada Mobil
+                </button>
                 <button type="button" onclick="switchOwnerTab('cargo')" data-otab="cargo" class="otab-desk w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2.5 hover:bg-slate-800 text-slate-300">
-                    <i class="fa-solid fa-box-open w-4"></i> Tarif Kargo & Charter
+                    <i class="fa-solid fa-box-open w-4"></i> Tarif Kargo
+                </button>
+                <button type="button" onclick="switchOwnerTab('charter')" data-otab="charter" class="otab-desk w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2.5 hover:bg-slate-800 text-slate-300">
+                    <i class="fa-solid fa-taxi w-4"></i> Charter / Drop Off
                 </button>
                 <button type="button" onclick="switchOwnerTab('tours')" data-otab="tours" class="otab-desk w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2.5 hover:bg-slate-800 text-slate-300">
                     <i class="fa-solid fa-plane-departure w-4"></i> Paket Wisata
@@ -142,7 +148,7 @@
                             <i class="fa-solid fa-mobile-screen-button"></i> <span class="hidden sm:inline">Install Owner App</span>
                         </button>
                         <button type="button" onclick="downloadSiteConfigJson()" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-3 py-2 rounded-xl flex items-center gap-1.5 shadow-sm">
-                            <i class="fa-solid fa-download"></i> <span class="hidden sm:inline">Download config.json</span>
+                            <i class="fa-solid fa-download"></i> <span class="hidden sm:inline">Download cadangan</span>
                         </button>
                         <a href="./index.html" target="_blank" rel="noopener" class="lg:hidden bg-emerald-600 text-white text-xs font-bold px-3 py-2 rounded-xl flex items-center gap-1" title="Buka App Penumpang">
                             <i class="fa-solid fa-eye"></i>
@@ -158,7 +164,9 @@
                     <button type="button" onclick="switchOwnerTab('overview')" data-otab="overview" class="otab-mob shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white">Ringkasan</button>
                     <button type="button" onclick="switchOwnerTab('brand')" data-otab="brand" class="otab-mob shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700">Brand & Hero</button>
                     <button type="button" onclick="switchOwnerTab('routes')" data-otab="routes" class="otab-mob shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700">Rute & Kursi</button>
-                    <button type="button" onclick="switchOwnerTab('cargo')" data-otab="cargo" class="otab-mob shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700">Kargo & Charter</button>
+                    <button type="button" onclick="switchOwnerTab('fleet')" data-otab="fleet" class="otab-mob shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700">Armada</button>
+                    <button type="button" onclick="switchOwnerTab('cargo')" data-otab="cargo" class="otab-mob shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700">Kargo</button>
+                    <button type="button" onclick="switchOwnerTab('charter')" data-otab="charter" class="otab-mob shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700">Charter</button>
                     <button type="button" onclick="switchOwnerTab('tours')" data-otab="tours" class="otab-mob shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700">Wisata</button>
                     <button type="button" onclick="switchOwnerTab('hotel')" data-otab="hotel" class="otab-mob shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700">Hotel & Promo</button>
                     <button type="button" onclick="switchOwnerTab('orders')" data-otab="orders" class="otab-mob shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700">Pesanan</button>
@@ -202,10 +210,10 @@
                     <div class="bg-slate-900 text-white rounded-2xl p-6 shadow-md">
                         <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
                             <div>
-                                <h2 class="text-base font-extrabold mb-1"><i class="fa-solid fa-arrows-rotate text-emerald-400 mr-1.5"></i> Cara Update Harga & Isi ke Semua Penumpang</h2>
+                                <h2 class="text-base font-extrabold mb-1"><i class="fa-solid fa-arrows-rotate text-emerald-400 mr-1.5"></i> Perubahan Otomatis Tersinkron ke Produksi</h2>
                                 <p class="text-xs text-slate-300 leading-relaxed max-w-2xl">
-                                    1. Setiap perubahan yang Anda simpan langsung <strong>aktif seketika</strong> di Dashboard Penumpang (<code class="bg-white/10 px-1.5 py-0.5 rounded">index.html</code>) pada perangkat/browser ini.<br>
-                                    2. Agar perubahan juga tampil di <strong>semua HP penumpang lain</strong> di Vercel / LinkyHost, klik <strong>Download site-config.json</strong> lalu timpa file <code class="bg-white/10 px-1.5 py-0.5 rounded">data/site-config.json</code> di hosting Anda.
+                                    1. Setiap perubahan yang Anda simpan langsung <strong>aktif seketika</strong> di Dashboard Penumpang (<code class="bg-white/10 px-1.5 py-0.5 rounded">index.html</code>) pada perangkat ini.<br>
+                                    2. Dalam beberapa detik, perubahan juga <strong>otomatis diterbitkan ke website produksi</strong> sehingga tampil di semua HP penumpang lain. Status sinkron terlihat di bagian atas halaman.
                                 </p>
                             </div>
                             <div class="flex flex-wrap gap-2 shrink-0">
@@ -221,16 +229,26 @@
 
                     <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
                         <h3 class="text-sm font-extrabold text-slate-900 mb-3">Akses Cepat Edit</h3>
-                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
                             <button type="button" onclick="switchOwnerTab('routes')" class="p-3.5 rounded-xl bg-red-50 hover:bg-red-100 border border-red-200 text-left transition">
                                 <i class="fa-solid fa-tag text-red-600 mb-1.5 block text-lg"></i>
                                 <div class="text-xs font-extrabold text-slate-900">Ubah Harga Rute</div>
                                 <div class="text-[10px] text-slate-500">Travel & Kursi 1-6</div>
                             </button>
+                            <button type="button" onclick="switchOwnerTab('fleet')" class="p-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-left transition">
+                                <i class="fa-solid fa-car-side text-slate-700 mb-1.5 block text-lg"></i>
+                                <div class="text-xs font-extrabold text-slate-900">Edit Armada Mobil</div>
+                                <div class="text-[10px] text-slate-500">Nama, Kursi & Foto</div>
+                            </button>
                             <button type="button" onclick="switchOwnerTab('cargo')" class="p-3.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-left transition">
                                 <i class="fa-solid fa-box text-amber-600 mb-1.5 block text-lg"></i>
                                 <div class="text-xs font-extrabold text-slate-900">Tarif Kargo</div>
-                                <div class="text-[10px] text-slate-500">Paket & Charter</div>
+                                <div class="text-[10px] text-slate-500">Ongkir & Jenis Paket</div>
+                            </button>
+                            <button type="button" onclick="switchOwnerTab('charter')" class="p-3.5 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-left transition">
+                                <i class="fa-solid fa-taxi text-sky-600 mb-1.5 block text-lg"></i>
+                                <div class="text-xs font-extrabold text-slate-900">Opsi Charter</div>
+                                <div class="text-[10px] text-slate-500">Layanan & Harga Mulai</div>
                             </button>
                             <button type="button" onclick="switchOwnerTab('tours')" class="p-3.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-left transition">
                                 <i class="fa-solid fa-umbrella-beach text-emerald-600 mb-1.5 block text-lg"></i>
@@ -352,10 +370,54 @@
                     </div>
                 </section>
 
-                <!-- TAB: CARGO & CHARTER -->
+                <!-- TAB: FLEET / ARMADA -->
+                <section id="opanel-fleet" class="opanel hidden space-y-5">
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+                        <div>
+                            <h2 class="font-extrabold text-base text-slate-900">Tambah Armada Baru</h2>
+                            <p class="text-xs text-slate-500 mt-1">Armada tampil di galeri <strong>Armada Resmi GawaiTrans</strong> dan pilihan charter pada halaman penumpang.</p>
+                        </div>
+                        <form onsubmit="event.preventDefault(); addFleet()" class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                                <input type="text" id="new-fleet-name" placeholder="Nama armada (cth: Toyota Rush)" aria-label="Nama armada baru" class="sm:col-span-2 border border-slate-300 rounded-lg px-3 py-2 text-xs bg-white">
+                                <input type="number" id="new-fleet-seats" min="1" max="60" placeholder="Jumlah kursi" aria-label="Jumlah kursi armada baru" class="border border-slate-300 rounded-lg px-3 py-2 text-xs bg-white">
+                            </div>
+                            <textarea id="new-fleet-desc" rows="2" placeholder="Deskripsi singkat armada" aria-label="Deskripsi armada baru" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs bg-white"></textarea>
+                            <div class="flex flex-wrap items-center gap-3">
+                                <label class="flex-1 min-w-[200px]">
+                                    <span class="block text-xs font-bold text-slate-600 mb-1">Foto armada (opsional, otomatis dikompres)</span>
+                                    <input type="file" id="new-fleet-image" accept="image/*" onchange="handleNewFleetImage(event)" class="text-xs w-full">
+                                </label>
+                                <div id="new-fleet-preview" class="hidden items-center gap-2">
+                                    <img id="new-fleet-preview-img" alt="Pratinjau foto armada" class="h-16 w-24 object-cover rounded-lg border border-slate-200 bg-white">
+                                    <button type="button" onclick="clearNewFleetImage()" class="text-[11px] font-bold text-slate-500 hover:text-red-600">Batalkan foto</button>
+                                </div>
+                            </div>
+                            <button type="submit" class="bg-slate-900 hover:bg-red-600 text-white font-bold rounded-lg px-4 py-2.5 text-xs transition w-full sm:w-auto">
+                                <i class="fa-solid fa-plus mr-1"></i> Tambah Armada
+                            </button>
+                        </form>
+                    </div>
+
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <h2 class="font-extrabold text-base text-slate-900">Daftar Armada Mobil</h2>
+                                <p class="text-xs text-slate-500 mt-1">Ubah nama, jumlah kursi, foto, dan deskripsi lalu tekan <strong>Simpan Perubahan</strong>.</p>
+                            </div>
+                            <span id="admin-fleet-count" class="bg-red-50 text-red-600 text-[11px] font-bold px-2.5 py-1 rounded-lg">0 Armada</span>
+                        </div>
+                        <div id="admin-fleet-list" class="space-y-3"></div>
+                    </div>
+                </section>
+
+                <!-- TAB: CARGO / KARGO -->
                 <section id="opanel-cargo" class="opanel hidden space-y-5">
                     <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
-                        <h2 class="font-extrabold text-base text-slate-900">Pengaturan Tarif Pengiriman Barang / Kargo</h2>
+                        <div>
+                            <h2 class="font-extrabold text-base text-slate-900">Pengaturan Tarif Pengiriman Barang / Kargo</h2>
+                            <p class="text-xs text-slate-500 mt-1">Hanya untuk layanan kargo. Opsi charter dikelola terpisah di tab <strong>Charter / Drop Off</strong>.</p>
+                        </div>
                         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200 items-end">
                             <div>
                                 <label for="adm-cargo-threshold" class="block text-xs font-bold text-slate-600 mb-1">Batas Berat Dasar (Kg)</label>
@@ -369,18 +431,24 @@
                         </div>
 
                         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                            <input type="text" id="new-cargo-name" placeholder="Nama jenis paket baru" class="border border-slate-300 rounded-lg px-3 py-2 text-xs">
-                            <input type="number" id="new-cargo-rate" placeholder="Tarif dasar (Rp)" class="border border-slate-300 rounded-lg px-3 py-2 text-xs">
+                            <input type="text" id="new-cargo-name" placeholder="Nama jenis paket baru" aria-label="Nama jenis paket kargo baru" class="border border-slate-300 rounded-lg px-3 py-2 text-xs">
+                            <input type="number" id="new-cargo-rate" placeholder="Tarif dasar (Rp)" aria-label="Tarif dasar jenis paket kargo baru" class="border border-slate-300 rounded-lg px-3 py-2 text-xs">
                             <button type="button" onclick="addCargoType()" class="bg-slate-900 text-white font-bold rounded-lg px-3 py-2 text-xs">+ Tambah Jenis Paket</button>
                         </div>
                         <div id="admin-cargo-list" class="space-y-2"></div>
                     </div>
+                </section>
 
+                <!-- TAB: CHARTER / DROP OFF -->
+                <section id="opanel-charter" class="opanel hidden space-y-5">
                     <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
-                        <h2 class="font-extrabold text-base text-slate-900">Opsi Layanan Charter / Drop Off</h2>
+                        <div>
+                            <h2 class="font-extrabold text-base text-slate-900">Opsi Layanan Charter / Drop Off</h2>
+                            <p class="text-xs text-slate-500 mt-1">Hanya untuk layanan charter. Opsi ini tampil di formulir charter halaman penumpang, terpisah dari tarif kargo.</p>
+                        </div>
                         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                            <input type="text" id="new-charter-name" placeholder="Nama layanan charter" class="border border-slate-300 rounded-lg px-3 py-2 text-xs">
-                            <input type="number" id="new-charter-price" placeholder="Harga mulai Rp (0 = tanya admin)" class="border border-slate-300 rounded-lg px-3 py-2 text-xs">
+                            <input type="text" id="new-charter-name" placeholder="Nama layanan charter" aria-label="Nama layanan charter baru" class="border border-slate-300 rounded-lg px-3 py-2 text-xs">
+                            <input type="number" id="new-charter-price" placeholder="Harga mulai Rp (0 = tanya admin)" aria-label="Harga mulai layanan charter baru" class="border border-slate-300 rounded-lg px-3 py-2 text-xs">
                             <button type="button" onclick="addCharterOption()" class="bg-slate-900 text-white font-bold rounded-lg px-3 py-2 text-xs">+ Tambah Charter</button>
                         </div>
                         <div id="admin-charter-list" class="space-y-2"></div>
@@ -473,9 +541,10 @@
                             <div class="flex gap-2">
                                 <input type="search" id="order-search-input" oninput="renderOrdersList()" placeholder="Cari kode / nama / HP..." class="border border-slate-300 rounded-xl px-3 py-2 text-xs outline-none">
                                 <select id="order-filter-select" onchange="renderOrdersList()" class="border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold outline-none">
-                                    <option value="all">Semua</option>
-                                    <option value="TIKET">Tiket</option>
-                                    <option value="RESI">Resi Kargo</option>
+                                    <option value="all">Semua Layanan</option>
+                                    <option value="tiket">Tiket Travel, Wisata & Hotel</option>
+                                    <option value="charter">Charter / Drop Off</option>
+                                    <option value="kargo">Resi Kargo</option>
                                 </select>
                             </div>
                         </div>
@@ -511,15 +580,34 @@
                 <!-- TAB: PUBLISH & SECURITY -->
                 <section id="opanel-publish" class="opanel hidden space-y-5">
                     <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
-                        <h2 class="font-extrabold text-base text-slate-900">Publish Perubahan & Backup Data</h2>
+                        <h2 class="font-extrabold text-base text-slate-900">Sinkron Otomatis ke Produksi & Backup Data</h2>
+                        <div id="publish-sync-card" class="rounded-2xl border p-4 sm:p-5 bg-emerald-50 border-emerald-200">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                <div class="flex items-start gap-3 min-w-0">
+                                    <i id="publish-status-icon" class="fa-solid fa-cloud-arrow-up text-emerald-600 text-lg mt-0.5"></i>
+                                    <div class="min-w-0">
+                                        <div id="publish-status-title" class="text-sm font-extrabold text-emerald-900">Sinkron otomatis ke produksi</div>
+                                        <p id="publish-status-detail" class="text-xs text-emerald-800 leading-relaxed">Setiap perubahan yang Anda simpan otomatis diterbitkan ke website produksi agar tampil di semua perangkat pelanggan.</p>
+                                    </div>
+                                </div>
+                                <div class="flex flex-wrap gap-2 shrink-0">
+                                    <button type="button" onclick="publishNow()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl">
+                                        <i class="fa-solid fa-arrows-rotate mr-1"></i> Sinkronkan Sekarang
+                                    </button>
+                                    <button type="button" onclick="downloadSiteConfigJson()" class="bg-white hover:bg-blue-50 border border-blue-200 text-blue-700 text-xs font-bold px-4 py-2.5 rounded-xl">
+                                        <i class="fa-solid fa-download mr-1"></i> Download cadangan
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
                         <p class="text-xs text-slate-600 leading-relaxed">
                             Perubahan Anda langsung tersimpan di perangkat ini dan terlihat real-time di <strong>Dashboard Penumpang</strong> pada browser yang sama.
-                            Untuk menerbitkan harga & isi terbaru ke <strong>seluruh pelanggan di internet (Vercel / LinkyHost)</strong>, download file di bawah dan unggah ke hosting Anda.
+                            Bila server sinkron aktif (Vercel), perubahan juga langsung diterbitkan ke <strong>seluruh pelanggan di internet</strong> tanpa perlu mengunggah file manual.
                         </p>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <button type="button" onclick="downloadSiteConfigJson()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold p-4 rounded-2xl text-left transition">
                                 <div class="text-sm font-extrabold"><i class="fa-solid fa-file-code mr-1.5"></i> Download site-config.json</div>
-                                <div class="text-[11px] text-blue-100 mt-1">Timpa ke folder <code>data/site-config.json</code> di Vercel / LinkyHost.</div>
+                                <div class="text-[11px] text-blue-100 mt-1">Cadangan manual untuk hosting statis (LinkyHost) atau arsip.</div>
                             </button>
                             <button type="button" onclick="downloadFullBackupJson()" class="bg-slate-900 hover:bg-slate-800 text-white font-bold p-4 rounded-2xl text-left transition">
                                 <div class="text-sm font-extrabold"><i class="fa-solid fa-box-archive mr-1.5"></i> Download Backup Lengkap</div>
@@ -531,6 +619,16 @@
                             <label class="block text-xs font-bold text-slate-800">Import / Pulihkan File JSON Backup</label>
                             <input type="file" accept="application/json,.json" onchange="handleImportJson(event)" class="text-xs w-full">
                         </div>
+
+                        <details class="bg-slate-50 border border-slate-200 rounded-2xl p-4">
+                            <summary class="text-xs font-bold text-slate-800 cursor-pointer">Cara mengaktifkan sinkron otomatis di Vercel</summary>
+                            <ol class="text-[11px] text-slate-600 space-y-1.5 list-decimal list-inside mt-3 leading-relaxed">
+                                <li>Buka proyek ini di Vercel → <strong>Settings</strong> → <strong>Environment Variables</strong>.</li>
+                                <li>Tambahkan <code class="bg-white border border-slate-200 px-1 rounded">OWNER_PIN</code> berisi PIN pemilik pilihan Anda (minimal 4 karakter).</li>
+                                <li>Pastikan penyimpanan <strong>Vercel Blob</strong> sudah terhubung ke proyek (variabel <code class="bg-white border border-slate-200 px-1 rounded">BLOB_READ_WRITE_TOKEN</code> tersedia).</li>
+                                <li>Deploy ulang (Redeploy). Setelah itu setiap perubahan otomatis tersimpan ke produksi.</li>
+                            </ol>
+                        </details>
                     </div>
 
                     <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
@@ -548,14 +646,14 @@
                         </div>
                         <p class="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-xl p-3">
                             <i class="fa-solid fa-circle-info mr-1"></i>
-                            Catatan: Pada hosting statis (Vercel / LinkyHost), PIN tersimpan di perangkat/konfigurasi browser untuk mencegah salah klik. Untuk login pemilik yang terhubung ke database cloud antar HP, gunakan backend atau Firebase Auth/Firestore.
+                            Catatan: Saat sinkron produksi aktif, PIN yang dipakai untuk masuk dan menerbitkan perubahan adalah <code class="bg-white border border-amber-200 px-1 rounded">OWNER_PIN</code> di Environment Variables Vercel. Form di atas hanya mengubah PIN lokal untuk mode offline / hosting statis.
                         </p>
                     </div>
 
                     <div class="bg-red-50 border border-red-200 rounded-2xl p-5 flex flex-wrap justify-between items-center gap-3">
                         <div>
                             <h3 class="font-extrabold text-sm text-red-900">Reset Data ke Pengaturan Awal</h3>
-                            <p class="text-xs text-red-700">Hapus perubahan lokal dan muat ulang data dari <code>data/site-config.json</code>.</p>
+                            <p class="text-xs text-red-700">Hapus perubahan lokal dan kembalikan data produksi ke <code>data/site-config.json</code>.</p>
                         </div>
                         <button type="button" onclick="openResetConfirm()" class="bg-red-600 hover:bg-red-700 text-white font-bold px-4 py-2.5 rounded-xl text-xs">
                             Reset Data
@@ -570,7 +668,7 @@
     <dialog id="reset-confirm-dialog" aria-labelledby="reset-dialog-title" class="gt-dialog">
         <div class="bg-white rounded-2xl border border-slate-200 p-6">
             <h1 id="reset-dialog-title" class="text-base font-extrabold text-slate-900 mb-2">Kembalikan Semua Data Awal?</h1>
-            <p class="text-xs text-slate-600 mb-5">Semua perubahan harga dan konten lokal di perangkat ini akan diganti dengan data awal dari file <code>data/site-config.json</code>.</p>
+            <p class="text-xs text-slate-600 mb-5">Semua perubahan harga dan konten di perangkat ini <strong>serta data yang sudah diterbitkan ke produksi</strong> akan diganti dengan data awal dari file <code>data/site-config.json</code>.</p>
             <div class="flex justify-end gap-2">
                 <form method="dialog">
                     <button type="submit" autofocus class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold px-4 py-2 rounded-xl text-xs">Batal</button>
@@ -599,13 +697,23 @@
     <script>
         const GT = window.GawaiTrans;
         const SESSION_KEY = 'gawaitrans_owner_unlocked';
+        const OWNER_PIN_KEY = 'gawaitrans_owner_pin';
         let appState = GT.normalizeState(GT.FALLBACK_STATE);
+        let ownerPin = sessionStorage.getItem(OWNER_PIN_KEY) || '';
+        let publishTimer = null;
+        let retryTimer = null;
+        let publishInFlight = false;
+        let publishQueued = false;
+        let lastPublishedAt = '';
+        let deferredRemote = null;
 
         const TAB_TITLES = {
             overview: 'Ringkasan Bisnis',
             brand: 'Brand, Hero & Kontak WA',
             routes: 'Rute Travel, Harga & Kursi',
-            cargo: 'Tarif Kargo & Charter',
+            fleet: 'Kelola Armada Mobil',
+            cargo: 'Tarif Pengiriman / Kargo',
+            charter: 'Layanan Charter / Drop Off',
             tours: 'Kelola Paket Wisata',
             hotel: 'Hotel & Promo Traveloka',
             orders: 'Pesanan Tiket & Resi Masuk',
@@ -622,36 +730,174 @@
             'Dibatalkan'
         ];
 
+        const SYNC_VISUALS = {
+            ok: { label: 'text-emerald-700', icon: 'fa-cloud-arrow-up', card: 'bg-emerald-50 border-emerald-200', iconColor: 'text-emerald-600', title: 'text-emerald-900', detail: 'text-emerald-800' },
+            syncing: { label: 'text-sky-700', icon: 'fa-arrows-rotate', card: 'bg-sky-50 border-sky-200', iconColor: 'text-sky-600', title: 'text-sky-900', detail: 'text-sky-800' },
+            warn: { label: 'text-amber-700', icon: 'fa-triangle-exclamation', card: 'bg-amber-50 border-amber-200', iconColor: 'text-amber-600', title: 'text-amber-900', detail: 'text-amber-800' },
+            error: { label: 'text-red-700', icon: 'fa-circle-exclamation', card: 'bg-red-50 border-red-200', iconColor: 'text-red-600', title: 'text-red-900', detail: 'text-red-800' },
+            idle: { label: 'text-slate-500', icon: 'fa-cloud', card: 'bg-slate-50 border-slate-200', iconColor: 'text-slate-500', title: 'text-slate-900', detail: 'text-slate-600' }
+        };
+
+        function formatSyncClock(iso) {
+            const date = iso ? new Date(iso) : new Date();
+            if (Number.isNaN(date.getTime())) return '';
+            return date.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+        }
+
+        function setSyncStatus(kind, label, detail) {
+            const visual = SYNC_VISUALS[kind] || SYNC_VISUALS.idle;
+            const headerLabel = document.getElementById('sync-status-label');
+            if (headerLabel) {
+                headerLabel.className = `text-[11px] font-semibold truncate ${visual.label}`;
+                headerLabel.innerHTML = `<i class="fa-solid ${visual.icon} text-[8px] mr-1"></i>${GT.escapeHtml(label)}`;
+            }
+            const card = document.getElementById('publish-sync-card');
+            if (card) card.className = `rounded-2xl border p-4 sm:p-5 ${visual.card}`;
+            const icon = document.getElementById('publish-status-icon');
+            if (icon) icon.className = `fa-solid ${visual.icon} text-lg mt-0.5 ${visual.iconColor}`;
+            const title = document.getElementById('publish-status-title');
+            if (title) {
+                title.className = `text-sm font-extrabold ${visual.title}`;
+                title.textContent = label;
+            }
+            const detailEl = document.getElementById('publish-status-detail');
+            if (detailEl) {
+                detailEl.className = `text-xs leading-relaxed ${visual.detail}`;
+                detailEl.textContent = detail || '';
+            }
+        }
+
+        function restoreSyncStatus() {
+            if (lastPublishedAt) {
+                setSyncStatus('ok', 'Tersinkron otomatis ke produksi', `Perubahan tampil di semua perangkat pelanggan. Terakhir diterbitkan pukul ${formatSyncClock(lastPublishedAt)}.`);
+            } else if (appState.meta && appState.meta.publishedAt) {
+                lastPublishedAt = appState.meta.publishedAt;
+                setSyncStatus('ok', 'Tersinkron otomatis ke produksi', `Perubahan tampil di semua perangkat pelanggan. Terakhir diterbitkan pukul ${formatSyncClock(lastPublishedAt)}.`);
+            } else if (ownerPin) {
+                setSyncStatus('ok', 'Sinkron otomatis ke produksi siap', 'Setiap perubahan yang Anda simpan otomatis diterbitkan ke website produksi.');
+            } else {
+                setSyncStatus('warn', 'Masuk ulang untuk sinkron otomatis', 'Sesi pemilik sudah berakhir. Kunci dashboard lalu masuk kembali agar perubahan bisa diterbitkan.');
+            }
+        }
+
         function persistAndSync(msg) {
             appState = GT.saveState(appState, 'owner');
             refreshStatsAndHeader();
+            schedulePublish();
             if (msg) GT.showToast(msg, 'success');
         }
 
-        function handleLogin(e) {
-            e.preventDefault();
-            const pin = document.getElementById('owner-pin-input').value.trim();
-            const currentPin = String((appState.auth && appState.auth.adminPin) || '1234');
-            if (pin === currentPin) {
-                sessionStorage.setItem(SESSION_KEY, '1');
-                document.getElementById('login-error').classList.add('hidden');
-                document.getElementById('owner-pin-input').value = '';
-                showOwnerApp();
-            } else {
-                document.getElementById('login-error').classList.remove('hidden');
+        function schedulePublish() {
+            clearTimeout(publishTimer);
+            setSyncStatus('syncing', 'Menyinkronkan ke produksi…', 'Perubahan sedang dikirim ke server agar tampil di semua pelanggan.');
+            publishTimer = setTimeout(() => publishNow({ silent: true }), 1200);
+        }
+
+        async function publishNow(options) {
+            const silent = Boolean(options && options.silent);
+            clearTimeout(publishTimer);
+            if (!ownerPin) {
+                setSyncStatus('warn', 'Masuk ulang untuk sinkron otomatis', 'Sesi pemilik sudah berakhir. Kunci dashboard lalu masuk kembali agar perubahan bisa diterbitkan.');
+                if (!silent) GT.showToast('Sesi pemilik berakhir. Kunci lalu masuk kembali.', 'warning');
+                return;
             }
+            if (publishInFlight) {
+                publishQueued = true;
+                return;
+            }
+            publishInFlight = true;
+            setSyncStatus('syncing', 'Menyinkronkan ke produksi…', 'Mengirim perubahan terbaru ke server produksi.');
+            try {
+                const result = await GT.publishState(appState, ownerPin);
+                GT.markPublished(result.updatedAt);
+                appState.meta.publishedAt = result.updatedAt;
+                delete appState.meta.pendingPublish;
+                lastPublishedAt = result.updatedAt;
+                setSyncStatus('ok', 'Tersinkron otomatis ke produksi', `Perubahan tampil di semua perangkat pelanggan. Terakhir diterbitkan pukul ${formatSyncClock(result.updatedAt)}.`);
+                if (!silent) GT.showToast('Perubahan berhasil diterbitkan ke produksi!', 'success');
+            } catch (error) {
+                handlePublishError(error);
+                if (!silent) GT.showToast(error.message || 'Gagal menyinkronkan ke produksi.', 'error');
+            } finally {
+                publishInFlight = false;
+                if (publishQueued) {
+                    publishQueued = false;
+                    publishNow({ silent: true });
+                }
+            }
+        }
+
+        function handlePublishError(error) {
+            const code = error && error.code;
+            const status = error && error.status;
+            if (code === 'not_configured') {
+                setSyncStatus('warn', 'Sinkron produksi belum aktif', 'Tambahkan environment variable OWNER_PIN di pengaturan proyek Vercel, lalu deploy ulang. Sementara itu gunakan Download cadangan.');
+            } else if (code === 'storage_not_configured') {
+                setSyncStatus('warn', 'Penyimpanan produksi belum terhubung', 'Hubungkan integrasi Vercel Blob pada proyek Vercel, lalu tekan Sinkronkan Sekarang.');
+            } else if (status === 401) {
+                setSyncStatus('error', 'PIN pemilik tidak cocok', 'Gunakan PIN yang sama dengan environment variable OWNER_PIN di Vercel. Kunci dashboard lalu masuk kembali dengan PIN tersebut.');
+            } else if (status === 429) {
+                setSyncStatus('error', 'Terlalu banyak percobaan', 'Tunggu sekitar 1 menit, lalu tekan Sinkronkan Sekarang.');
+            } else if (status === 400 || status === 413) {
+                setSyncStatus('error', 'Data belum bisa diterbitkan', error.message || 'Periksa kembali isian data Anda.');
+            } else if (code === 'endpoint_missing' || status === 404 || status === 405) {
+                setSyncStatus('idle', 'Hosting ini belum mendukung sinkron otomatis', 'Sinkron otomatis aktif di Vercel. Di hosting statis lain, gunakan Download cadangan lalu unggah ke hosting.');
+            } else if (status) {
+                setSyncStatus('error', 'Gagal menyinkronkan ke produksi', error.message || 'Terjadi kendala di server. Coba lagi beberapa saat.');
+            } else {
+                setSyncStatus('warn', 'Koneksi terputus — mencoba lagi', 'Perubahan masih tersimpan di perangkat ini dan akan dikirim ulang otomatis.');
+                clearTimeout(retryTimer);
+                retryTimer = setTimeout(() => publishNow({ silent: true }), 15000);
+            }
+        }
+
+        async function handleLogin(e) {
+            e.preventDefault();
+            const input = document.getElementById('owner-pin-input');
+            const errorBox = document.getElementById('login-error');
+            const pin = input.value.trim();
+            if (!pin) {
+                errorBox.classList.remove('hidden');
+                return;
+            }
+
+            const localPin = String((appState.auth && appState.auth.adminPin) || '1234');
+            const remote = await GT.verifyOwnerPin(pin);
+            // Saat server sinkron aktif, PIN produksi (OWNER_PIN) menjadi acuan utama
+            const valid = remote.reachable && remote.configured ? remote.valid : pin === localPin;
+
+            if (!valid) {
+                errorBox.textContent = remote.rateLimited
+                    ? 'Terlalu banyak percobaan. Coba lagi dalam 1 menit.'
+                    : 'PIN tidak sesuai. Silakan coba lagi.';
+                errorBox.classList.remove('hidden');
+                return;
+            }
+
+            ownerPin = pin;
+            sessionStorage.setItem(OWNER_PIN_KEY, pin);
+            errorBox.classList.add('hidden');
+            input.value = '';
+            showOwnerApp();
+
+            if (appState.meta && appState.meta.pendingPublish) publishNow({ silent: true });
         }
 
         function showOwnerApp() {
             document.getElementById('owner-login-screen').classList.add('hidden');
             document.getElementById('owner-app').classList.remove('hidden');
             populateAllForms();
+            restoreSyncStatus();
             const hash = location.hash.replace('#', '').toLowerCase();
             if (TAB_TITLES[hash]) switchOwnerTab(hash);
         }
 
         function lockOwnerDashboard() {
             sessionStorage.removeItem(SESSION_KEY);
+            sessionStorage.removeItem(OWNER_PIN_KEY);
+            ownerPin = '';
+            clearTimeout(publishTimer);
+            clearTimeout(retryTimer);
             document.getElementById('owner-app').classList.add('hidden');
             document.getElementById('owner-login-screen').classList.remove('hidden');
         }
@@ -731,6 +977,7 @@
             document.getElementById('adm-contact-text').value = appState.info.contact;
 
             renderRoutesList();
+            renderFleetList();
             renderSeatsToggle();
             renderCargoList();
             renderCharterList();
@@ -853,6 +1100,203 @@
             if (!lines.length) return GT.showToast('Isi minimal 1 jadwal keberangkatan.', 'warning');
             appState.departures = lines;
             persistAndSync('Jadwal jam keberangkatan disimpan!');
+        }
+
+        // FLEET / ARMADA
+        let pendingFleetImage = '';
+
+        const FLEET_IMAGE_MAX_WIDTH = 800;
+        const FLEET_IMAGE_MAX_CHARS = 120000;
+
+        function compressFleetImage(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onerror = () => reject(new Error('Gagal membaca file gambar.'));
+                reader.onload = (evt) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        let w = img.width, h = img.height;
+                        if (w > FLEET_IMAGE_MAX_WIDTH) {
+                            const scale = FLEET_IMAGE_MAX_WIDTH / w;
+                            w = Math.round(w * scale);
+                            h = Math.round(h * scale);
+                        }
+                        const canvas = document.createElement('canvas');
+                        canvas.width = w; canvas.height = h;
+                        const ctx = canvas.getContext('2d');
+                        ctx.fillStyle = '#ffffff';
+                        ctx.fillRect(0, 0, w, h);
+                        ctx.drawImage(img, 0, 0, w, h);
+                        let quality = 0.78;
+                        let dataUrl = canvas.toDataURL('image/jpeg', quality);
+                        // Jaga ukuran data tetap kecil agar sinkron produksi tidak melebihi batas payload server
+                        while (dataUrl.length > FLEET_IMAGE_MAX_CHARS && quality > 0.35) {
+                            quality -= 0.08;
+                            dataUrl = canvas.toDataURL('image/jpeg', quality);
+                        }
+                        resolve(dataUrl);
+                    };
+                    img.onerror = () => reject(new Error('File gambar tidak dapat dibaca.'));
+                    img.src = evt.target.result;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function handleNewFleetImage(e) {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            try {
+                pendingFleetImage = await compressFleetImage(file);
+                document.getElementById('new-fleet-preview-img').src = pendingFleetImage;
+                const preview = document.getElementById('new-fleet-preview');
+                preview.classList.remove('hidden');
+                preview.classList.add('flex');
+            } catch (error) {
+                e.target.value = '';
+                GT.showToast(error.message || 'Gagal memproses foto armada.', 'error');
+            }
+        }
+
+        function clearNewFleetImage() {
+            pendingFleetImage = '';
+            const input = document.getElementById('new-fleet-image');
+            const preview = document.getElementById('new-fleet-preview');
+            const previewImg = document.getElementById('new-fleet-preview-img');
+            if (input) input.value = '';
+            if (previewImg) previewImg.removeAttribute('src');
+            if (preview) {
+                preview.classList.add('hidden');
+                preview.classList.remove('flex');
+            }
+        }
+
+        function renderFleetList() {
+            const esc = GT.escapeHtml;
+            const list = document.getElementById('admin-fleet-list');
+            const count = document.getElementById('admin-fleet-count');
+            if (count) count.textContent = `${appState.fleet.length} Armada`;
+            if (!appState.fleet.length) {
+                list.innerHTML = `<div class="text-xs text-slate-400 italic py-6 text-center">Belum ada armada. Tambahkan armada baru di formulir atas.</div>`;
+                return;
+            }
+            list.innerHTML = appState.fleet.map((f, idx) => {
+                const imgSrc = GT.sanitizeUrl(f.image, '');
+                return `
+                <form onsubmit="event.preventDefault(); saveFleet(${idx})" class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
+                    <div class="flex flex-col sm:flex-row gap-4">
+                        <div class="shrink-0 space-y-1.5">
+                            <img id="fleet-img-preview-${idx}" ${imgSrc ? `src="${esc(imgSrc)}"` : ''} alt="Foto ${esc(f.name)}" class="h-28 w-full sm:w-44 object-cover rounded-xl border border-slate-200 bg-white ${imgSrc ? '' : 'hidden'}">
+                            <div id="fleet-img-empty-${idx}" class="h-28 w-full sm:w-44 rounded-xl border border-dashed border-slate-300 bg-white ${imgSrc ? 'hidden' : 'flex'} items-center justify-center text-slate-300" aria-hidden="true">
+                                <i class="fa-solid fa-car-side text-2xl"></i>
+                            </div>
+                            <div class="flex items-center justify-between gap-2">
+                                <label class="inline-flex items-center gap-1.5 text-[11px] font-bold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-lg px-2.5 py-1.5 cursor-pointer">
+                                    <i class="fa-solid fa-camera"></i> Ganti Foto
+                                    <input type="file" accept="image/*" onchange="handleFleetImage(${idx}, event)" class="sr-only">
+                                </label>
+                                <button type="button" onclick="clearFleetImage(${idx})" class="text-[11px] font-bold text-slate-500 hover:text-red-600">Hapus Foto</button>
+                            </div>
+                            <input type="hidden" id="fleet-img-${idx}" value="${esc(f.image || '')}">
+                        </div>
+                        <div class="flex-1 grid grid-cols-1 sm:grid-cols-4 gap-2">
+                            <div class="sm:col-span-3">
+                                <label for="fleet-name-${idx}" class="block text-[11px] font-bold text-slate-600 mb-1">Nama Armada</label>
+                                <input type="text" id="fleet-name-${idx}" value="${esc(f.name)}" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-bold bg-white">
+                            </div>
+                            <div>
+                                <label for="fleet-seats-${idx}" class="block text-[11px] font-bold text-slate-600 mb-1">Jumlah Kursi</label>
+                                <input type="number" id="fleet-seats-${idx}" min="1" max="60" value="${Number(f.seats) || 0}" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-bold bg-white">
+                            </div>
+                            <div class="sm:col-span-4">
+                                <label for="fleet-desc-${idx}" class="block text-[11px] font-bold text-slate-600 mb-1">Deskripsi</label>
+                                <textarea id="fleet-desc-${idx}" rows="2" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white">${esc(f.desc || '')}</textarea>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap items-center justify-end gap-2 pt-3 border-t border-slate-200">
+                        <a href="./armada?unit=${encodeURIComponent(f.id)}" target="_blank" rel="noopener" class="mr-auto text-xs font-bold text-slate-700 hover:bg-white border border-slate-300 px-3 py-2 rounded-lg">
+                            <i class="fa-solid fa-up-right-from-square mr-1"></i> Lihat Detail
+                        </a>
+                        <button type="button" onclick="deleteFleet(${idx})" class="text-xs font-bold text-red-600 hover:bg-red-100 px-3 py-2 rounded-lg">
+                            <i class="fa-solid fa-trash mr-1"></i> Hapus Armada
+                        </button>
+                        <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold px-4 py-2 rounded-lg shadow-sm">
+                            <i class="fa-solid fa-floppy-disk mr-1"></i> Simpan Perubahan
+                        </button>
+                    </div>
+                </form>`;
+            }).join('');
+        }
+
+        async function handleFleetImage(idx, e) {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            try {
+                const dataUrl = await compressFleetImage(file);
+                const hidden = document.getElementById(`fleet-img-${idx}`);
+                const preview = document.getElementById(`fleet-img-preview-${idx}`);
+                const empty = document.getElementById(`fleet-img-empty-${idx}`);
+                if (hidden) hidden.value = dataUrl;
+                if (preview) {
+                    preview.src = dataUrl;
+                    preview.classList.remove('hidden');
+                }
+                if (empty) empty.classList.add('hidden');
+                GT.showToast('Foto dipilih. Tekan Simpan Perubahan untuk menerapkan.', 'info');
+            } catch (error) {
+                e.target.value = '';
+                GT.showToast(error.message || 'Gagal memproses foto armada.', 'error');
+            }
+        }
+
+        function clearFleetImage(idx) {
+            const hidden = document.getElementById(`fleet-img-${idx}`);
+            const preview = document.getElementById(`fleet-img-preview-${idx}`);
+            const empty = document.getElementById(`fleet-img-empty-${idx}`);
+            if (hidden) hidden.value = '';
+            if (preview) {
+                preview.removeAttribute('src');
+                preview.classList.add('hidden');
+            }
+            if (empty) empty.classList.remove('hidden');
+            GT.showToast('Foto dihapus. Tekan Simpan Perubahan untuk menerapkan.', 'info');
+        }
+
+        function saveFleet(idx) {
+            const item = appState.fleet[idx];
+            if (!item) return;
+            const name = document.getElementById(`fleet-name-${idx}`).value.trim();
+            const seats = Number(document.getElementById(`fleet-seats-${idx}`).value);
+            const desc = document.getElementById(`fleet-desc-${idx}`).value.trim();
+            const image = document.getElementById(`fleet-img-${idx}`).value;
+            if (!name) return GT.showToast('Nama armada wajib diisi.', 'warning');
+            if (!seats || seats < 1) return GT.showToast('Jumlah kursi minimal 1.', 'warning');
+            appState.fleet[idx] = { ...item, name, seats, desc, image };
+            persistAndSync(`Armada ${name} berhasil diperbarui!`);
+            renderFleetList();
+        }
+
+        function addFleet() {
+            const name = document.getElementById('new-fleet-name').value.trim();
+            const seats = Number(document.getElementById('new-fleet-seats').value);
+            const desc = document.getElementById('new-fleet-desc').value.trim() || 'Armada nyaman ber-AC dengan driver berpengalaman.';
+            if (!name) return GT.showToast('Nama armada wajib diisi.', 'warning');
+            if (!seats || seats < 1) return GT.showToast('Jumlah kursi minimal 1.', 'warning');
+            appState.fleet.push({ id: Date.now(), name, seats, image: pendingFleetImage, desc });
+            document.getElementById('new-fleet-name').value = '';
+            document.getElementById('new-fleet-seats').value = '';
+            document.getElementById('new-fleet-desc').value = '';
+            clearNewFleetImage();
+            persistAndSync('Armada baru ditambahkan!');
+            renderFleetList();
+        }
+
+        function deleteFleet(idx) {
+            if (appState.fleet.length <= 1) return GT.showToast('Minimal harus ada 1 armada.', 'warning');
+            appState.fleet.splice(idx, 1);
+            persistAndSync('Armada dihapus.');
+            renderFleetList();
         }
 
         function renderSeatsToggle() {
@@ -1017,14 +1461,53 @@
         }
 
         // ORDERS
-        function renderOrdersList() {
+        const ORDER_CATEGORIES = {
+            tiket: { label: 'Tiket Travel, Wisata & Hotel', icon: 'fa-ticket', badge: 'bg-slate-200 text-slate-700' },
+            charter: { label: 'Charter Mobil / Drop Off', icon: 'fa-taxi', badge: 'bg-red-100 text-red-700' },
+            kargo: { label: 'Resi Kargo', icon: 'fa-box-open', badge: 'bg-amber-100 text-amber-800' }
+        };
+
+        function getOrderCategory(order) {
+            if (order.type === 'RESI') return 'kargo';
+            if (/charter/i.test(String(order.service || ''))) return 'charter';
+            return 'tiket';
+        }
+
+        function orderCardHtml(o, idx) {
             const esc = GT.escapeHtml;
+            const categoryKey = getOrderCategory(o);
+            const category = ORDER_CATEGORIES[categoryKey] || ORDER_CATEGORIES.tiket;
+            const waDigits = GT.formatWaNumber(o.phone || '');
+            const options = ORDER_STATUS_PRESETS.map(p => `<option value="${esc(p)}">`).join('');
+            return `
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2.5" data-order-category="${categoryKey}">
+                    <div class="flex flex-wrap justify-between items-start gap-2">
+                        <div>
+                            <span class="font-mono font-extrabold text-xs text-red-600">${esc(o.code)}</span>
+                            <span class="ml-1.5 text-[10px] font-bold px-2 py-0.5 rounded ${category.badge}"><i class="fa-solid ${category.icon} mr-1"></i>${esc(o.service)}</span>
+                            <div class="text-sm font-extrabold text-slate-900 mt-0.5">${esc(o.title)}</div>
+                            <div class="text-xs text-slate-600">${esc(o.customer)} • ${esc(o.phone || '-')} • ${esc(o.date || '-')} ${o.amount ? '• ' + GT.formatRupiah(o.amount) : ''}</div>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            ${o.phone && o.phone !== '-' ? `<a href="https://wa.me/${waDigits}?text=${encodeURIComponent('Halo ' + o.customer + ', update status pesanan ' + o.code + ': ' + o.status)}" target="_blank" rel="noopener" class="bg-emerald-600 text-white text-xs font-bold px-2.5 py-1.5 rounded-lg" aria-label="Chat WhatsApp pelanggan ${esc(o.code)}"><i class="fa-brands fa-whatsapp"></i></a>` : ''}
+                            <button type="button" onclick="deleteOrder(${idx})" class="text-red-600 hover:bg-red-100 px-2.5 py-1.5 rounded-lg text-xs" aria-label="Hapus pesanan ${esc(o.code)}"><i class="fa-solid fa-trash"></i></button>
+                        </div>
+                    </div>
+                    <div class="flex flex-col sm:flex-row gap-2">
+                        <input type="text" list="order-presets-${idx}" value="${esc(o.status)}" aria-label="Status pesanan ${esc(o.code)}" onchange="appState.orders[${idx}].status=this.value; persistAndSync('Status ${esc(o.code)} diperbarui!')" class="flex-1 border border-slate-300 rounded-lg px-3 py-1.5 text-xs font-bold text-emerald-700 bg-white">
+                        <datalist id="order-presets-${idx}">${options}</datalist>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderOrdersList() {
             const q = (document.getElementById('order-search-input')?.value || '').trim().toLowerCase();
             const filterType = document.getElementById('order-filter-select')?.value || 'all';
             const list = document.getElementById('admin-orders-list');
 
             const filtered = appState.orders.map((o, idx) => ({ o, idx })).filter(({ o }) => {
-                const matchType = filterType === 'all' || o.type === filterType;
+                const matchType = filterType === 'all' || getOrderCategory(o) === filterType;
                 const matchQ = !q || [o.code, o.customer, o.phone, o.title, o.service].some(v => String(v || '').toLowerCase().includes(q));
                 return matchType && matchQ;
             });
@@ -1034,27 +1517,23 @@
                 return;
             }
 
-            list.innerHTML = filtered.map(({ o, idx }) => {
-                const waDigits = GT.formatWaNumber(o.phone || '');
-                const options = ORDER_STATUS_PRESETS.map(p => `<option value="${esc(p)}">`).join('');
+            if (filterType !== 'all') {
+                list.innerHTML = filtered.map(({ o, idx }) => orderCardHtml(o, idx)).join('');
+                return;
+            }
+
+            // Tiap layanan ditampilkan di kelompok sendiri agar charter dan kargo tidak bercampur
+            list.innerHTML = Object.keys(ORDER_CATEGORIES).map(categoryKey => {
+                const items = filtered.filter(({ o }) => getOrderCategory(o) === categoryKey);
+                if (!items.length) return '';
+                const category = ORDER_CATEGORIES[categoryKey];
                 return `
-                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2.5">
-                        <div class="flex flex-wrap justify-between items-start gap-2">
-                            <div>
-                                <span class="font-mono font-extrabold text-xs text-red-600">${esc(o.code)}</span>
-                                <span class="ml-1.5 text-[10px] font-bold bg-slate-200 text-slate-700 px-2 py-0.5 rounded">${esc(o.service)}</span>
-                                <div class="text-sm font-extrabold text-slate-900 mt-0.5">${esc(o.title)}</div>
-                                <div class="text-xs text-slate-600">${esc(o.customer)} • ${esc(o.phone || '-')} • ${esc(o.date || '-')} ${o.amount ? '• ' + GT.formatRupiah(o.amount) : ''}</div>
-                            </div>
-                            <div class="flex items-center gap-1.5">
-                                ${o.phone && o.phone !== '-' ? `<a href="https://wa.me/${waDigits}?text=${encodeURIComponent('Halo ' + o.customer + ', update status pesanan ' + o.code + ': ' + o.status)}" target="_blank" rel="noopener" class="bg-emerald-600 text-white text-xs font-bold px-2.5 py-1.5 rounded-lg"><i class="fa-brands fa-whatsapp"></i></a>` : ''}
-                                <button type="button" onclick="deleteOrder(${idx})" class="text-red-600 hover:bg-red-100 px-2.5 py-1.5 rounded-lg text-xs" aria-label="Hapus pesanan"><i class="fa-solid fa-trash"></i></button>
-                            </div>
-                        </div>
-                        <div class="flex flex-col sm:flex-row gap-2">
-                            <input type="text" list="order-presets-${idx}" value="${esc(o.status)}" onchange="appState.orders[${idx}].status=this.value; persistAndSync('Status ${esc(o.code)} diperbarui!')" class="flex-1 border border-slate-300 rounded-lg px-3 py-1.5 text-xs font-bold text-emerald-700 bg-white">
-                            <datalist id="order-presets-${idx}">${options}</datalist>
-                        </div>
+                    <div class="space-y-2.5" data-order-group="${categoryKey}">
+                        <h3 class="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wide text-slate-700">
+                            <i class="fa-solid ${category.icon} text-slate-400"></i> ${category.label}
+                            <span class="bg-slate-200 text-slate-700 text-[10px] font-extrabold px-2 py-0.5 rounded-full">${items.length}</span>
+                        </h3>
+                        ${items.map(({ o, idx }) => orderCardHtml(o, idx)).join('')}
                     </div>
                 `;
             }).join('');
@@ -1095,12 +1574,10 @@
 
         // PUBLISH, BACKUP & SECURITY
         function downloadSiteConfigJson() {
-            const payload = GT.deepClone(appState);
-            payload.meta.updatedAt = new Date().toISOString();
-            // Do not publish personal customer orders into public site-config.json
-            payload.orders = [];
+            // Tidak menyertakan PIN pemilik maupun data pesanan pelanggan pada file publik
+            const payload = GT.buildPublicConfig(appState);
             GT.downloadFile('site-config.json', JSON.stringify(payload, null, 2), 'application/json;charset=utf-8');
-            GT.showToast('site-config.json diunduh! Ganti file data/site-config.json di hosting Anda.', 'success');
+            GT.showToast('site-config.json cadangan diunduh!', 'success');
         }
 
         function downloadFullBackupJson() {
@@ -1137,7 +1614,7 @@
             appState.auth.adminPin = newPin;
             document.getElementById('adm-old-pin').value = '';
             document.getElementById('adm-new-pin').value = '';
-            persistAndSync('PIN Pemilik berhasil diubah!');
+            persistAndSync('PIN lokal perangkat ini berhasil diubah!');
         }
 
         function openResetConfirm() {
@@ -1146,11 +1623,28 @@
 
         async function confirmResetAllData() {
             document.getElementById('reset-confirm-dialog').close();
+            clearTimeout(publishTimer);
+            clearTimeout(retryTimer);
             GT.clearLocalState();
+            let remoteReset = false;
+            if (ownerPin) {
+                try {
+                    await GT.resetPublishedState(ownerPin);
+                    remoteReset = true;
+                } catch (error) {
+                    if (error.code !== 'endpoint_missing') {
+                        GT.showToast(error.message || 'Data produksi gagal direset.', 'error');
+                    }
+                }
+            }
             const loaded = await GT.loadState();
             appState = loaded.state;
+            lastPublishedAt = '';
             populateAllForms();
+            restoreSyncStatus();
             GT.showToast('Semua data dikembalikan ke pengaturan awal.', 'info');
+            // Terbitkan data awal sebagai versi produksi baru agar perangkat pelanggan ikut kembali ke pengaturan awal
+            if (remoteReset && ownerPin) publishNow({ silent: true });
         }
 
         // Init
@@ -1163,10 +1657,12 @@
 
             const loaded = await GT.loadState();
             appState = loaded.state;
+            lastPublishedAt = (appState.meta && appState.meta.publishedAt) || '';
             refreshStatsAndHeader();
 
             if (sessionStorage.getItem(SESSION_KEY) === '1') {
                 showOwnerApp();
+                if (appState.meta && appState.meta.pendingPublish && ownerPin) publishNow({ silent: true });
             }
 
             // Live sync if a passenger places an order in another tab
@@ -1179,6 +1675,42 @@
                     GT.showToast('Data pesanan/ulasan terbaru masuk!', 'info');
                 }
             });
+
+            // Tarik perubahan produksi dari perangkat pemilik lain tanpa menimpa isian yang sedang diketik
+            const isFormEditing = () => {
+                const active = document.activeElement;
+                if (active && ['INPUT', 'TEXTAREA', 'SELECT'].includes(active.tagName)) return true;
+                return Boolean(document.querySelector('dialog[open]'));
+            };
+            const applyRemoteUpdate = (update) => {
+                appState = update.state;
+                lastPublishedAt = (appState.meta && appState.meta.publishedAt) || '';
+                refreshStatsAndHeader();
+                populateAllForms();
+                renderOrdersList();
+                renderReviewsList();
+                restoreSyncStatus();
+                GT.showToast('Data produksi terbaru dari perangkat lain diterapkan.', 'info');
+            };
+            const flushDeferredRemote = () => {
+                setTimeout(() => {
+                    if (deferredRemote && !isFormEditing() && !document.hidden) {
+                        const pending = deferredRemote;
+                        deferredRemote = null;
+                        applyRemoteUpdate(pending);
+                    }
+                }, 0);
+            };
+
+            GT.watchRemoteUpdates((update) => {
+                if (document.getElementById('owner-app').classList.contains('hidden')) return;
+                if (isFormEditing()) {
+                    deferredRemote = update;
+                    return;
+                }
+                applyRemoteUpdate(update);
+            }, { since: loaded.remoteStamp || '' });
+            document.addEventListener('focusout', flushDeferredRemote);
         })();
     </script>
 </body>

@@ -45,6 +45,10 @@
   ],
   "rewrites": [
     {
+      "source": "/armada",
+      "destination": "/armada.html"
+    },
+    {
       "source": "/admin",
       "destination": "/admin.html"
     },

@@ -1,0 +1,9 @@
+{
+  "name": "gawaitrans",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Template PWA GawaiTrans: travel, charter, kargo & paket wisata dengan dashboard pemilik.",
+  "dependencies": {
+    "@vercel/blob": "^2.3.1"
+  }
+}
