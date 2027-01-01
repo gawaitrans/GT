@@ -990,7 +990,7 @@
             const destSel = document.getElementById('select-destination');
             const options = routes.filter(r => splitRouteCities(r.name).from === origin);
             destSel.innerHTML = options.length
-                ? options.map(r => `<option value="${esc(r.id)}">${esc(splitRouteCities(r.name).to)} — ${GT.formatRupiah(r.price)}</option>`).join('')
+                ? options.map(r => `<option value="${esc(r.id)}">${esc(splitRouteCities(r.name).to)}</option>`).join('')
                 : `<option value="">Tujuan belum tersedia</option>`;
             if (preferredRouteId && options.some(r => String(r.id) === String(preferredRouteId))) {
                 destSel.value = String(preferredRouteId);
