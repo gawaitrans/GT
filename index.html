@@ -45,6 +45,8 @@
             overflow: hidden;
             overscroll-behavior: contain;
         }
+        dialog.gt-dialog-wide { max-width: min(94vw, 46rem); }
+        dialog.gt-dialog-wide:modal { overscroll-behavior: contain; }
         dialog.gt-dialog[open] { display: block; }
 
         /* Accessible toast notifications */
@@ -202,20 +204,25 @@
 
                 <!-- Subpanel: Travel Reguler -->
                 <div id="subpanel-reguler" class="p-5 sm:p-8">
-                    <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
-                        <div class="md:col-span-5">
-                            <label for="select-route" class="block text-xs font-bold uppercase text-slate-500 mb-1.5">Kota Asal & Tujuan</label>
-                            <select id="select-route" onchange="updateRouteSelection()" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3.5 text-sm font-semibold text-slate-800 focus:ring-2 focus:ring-red-500 outline-none"></select>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-4 items-end">
+                        <div class="lg:col-span-3">
+                            <label for="select-origin" class="block text-xs font-bold uppercase text-slate-500 mb-1.5">Kota Asal</label>
+                            <select id="select-origin" onchange="onOriginChange()" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3.5 text-sm font-semibold text-slate-800 focus:ring-2 focus:ring-red-500 outline-none"></select>
                         </div>
-                        <div class="md:col-span-3">
+                        <div class="lg:col-span-3">
+                            <label for="select-destination" class="block text-xs font-bold uppercase text-slate-500 mb-1.5">Kota Tujuan</label>
+                            <select id="select-destination" onchange="onDestinationChange()" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3.5 text-sm font-semibold text-slate-800 focus:ring-2 focus:ring-red-500 outline-none"></select>
+                        </div>
+                        <div class="lg:col-span-3">
                             <label for="travel-date" class="block text-xs font-bold uppercase text-slate-500 mb-1.5">Tanggal Berangkat</label>
                             <input type="date" id="travel-date" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3.5 text-sm font-semibold text-slate-800 focus:ring-2 focus:ring-red-500 outline-none">
                         </div>
-                        <div class="md:col-span-4">
+                        <div class="lg:col-span-3">
                             <label for="travel-time" class="block text-xs font-bold uppercase text-slate-500 mb-1.5">Jam Keberangkatan</label>
                             <select id="travel-time" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3.5 text-sm font-semibold text-slate-800 focus:ring-2 focus:ring-red-500 outline-none"></select>
                         </div>
                     </div>
+                    <p id="route-info-line" class="mt-3 text-xs font-semibold text-slate-500 flex flex-wrap items-center gap-x-4 gap-y-1.5"></p>
 
                     <div id="seat-picker-area" class="mt-8 pt-8 border-t border-slate-200 grid grid-cols-1 lg:grid-cols-12 gap-8">
                         <!-- Left: Car Seat Map -->
@@ -341,6 +348,17 @@
                             </div>
                         </div>
                     </div>
+
+                    <!-- Syarat & Ketentuan Tiket Travel -->
+                    <div class="mt-8 border border-slate-200 rounded-2xl bg-slate-50 overflow-hidden">
+                        <details id="ticket-terms-details" class="group">
+                            <summary class="cursor-pointer list-none flex items-center justify-between gap-3 px-5 py-4 text-sm font-extrabold text-slate-800">
+                                <span class="flex items-center gap-2"><i class="fa-solid fa-file-contract text-red-600"></i> Syarat &amp; Ketentuan Tiket Travel</span>
+                                <i class="fa-solid fa-chevron-down text-xs text-slate-400 transition-transform group-open:rotate-180"></i>
+                            </summary>
+                            <div id="travel-terms-list" class="px-5 pb-5 pt-4 border-t border-slate-200 space-y-2.5"></div>
+                        </details>
+                    </div>
                 </div>
 
                 <!-- Subpanel: Charter Mobil -->
@@ -349,6 +367,10 @@
                         <div>
                             <label for="charter-type" class="block text-xs font-bold uppercase text-slate-500 mb-1.5">Jenis Layanan Charter</label>
                             <select id="charter-type" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-sm font-semibold text-slate-800 outline-none"></select>
+                        </div>
+                        <div>
+                            <label for="charter-car" class="block text-xs font-bold uppercase text-slate-500 mb-1.5">Armada Mobil</label>
+                            <select id="charter-car" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-sm font-semibold text-slate-800 outline-none"></select>
                         </div>
                         <div>
                             <label for="charter-dest" class="block text-xs font-bold uppercase text-slate-500 mb-1.5">Tujuan / Rute Charter *</label>
@@ -373,6 +395,16 @@
                         </div>
                     </div>
                 </div>
+            </div>
+
+            <!-- Pilihan Armada / Mobil -->
+            <div>
+                <div class="mb-6">
+                    <span class="text-red-600 font-bold text-xs uppercase tracking-wider">Armada Resmi GawaiTrans</span>
+                    <h2 class="text-2xl font-extrabold text-slate-900 mt-1">Pilih Mobil Sesuai Kebutuhan</h2>
+                    <p class="text-slate-600 text-sm">Innova, Avanza, Calya, Sigra, hingga Hiace — semua unit ber-AC, bersih, dan dicek berkala sebelum berangkat.</p>
+                </div>
+                <div id="fleet-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
             </div>
 
             <!-- Daftar Rute & Tarif -->
@@ -489,7 +521,7 @@
                 <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 sm:p-5 mb-8 grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
                     <div class="md:col-span-4">
                         <label for="select-tour" class="block text-xs font-bold text-slate-600 mb-1">Pilih Paket Wisata</label>
-                        <select id="select-tour" class="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-3 text-xs font-bold outline-none"></select>
+                        <select id="select-tour" onchange="updateTourPreview()" class="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-3 text-xs font-bold outline-none"></select>
                     </div>
                     <div class="md:col-span-3">
                         <label for="tour-cust-name" class="block text-xs font-bold text-slate-600 mb-1">Nama Pemesan *</label>
@@ -508,6 +540,8 @@
                         </button>
                     </div>
                 </div>
+
+                <div id="tour-detail-preview" class="mb-8"></div>
 
                 <div id="tours-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
             </div>
@@ -634,6 +668,13 @@
                             <i class="fa-solid fa-file-contract text-red-600"></i> Syarat & Ketentuan Layanan
                         </h3>
                         <div id="info-terms-text" class="text-xs sm:text-sm text-slate-600 leading-relaxed whitespace-pre-line"></div>
+                    </div>
+                    <div class="bg-white rounded-2xl shadow-md border border-slate-200 p-6">
+                        <h3 class="text-lg font-extrabold text-slate-900 mb-1 flex items-center gap-2">
+                            <i class="fa-solid fa-ticket text-red-600"></i> Syarat &amp; Ketentuan Tiket Travel
+                        </h3>
+                        <p class="text-xs text-slate-500 mb-4">Berlaku untuk semua tiket Travel Reguler GawaiTrans.</p>
+                        <div id="info-ticket-terms-list" class="space-y-2.5"></div>
                     </div>
                     <div class="bg-slate-900 text-white rounded-2xl shadow-md p-6">
                         <h3 class="text-lg font-extrabold mb-3 flex items-center gap-2">
@@ -814,6 +855,12 @@
                     </button>
                 </div>
                 <div id="receipt-summary-box" class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-xs text-slate-700 space-y-1.5 whitespace-pre-line"></div>
+                <div id="receipt-terms-box" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-4">
+                    <div class="text-xs font-extrabold text-amber-800 mb-2 flex items-center gap-1.5">
+                        <i class="fa-solid fa-file-contract"></i> Syarat &amp; Ketentuan Tiket Travel
+                    </div>
+                    <div id="receipt-terms-list" class="space-y-2 max-h-44 overflow-y-auto pr-1"></div>
+                </div>
                 <div class="flex flex-col sm:flex-row gap-2.5">
                     <a id="receipt-wa-link" href="#" target="_blank" rel="noopener" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-3 px-4 rounded-xl text-xs text-center shadow flex items-center justify-center gap-2">
                         <i class="fa-brands fa-whatsapp text-lg"></i> Kirim ke WA Admin
@@ -841,6 +888,11 @@
                 <button type="submit" autofocus class="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-2.5 rounded-xl text-xs">Mengerti</button>
             </form>
         </div>
+    </dialog>
+
+    <!-- NATIVE DIALOG: DETAIL & BLOG PAKET WISATA -->
+    <dialog id="tour-modal" closedby="any" aria-labelledby="tour-modal-title" class="gt-dialog gt-dialog-wide">
+        <div id="tour-modal-body" class="bg-white rounded-2xl border border-slate-200 overflow-y-auto max-h-[88vh]"></div>
     </dialog>
 
     <script src="./config.js"></script>
@@ -907,6 +959,58 @@
             return active.length ? active : appState.routes;
         }
 
+        function splitRouteCities(name) {
+            const parts = String(name || '').split(/\s*(?:→|->)\s*/).filter(Boolean);
+            if (parts.length >= 2) {
+                return { from: parts[0].trim(), to: parts.slice(1).join(' → ').trim() };
+            }
+            const clean = String(name || '').trim();
+            return { from: clean, to: clean };
+        }
+
+        function renderRouteSelectors(routes) {
+            const esc = GT.escapeHtml;
+            const originSel = document.getElementById('select-origin');
+            const prevOrigin = originSel.value;
+            const origins = [];
+            routes.forEach(r => {
+                const { from } = splitRouteCities(r.name);
+                if (from && !origins.includes(from)) origins.push(from);
+            });
+            originSel.innerHTML = origins.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+            if (origins.includes(prevOrigin)) originSel.value = prevOrigin;
+            else if (origins.length) originSel.value = origins[0];
+            renderDestinationOptions(routes, document.getElementById('select-destination').value);
+        }
+
+        function renderDestinationOptions(routes, preferredRouteId) {
+            const esc = GT.escapeHtml;
+            const origin = document.getElementById('select-origin').value;
+            const destSel = document.getElementById('select-destination');
+            const options = routes.filter(r => splitRouteCities(r.name).from === origin);
+            destSel.innerHTML = options.length
+                ? options.map(r => `<option value="${esc(r.id)}">${esc(splitRouteCities(r.name).to)} — ${GT.formatRupiah(r.price)}</option>`).join('')
+                : `<option value="">Tujuan belum tersedia</option>`;
+            if (preferredRouteId && options.some(r => String(r.id) === String(preferredRouteId))) {
+                destSel.value = String(preferredRouteId);
+            }
+        }
+
+        function getSelectedRoute() {
+            const routes = getActiveRoutes();
+            const routeId = Number(document.getElementById('select-destination').value);
+            return routes.find(r => Number(r.id) === routeId) || routes[0] || null;
+        }
+
+        function onOriginChange() {
+            renderDestinationOptions(getActiveRoutes());
+            updateRouteSelection();
+        }
+
+        function onDestinationChange() {
+            updateRouteSelection();
+        }
+
         function renderEverything() {
             const esc = GT.escapeHtml;
             const waNum = GT.formatWaNumber(appState.brand.wa);
@@ -946,14 +1050,9 @@
             timeSel.innerHTML = appState.departures.map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join('');
             if (prevTime && appState.departures.includes(prevTime)) timeSel.value = prevTime;
 
-            // Active Routes
+            // Active Routes: Kota Asal & Kota Tujuan dipisah
             const routes = getActiveRoutes();
-            const selectRoute = document.getElementById('select-route');
-            const prevRoute = selectRoute.value;
-            selectRoute.innerHTML = routes.map(r =>
-                `<option value="${esc(r.id)}">${esc(r.name)} — ${GT.formatRupiah(r.price)}</option>`
-            ).join('');
-            if (prevRoute && routes.some(r => String(r.id) === String(prevRoute))) selectRoute.value = prevRoute;
+            renderRouteSelectors(routes);
 
             // Cargo Route & Types
             const cargoRoute = document.getElementById('cargo-route');
@@ -984,6 +1083,14 @@
             }).join('');
             if (prevCharter && appState.charterOptions.some(c => c.name === prevCharter)) charterSel.value = prevCharter;
 
+            // Armada Charter
+            const charterCar = document.getElementById('charter-car');
+            const prevCar = charterCar.value;
+            charterCar.innerHTML = appState.fleet.map(f =>
+                `<option value="${esc(f.name)}">${esc(f.name)} — ${Number(f.seats) || 0} Seat</option>`
+            ).join('');
+            if (prevCar && appState.fleet.some(f => f.name === prevCar)) charterCar.value = prevCar;
+
             // Routes Grid
             document.getElementById('routes-grid').innerHTML = routes.map(r => `
                 <article class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm hover:shadow-md transition flex flex-col justify-between">
@@ -1007,6 +1114,25 @@
                 </article>
             `).join('');
 
+            // Fleet / Armada Mobil
+            document.getElementById('fleet-grid').innerHTML = appState.fleet.map(f => `
+                <article class="bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition overflow-hidden flex flex-col">
+                    ${f.image
+                        ? `<img src="${GT.sanitizeUrl(f.image, '')}" alt="${esc(f.name)}" loading="lazy" class="w-full aspect-[16/10] object-cover bg-slate-100">`
+                        : `<div class="w-full aspect-[16/10] bg-slate-100 flex items-center justify-center text-slate-300"><i class="fa-solid fa-car-side text-4xl"></i></div>`}
+                    <div class="p-5 flex flex-col flex-1">
+                        <div class="flex items-start justify-between gap-2 mb-1.5">
+                            <h3 class="font-extrabold text-slate-900 text-base">${esc(f.name)}</h3>
+                            <span class="shrink-0 bg-red-50 text-red-600 text-[11px] font-bold px-2.5 py-1 rounded-lg"><i class="fa-solid fa-user-group mr-1"></i>${Number(f.seats) || 0} Seat</span>
+                        </div>
+                        <p class="text-xs text-slate-600 leading-relaxed mb-4 flex-1">${esc(f.desc || '')}</p>
+                        <button type="button" data-fleet-name="${esc(f.name)}" onclick="charterFleet(this.dataset.fleetName)" class="w-full bg-slate-900 hover:bg-red-600 text-white font-bold text-xs px-4 py-2.5 rounded-xl transition flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-car-side"></i> Charter Mobil Ini
+                        </button>
+                    </div>
+                </article>
+            `).join('');
+
             // Tours
             const tourSel = document.getElementById('select-tour');
             const prevTour = tourSel.value;
@@ -1021,16 +1147,24 @@
 
             document.getElementById('tours-grid').innerHTML = filteredTours.length
                 ? filteredTours.map(t => `
-                    <article class="bg-slate-50 border border-slate-200 rounded-2xl p-6 flex flex-col justify-between hover:border-red-500 transition shadow-sm">
+                    <article class="bg-white border border-slate-200 rounded-2xl overflow-hidden flex flex-col justify-between hover:border-red-500 hover:shadow-md transition shadow-sm">
                         <div>
-                            <div class="flex justify-between items-center gap-2 mb-3">
-                                <span class="bg-red-600 text-white text-[11px] font-bold px-3 py-1 rounded-full">${esc(t.badge || t.category)}</span>
-                                <span class="text-xs text-slate-500 font-bold shrink-0"><i class="fa-regular fa-calendar mr-1"></i>${esc(t.duration)}</span>
+                            <button type="button" onclick="openTourDetail(${Number(t.id)})" aria-label="Lihat detail ${esc(t.title)}" class="relative block w-full text-left overflow-hidden">
+                                ${tourImageHtml(t, 'w-full aspect-[16/10] object-cover bg-slate-100 hover:scale-[1.03] transition duration-300')}
+                                <span class="absolute top-3 left-3 bg-red-600 text-white text-[11px] font-bold px-3 py-1 rounded-full">${esc(t.badge || t.category)}</span>
+                                <span class="absolute bottom-3 right-3 bg-slate-950/75 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg"><i class="fa-regular fa-calendar mr-1"></i>${esc(t.duration)}</span>
+                            </button>
+                            <div class="p-5 pb-4">
+                                <h3 class="text-base font-extrabold text-slate-900 mb-2 leading-snug">
+                                    <button type="button" onclick="openTourDetail(${Number(t.id)})" class="text-left hover:text-red-600 transition">${esc(t.title)}</button>
+                                </h3>
+                                <p class="text-xs text-slate-600 leading-relaxed mb-3">${esc(t.desc)}</p>
+                                <button type="button" onclick="openTourDetail(${Number(t.id)})" class="text-xs font-bold text-red-600 hover:text-red-700 inline-flex items-center gap-1.5">
+                                    Baca deskripsi &amp; blog paket <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                                </button>
                             </div>
-                            <h3 class="text-base font-extrabold text-slate-900 mb-2">${esc(t.title)}</h3>
-                            <p class="text-xs text-slate-600 leading-relaxed mb-5">${esc(t.desc)}</p>
                         </div>
-                        <div class="pt-4 border-t border-slate-200 flex items-center justify-between gap-2">
+                        <div class="px-5 pb-5 pt-4 border-t border-slate-100 flex items-center justify-between gap-2">
                             <div>
                                 <span class="text-[11px] text-slate-400 block">Mulai dari</span>
                                 <span class="text-lg font-extrabold text-emerald-600">${GT.formatRupiah(t.price)}</span>
@@ -1078,6 +1212,8 @@
             document.getElementById('info-about-text').textContent = appState.info.about;
             document.getElementById('info-terms-text').textContent = appState.info.terms;
             document.getElementById('info-contact-text').textContent = appState.info.contact;
+            document.getElementById('travel-terms-list').innerHTML = termsListHtml(appState.info.ticketTerms);
+            document.getElementById('info-ticket-terms-list').innerHTML = termsListHtml(appState.info.ticketTerms);
 
             document.getElementById('reviews-list').innerHTML = appState.reviews.length
                 ? appState.reviews.map(r => {
@@ -1100,6 +1236,7 @@
 
             renderSeatMap();
             updateRouteSelection();
+            updateTourPreview();
             updateCargoEstimate();
             applyPassengerProfileToForms();
             renderLocalHistory();
@@ -1133,10 +1270,18 @@
         }
 
         function updateRouteSelection() {
-            const routes = getActiveRoutes();
-            const routeId = Number(document.getElementById('select-route').value);
-            const route = routes.find(r => Number(r.id) === routeId) || routes[0];
+            const esc = GT.escapeHtml;
+            const route = getSelectedRoute();
             if (!route) return;
+
+            const infoLine = document.getElementById('route-info-line');
+            if (infoLine) {
+                infoLine.innerHTML = `
+                    <span><i class="fa-regular fa-clock mr-1.5 text-red-500"></i>Estimasi ± ${esc(route.est || '-')}</span>
+                    <span><i class="fa-solid fa-car-side mr-1.5 text-red-500"></i>Armada: ${esc(route.armada || '-')}</span>
+                    <span><i class="fa-solid fa-location-dot mr-1.5 text-red-500"></i>Antar-jemput alamat</span>
+                `;
+            }
 
             document.getElementById('summary-route').textContent = route.name;
             document.getElementById('summary-unit-price').textContent = `${GT.formatRupiah(route.price)} / kursi`;
@@ -1156,7 +1301,12 @@
         }
 
         function quickSelectRoute(routeId) {
-            document.getElementById('select-route').value = routeId;
+            const routes = getActiveRoutes();
+            const route = routes.find(r => Number(r.id) === Number(routeId));
+            if (route) {
+                document.getElementById('select-origin').value = splitRouteCities(route.name).from;
+                renderDestinationOptions(routes, route.id);
+            }
             switchTravelSubTab('reguler');
             updateRouteSelection();
             document.getElementById('seat-picker-area').scrollIntoView({ behavior: 'smooth' });
@@ -1187,6 +1337,11 @@
                 : 'NOMOR TIKET ELEKTRONIK';
             document.getElementById('receipt-code-value').textContent = orderObj.code;
             document.getElementById('receipt-summary-box').textContent = orderObj.detailText;
+            const showTravelTerms = orderObj.service === 'Travel Reguler';
+            document.getElementById('receipt-terms-box').classList.toggle('hidden', !showTravelTerms);
+            if (showTravelTerms) {
+                document.getElementById('receipt-terms-list').innerHTML = termsListHtml(appState.info.ticketTerms, 'amber');
+            }
             document.getElementById('receipt-wa-link').href = waUrl;
             document.getElementById('receipt-modal').showModal();
         }
@@ -1199,9 +1354,7 @@
         }
 
         function submitBookingToWhatsApp() {
-            const routes = getActiveRoutes();
-            const routeId = Number(document.getElementById('select-route').value);
-            const route = routes.find(r => Number(r.id) === routeId) || routes[0];
+            const route = getSelectedRoute();
             const date = document.getElementById('travel-date').value;
             const time = document.getElementById('travel-time').value;
             const name = document.getElementById('cust-name').value.trim();
@@ -1236,6 +1389,7 @@
 
         function bookCharterWhatsApp() {
             const type = document.getElementById('charter-type').value;
+            const car = document.getElementById('charter-car').value;
             const dest = document.getElementById('charter-dest').value.trim();
             const date = document.getElementById('charter-date').value;
             const name = document.getElementById('charter-name').value.trim();
@@ -1244,8 +1398,8 @@
             if (!dest || !name || !phone) return GT.showToast('Lengkapi Tujuan Charter, Nama Pemesan, dan No. WA.', 'warning');
 
             const ticketCode = generateTrackingCode('TKT');
-            const detailText = `No. Tiket: ${ticketCode}\nLayanan: ${type}\nTujuan: ${dest}\nTanggal: ${date}\nPemesan: ${name} (${phone})`;
-            const waMsg = `*PERMINTAAN CHARTER / DROP OFF - ${appState.brand.name.toUpperCase()}*\n-----------------------------------\n*NOMOR TIKET:* ${ticketCode}\n*Layanan:* ${type}\n*Tujuan:* ${dest}\n*Tanggal:* ${date}\n*Nama Pemesan:* ${name}\n*No. HP/WA:* ${phone}\n-----------------------------------\nHalo Admin ${appState.brand.name}, mohon info ketersediaan unit & harga charter.`;
+            const detailText = `No. Tiket: ${ticketCode}\nLayanan: ${type}\nArmada: ${car}\nTujuan: ${dest}\nTanggal: ${date}\nPemesan: ${name} (${phone})`;
+            const waMsg = `*PERMINTAAN CHARTER / DROP OFF - ${appState.brand.name.toUpperCase()}*\n-----------------------------------\n*NOMOR TIKET:* ${ticketCode}\n*Layanan:* ${type}\n*Armada:* ${car}\n*Tujuan:* ${dest}\n*Tanggal:* ${date}\n*Nama Pemesan:* ${name}\n*No. HP/WA:* ${phone}\n-----------------------------------\nHalo Admin ${appState.brand.name}, mohon info ketersediaan unit & harga charter.`;
 
             saveAndShowOrderModal({
                 code: ticketCode,
@@ -1314,6 +1468,171 @@
             }, waMsg);
         }
 
+        function tourImageHtml(t, cls) {
+            const esc = GT.escapeHtml;
+            if (t.image) {
+                return `<img src="${GT.sanitizeUrl(t.image, '')}" alt="${esc(t.title)}" loading="lazy" class="${cls}">`;
+            }
+            return `<div class="${cls} bg-slate-100 flex items-center justify-center text-slate-300"><i class="fa-solid fa-mountain-sun text-4xl"></i></div>`;
+        }
+
+        function tourBlogParagraphs(t) {
+            return String(t.blog || t.desc || '').split(/\n{2,}/).map(p => p.trim()).filter(Boolean);
+        }
+
+        function tourListHtml(items, icon, iconClass) {
+            const esc = GT.escapeHtml;
+            if (!Array.isArray(items) || !items.length) return '';
+            return items.map(item => `
+                <li class="flex items-start gap-2 text-xs text-slate-700 leading-relaxed">
+                    <i class="fa-solid ${icon} ${iconClass} mt-0.5 text-[11px]"></i>
+                    <span>${esc(item)}</span>
+                </li>
+            `).join('');
+        }
+
+        function termsListHtml(items, tone) {
+            const esc = GT.escapeHtml;
+            const isAmber = tone === 'amber';
+            const badgeCls = isAmber ? 'bg-amber-200/80 text-amber-900' : 'bg-red-50 text-red-600';
+            const textCls = isAmber ? 'text-[11px] text-amber-900/90' : 'text-xs text-slate-600';
+            if (!Array.isArray(items) || !items.length) {
+                return `<p class="${textCls}">Syarat &amp; ketentuan belum tersedia.</p>`;
+            }
+            return items.map((text, idx) => `
+                <div class="flex gap-2.5 ${textCls} leading-relaxed">
+                    <span class="w-5 h-5 shrink-0 rounded-full ${badgeCls} text-[10px] font-extrabold flex items-center justify-center">${idx + 1}</span>
+                    <p class="flex-1">${esc(text)}</p>
+                </div>
+            `).join('');
+        }
+
+        function updateTourPreview() {
+            const esc = GT.escapeHtml;
+            const container = document.getElementById('tour-detail-preview');
+            if (!container) return;
+            const tourId = Number(document.getElementById('select-tour').value);
+            const tour = appState.tours.find(t => Number(t.id) === tourId);
+            if (!tour) {
+                container.innerHTML = '';
+                return;
+            }
+            const paragraphs = tourBlogParagraphs(tour);
+            const highlights = Array.isArray(tour.highlights) ? tour.highlights : [];
+            container.innerHTML = `
+                <div class="bg-slate-50 border border-slate-200 rounded-2xl overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+                    <div class="relative lg:col-span-5 min-h-[200px]">
+                        ${tourImageHtml(tour, 'w-full h-56 lg:h-full object-cover bg-slate-100')}
+                        <span class="absolute top-3 left-3 bg-red-600 text-white text-[11px] font-bold px-3 py-1 rounded-full">${esc(tour.badge || tour.category || 'Paket Wisata')}</span>
+                    </div>
+                    <div class="lg:col-span-7 p-5 sm:p-6 flex flex-col">
+                        <div class="flex flex-wrap items-center gap-2 mb-2 text-[11px] font-bold">
+                            <span class="bg-white border border-slate-200 text-slate-600 px-2.5 py-1 rounded-lg"><i class="fa-regular fa-calendar mr-1"></i>${esc(tour.duration || '-')}</span>
+                            <span class="bg-white border border-slate-200 text-slate-600 px-2.5 py-1 rounded-lg"><i class="fa-solid fa-tags mr-1"></i>${esc(tour.category || 'Wisata')}</span>
+                        </div>
+                        <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 leading-snug mb-2 text-pretty">${esc(tour.title)}</h3>
+                        <div class="space-y-2.5 text-xs sm:text-sm text-slate-600 leading-relaxed mb-4">
+                            ${paragraphs.slice(0, 2).map(p => `<p>${esc(p)}</p>`).join('')}
+                        </div>
+                        ${highlights.length ? `
+                            <div class="flex flex-wrap gap-1.5 mb-5">
+                                ${highlights.map(h => `<span class="bg-white border border-slate-200 text-slate-600 text-[11px] font-semibold px-2.5 py-1 rounded-full">${esc(h)}</span>`).join('')}
+                            </div>` : ''}
+                        <div class="mt-auto pt-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+                            <div>
+                                <span class="text-[11px] text-slate-400 block">Mulai dari / pax</span>
+                                <span class="text-xl font-extrabold text-emerald-600">${GT.formatRupiah(tour.price)}</span>
+                            </div>
+                            <div class="flex flex-wrap gap-2">
+                                <button type="button" data-tour-id="${Number(tour.id)}" onclick="openTourDetail(Number(this.dataset.tourId))" class="bg-white border border-slate-300 hover:border-red-500 hover:text-red-600 text-slate-700 font-bold text-xs px-4 py-2.5 rounded-xl transition">Baca Detail &amp; Blog</button>
+                                <button type="button" data-tour-id="${Number(tour.id)}" onclick="chooseTourFromModal(Number(this.dataset.tourId))" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-4 py-2.5 rounded-xl transition">Pesan Paket Ini</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function openTourDetail(tourId) {
+            const esc = GT.escapeHtml;
+            const tour = appState.tours.find(t => Number(t.id) === Number(tourId));
+            const dialog = document.getElementById('tour-modal');
+            if (!tour || !dialog) return;
+            const paragraphs = tourBlogParagraphs(tour);
+            const highlights = Array.isArray(tour.highlights) ? tour.highlights : [];
+            const includes = Array.isArray(tour.includes) ? tour.includes : [];
+            document.getElementById('tour-modal-body').innerHTML = `
+                <div class="relative">
+                    ${tourImageHtml(tour, 'w-full h-52 sm:h-64 object-cover bg-slate-100')}
+                    <span class="absolute top-3 left-3 bg-red-600 text-white text-[11px] font-bold px-3 py-1 rounded-full">${esc(tour.badge || tour.category || 'Paket Wisata')}</span>
+                    <form method="dialog" class="absolute top-3 right-3">
+                        <button type="submit" aria-label="Tutup detail paket wisata" class="w-9 h-9 rounded-full bg-slate-950/70 hover:bg-slate-950 text-white flex items-center justify-center transition">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    </form>
+                </div>
+                <div class="p-5 sm:p-6 space-y-5">
+                    <div>
+                        <h2 id="tour-modal-title" class="text-lg sm:text-xl font-extrabold text-slate-900 leading-snug text-pretty">${esc(tour.title)}</h2>
+                        <div class="flex flex-wrap items-center gap-2 mt-2.5 text-[11px] font-bold">
+                            <span class="bg-slate-100 text-slate-600 px-2.5 py-1 rounded-lg"><i class="fa-regular fa-calendar mr-1"></i>${esc(tour.duration || '-')}</span>
+                            <span class="bg-slate-100 text-slate-600 px-2.5 py-1 rounded-lg"><i class="fa-solid fa-tags mr-1"></i>${esc(tour.category || 'Wisata')}</span>
+                            <span class="bg-emerald-50 text-emerald-700 px-2.5 py-1 rounded-lg">${GT.formatRupiah(tour.price)} / pax</span>
+                        </div>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-extrabold text-slate-900 mb-2.5 flex items-center gap-2"><i class="fa-solid fa-book-open text-red-600"></i> Deskripsi &amp; Cerita Paket</h3>
+                        <div class="space-y-3 text-xs sm:text-sm text-slate-600 leading-relaxed">
+                            ${paragraphs.map(p => `<p>${esc(p)}</p>`).join('')}
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        ${highlights.length ? `
+                            <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
+                                <h4 class="text-xs font-extrabold text-slate-900 uppercase tracking-wider mb-2.5 flex items-center gap-1.5"><i class="fa-solid fa-location-dot text-red-600"></i> Destinasi Unggulan</h4>
+                                <ul class="space-y-2">${tourListHtml(highlights, 'fa-map-pin', 'text-red-500')}</ul>
+                            </div>` : ''}
+                        ${includes.length ? `
+                            <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
+                                <h4 class="text-xs font-extrabold text-slate-900 uppercase tracking-wider mb-2.5 flex items-center gap-1.5"><i class="fa-solid fa-circle-check text-emerald-600"></i> Fasilitas Termasuk</h4>
+                                <ul class="space-y-2">${tourListHtml(includes, 'fa-check', 'text-emerald-600')}</ul>
+                            </div>` : ''}
+                    </div>
+                    <div class="flex flex-col sm:flex-row gap-2.5 pt-4 border-t border-slate-200">
+                        <button type="button" data-tour-id="${Number(tour.id)}" onclick="chooseTourFromModal(Number(this.dataset.tourId))" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-3 px-4 rounded-xl text-sm shadow transition flex items-center justify-center gap-2">
+                            <i class="fa-brands fa-whatsapp text-lg"></i> Pesan Paket Ini
+                        </button>
+                        <form method="dialog">
+                            <button type="submit" class="w-full sm:w-auto bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold py-3 px-6 rounded-xl text-sm">Tutup</button>
+                        </form>
+                    </div>
+                </div>
+            `;
+            dialog.showModal();
+        }
+
+        function chooseTourFromModal(tourId) {
+            const dialog = document.getElementById('tour-modal');
+            if (dialog && dialog.open) dialog.close();
+            const select = document.getElementById('select-tour');
+            select.value = String(tourId);
+            updateTourPreview();
+            switchMainPage('wisata');
+            select.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            document.getElementById('tour-cust-name').focus({ preventScroll: true });
+            GT.showToast('Paket dipilih. Lengkapi nama, tanggal & peserta untuk memesan.', 'success');
+        }
+
+        function charterFleet(carName) {
+            const select = document.getElementById('charter-car');
+            if (select && [...select.options].some(o => o.value === carName)) {
+                select.value = carName;
+            }
+            switchTravelSubTab('charter');
+            document.getElementById('charter-type').scrollIntoView({ behavior: 'smooth', block: 'center' });
+            GT.showToast(`Armada ${carName} dipilih. Lanjutkan isi data charter.`, 'success');
+        }
+
         function filterTours(cat) {
             activeTourFilter = cat;
             document.querySelectorAll('.tour-filter-btn').forEach(btn => {
@@ -1327,6 +1646,7 @@
 
         function quickBookTour(tourId) {
             document.getElementById('select-tour').value = tourId;
+            updateTourPreview();
             document.getElementById('tour-cust-name').focus();
             document.getElementById('page-wisata').scrollIntoView({ behavior: 'smooth' });
         }

@@ -61,12 +61,61 @@
             ]
         },
         tours: [
-            { id: 201, title: 'Paket Wisata Bali Eksotis dari Pontianak 4H3M', price: 3850000, duration: '4 Hari 3 Malam', category: 'Nusantara', badge: 'Start Pontianak', desc: 'Explore Pantai Kuta, Uluwatu, Bedugul, Tanah Lot, Kintamani & Jimbaran. Termasuk hotel bintang 3, transport private & makan.' },
-            { id: 202, title: 'Paket Surabaya – Malang – Batu – Bromo Sunrise 4H3M', price: 3450000, duration: '4 Hari 3 Malam', category: 'Nusantara', badge: 'Best Seller', desc: 'Start Pontianak via Surabaya: Jeep Bromo Sunrise, Jatim Park 2 / Museum Angkut Batu, Petik Apel Malang & Kuliner Surabaya.' },
-            { id: 203, title: 'Paket Bromo & Kawah Ijen Blue Fire dari Pontianak 4H3M', price: 3650000, duration: '4 Hari 3 Malam', category: 'Nusantara', badge: 'Adventure', desc: 'Petualangan menyaksikan fenomena Blue Fire Kawah Ijen Banyuwangi dilanjutkan Golden Sunrise Gunung Bromo & Savana.' },
-            { id: 204, title: 'Paket Wisata Jogjakarta & Kawah Dieng Plateau 4H3M', price: 3250000, duration: '4 Hari 3 Malam', category: 'Nusantara', badge: 'Favorit Keluarga', desc: 'Start Pontianak via YIA: Candi Borobudur, Malioboro, Tebing Breksi, serta Sunrise Sikunir, Telaga Warna & Kawah Sikidang Dieng.' },
-            { id: 101, title: 'Paket Wisata Singkawang & Pasir Panjang 2H1M', price: 850000, duration: '2 Hari 1 Malam', category: 'Kalbar', badge: 'Terlaris Kalbar', desc: 'Kunjungan Pantai Pasir Panjang, Vihara Tri Dharma Bumi Raya, Taman Cinta Pajintan, dan kuliner khas Singkawang.' },
-            { id: 102, title: 'City Tour Pontianak & Tugu Khatulistiwa Full Day', price: 450000, duration: '1 Hari Penuh', category: 'Kalbar', badge: 'City Tour', desc: 'Tugu Khatulistiwa, Keraton Kadriyah, Masjid Jami Sultan Syarif Abdurrahman, Aloe Vera Center & Wisata Sungai Kapuas.' }
+            {
+                id: 201, title: 'Paket Wisata Bali Eksotis dari Pontianak 4H3M', price: 3850000, duration: '4 Hari 3 Malam', category: 'Nusantara', badge: 'Start Pontianak',
+                desc: 'Explore Pantai Kuta, Uluwatu, Bedugul, Tanah Lot, Kintamani & Jimbaran. Termasuk hotel bintang 3, transport private & makan.',
+                image: './assets/wisata/bali.webp',
+                highlights: ['Pantai Kuta', 'Pura Luhur Uluwatu', 'Bedugul & Danau Beratan', 'Tanah Lot', 'Kintamani & Ubud', 'Pantai Jimbaran'],
+                includes: ['Tiket pesawat PP Pontianak–Denpasar', 'Hotel bintang 3 (3 malam)', 'Transport private AC + BBM', 'Tour guide & driver', 'Makan 3x sehari', 'Tiket masuk objek wisata'],
+                blog: 'Bali Eksotis adalah paket favorit keluarga dari Pontianak. Penerbangan pagi dari Bandara Supadio membawa Anda tiba di Denpasar sebelum siang, lalu check-in hotel bintang 3 di kawasan Kuta. Sore hari diisi santai di Pantai Kuta menikmati sunset pertama Anda di Pulau Dewata.\n\nHari kedua menjelajah Bali Utara: Bedugul, Pura Ulun Danu Beratan di atas danau, dilanjutkan wisata Tanah Lot saat matahari terbenam. Hari ketiga menyusuri Ubud dan Kintamani dengan pemandangan Gunung Batur, lalu malamnya menikmati seafood dinner di Pantai Jimbaran.\n\nHari keempat diisi belanja oleh-oleh khas Bali sebelum kembali ke Pontianak. Cocok untuk 2–6 orang, rombongan keluarga, atau liburan anniversary.'
+            },
+            {
+                id: 202, title: 'Paket Surabaya – Malang – Batu – Bromo Sunrise 4H3M', price: 3450000, duration: '4 Hari 3 Malam', category: 'Nusantara', badge: 'Best Seller',
+                desc: 'Start Pontianak via Surabaya: Jeep Bromo Sunrise, Jatim Park 2 / Museum Angkut Batu, Petik Apel Malang & Kuliner Surabaya.',
+                image: './assets/wisata/bromo-malang.webp',
+                highlights: ['Golden Sunrise Penanjakan', 'Jeep 4x4 Bromo', 'Jatim Park 2', 'Museum Angkut Batu', 'Petik Apel Malang', 'Kuliner Surabaya'],
+                includes: ['Tiket pesawat PP Pontianak–Surabaya', 'Hotel bintang 3 (3 malam)', 'Jeep Bromo 4x4', 'Transport private AC', 'Makan 3x sehari', 'Tiket masuk objek wisata'],
+                blog: 'Rute ini menggabungkan tiga kota favorit Jawa Timur: Surabaya, Malang, dan Batu dalam 4 hari 3 malam. Pesawat dari Pontianak mendarat di Surabaya, lalu langsung menuju Malang untuk beristirahat dan mencicipi kuliner malam.\n\nHari kedua diawali Golden Sunrise di Penanjakan 1 dengan Jeep 4x4 menuju kawah Bromo dan Savana Teletubbies. Siang hari lanjut ke Jatim Park 2, kemudian bermalam di Batu.\n\nHari ketiga mengunjungi Museum Angkut, Petik Apel Malang, dan wisata sekitar Batu. Hari keempat city tour ringan Surabaya, belanja, lalu penerbangan kembali ke Pontianak.'
+            },
+            {
+                id: 203, title: 'Paket Bromo & Kawah Ijen Blue Fire dari Pontianak 4H3M', price: 3650000, duration: '4 Hari 3 Malam', category: 'Nusantara', badge: 'Adventure',
+                desc: 'Petualangan menyaksikan fenomena Blue Fire Kawah Ijen Banyuwangi dilanjutkan Golden Sunrise Gunung Bromo & Savana.',
+                image: './assets/wisata/ijen.webp',
+                highlights: ['Blue Fire Kawah Ijen', 'Danau Kawah Ijen', 'Golden Sunrise Bromo', 'Savana Teletubbies', 'Pasir Berbisik', 'Bukit Cinta Penanjakan'],
+                includes: ['Tiket pesawat PP dari Pontianak', 'Hotel bintang 3 (3 malam)', 'Guide lokal Kawah Ijen', 'Jeep Bromo 4x4', 'Transport private AC', 'Makan 3x sehari'],
+                blog: 'Paket petualangan untuk pencinta alam dan fotografi. Dari Pontianak Anda terbang ke Surabaya atau Malang, lalu perjalanan darat menuju Banyuwangi untuk mendaki Kawah Ijen.\n\nDini hari Anda didampingi guide lokal menuju Paltuding untuk menyaksikan Blue Fire, fenomena api biru yang hanya ada di Ijen. Setelah matahari terbit, lanjut menikmati keindahan danau kawah asam berwarna toska.\n\nHari berikutnya menyeberang ke Lumajang, bermalam di Cemoro Lawang, lalu subuh mengejar Golden Sunrise Bromo, Savana Teletubbies, dan Pasir Berbisik sebelum kembali pulang ke Pontianak.'
+            },
+            {
+                id: 204, title: 'Paket Wisata Jogjakarta & Kawah Dieng Plateau 4H3M', price: 3250000, duration: '4 Hari 3 Malam', category: 'Nusantara', badge: 'Favorit Keluarga',
+                desc: 'Start Pontianak via YIA: Candi Borobudur, Malioboro, Tebing Breksi, serta Sunrise Sikunir, Telaga Warna & Kawah Sikidang Dieng.',
+                image: './assets/wisata/jogja-dieng.webp',
+                highlights: ['Candi Borobudur', 'Malioboro', 'Tebing Breksi', 'Sunrise Sikunir', 'Telaga Warna', 'Kawah Sikidang'],
+                includes: ['Tiket pesawat PP Pontianak–Yogyakarta', 'Hotel bintang 3 (3 malam)', 'Transport private AC', 'Guide lokal', 'Makan 3x sehari', 'Tiket masuk Borobudur & Dieng'],
+                blog: 'Jogjakarta dan Dieng dalam satu paket — budaya, sejarah, dan pemandangan pegunungan. Tiba di Yogyakarta melalui Bandara YIA, langsung menuju pusat kota untuk wisata Malioboro dan kuliner gudeg.\n\nHari kedua mengunjungi Candi Borobudur, Tebing Breksi, dan candi-candi lokal di sekitar Jogja. Hari ketiga perjalanan ke Wonosobo: Sunrise Sikunir, Telaga Warna, Kawah Sikidang, dan area perkebunan Dieng.\n\nHari keempat wisata belanja bakpia dan batik lalu penerbangan kembali ke Pontianak. Sangat pas untuk keluarga besar maupun study tour.'
+            },
+            {
+                id: 101, title: 'Paket Wisata Singkawang & Pasir Panjang 2H1M', price: 850000, duration: '2 Hari 1 Malam', category: 'Kalbar', badge: 'Terlaris Kalbar',
+                desc: 'Kunjungan Pantai Pasir Panjang, Vihara Tri Dharma Bumi Raya, Taman Cinta Pajintan, dan kuliner khas Singkawang.',
+                image: './assets/wisata/singkawang.webp',
+                highlights: ['Pantai Pasir Panjang', 'Vihara Tri Dharma Bumi Raya', 'Taman Cinta Pajintan', 'Bukit Bougenville', 'Pasar Hong Kong', 'Kuliner khas Singkawang'],
+                includes: ['Transport AC door-to-door dari Pontianak', 'Hotel 1 malam (4 orang/kamar)', 'Guide lokal Singkawang', 'Tiket masuk objek wisata', 'Makan 2x', 'Parkir & retribusi'],
+                blog: 'Liburan akhir pekan legendaris dari Pontianak. Perjalanan darat 3–4 jam menuju Singkawang dengan armada ber-AC dan penjemputan langsung di alamat Anda.\n\nHari pertama berwisata ke Pantai Pasir Panjang, Vihara Tri Dharma Bumi Raya, dan Taman Cinta Pajintan, lalu menginap di hotel pusat kota. Malam hari Anda bebas menikmati kuliner khas Singkawang seperti chai kwe, kue keranjang, dan kopi tradisional.\n\nHari kedua pagi dikunjungi Bukit Bougenville dan Pasar Hong Kong sebelum kembali ke Pontianak. Cocok untuk keluarga, rombongan teman, atau liburan sekolah.'
+            },
+            {
+                id: 102, title: 'City Tour Pontianak & Tugu Khatulistiwa Full Day', price: 450000, duration: '1 Hari Penuh', category: 'Kalbar', badge: 'City Tour',
+                desc: 'Tugu Khatulistiwa, Keraton Kadriyah, Masjid Jami Sultan Syarif Abdurrahman, Aloe Vera Center & Wisata Sungai Kapuas.',
+                image: './assets/wisata/pontianak.webp',
+                highlights: ['Tugu Khatulistiwa', 'Keraton Kadriyah', 'Masjid Jami Sultan Syarif Abdurrahman', 'Aloe Vera Center', 'Susur Sungai Kapuas', 'Kuliner khas Pontianak'],
+                includes: ['Kendaraan AC + driver', 'Guide lokal', 'Tiket masuk objek wisata', 'Susur Sungai Kapuas', 'Makan siang 1x', 'Air mineral'],
+                blog: 'City tour satu hari penuh yang mencakup ikon paling terkenal dari Kota Khatulistiwa. Penjemputan pagi dari hotel atau bandara, dipandu guide lokal berbahasa Indonesia.\n\nDestinasi utama: Tugu Khatulistiwa, Keraton Kadriyah, Masjid Jami Sultan Syarif Abdurrahman, dan Aloe Vera Center. Siang hari melanjutkan susur Sungai Kapuas dengan perahu untuk melihat kehidupan tepi sungai, dilanjutkan wisata kuliner khas Pontianak.\n\nPaket sudah termasuk kendaraan, tiket masuk, dan guide. Sangat menarik untuk tamu luar daerah yang baru tiba di Pontianak.'
+            }
+        ],
+        fleet: [
+            { id: 1, name: 'Toyota Innova Reborn / Zenix', seats: 6, image: './assets/armada/innova.webp', desc: 'MPV premium dengan kabin paling lega, AC dingin, dan suspensi nyaman untuk perjalanan jauh antar kabupaten.' },
+            { id: 2, name: 'Toyota Avanza', seats: 7, image: './assets/armada/avanza.webp', desc: 'MPV favorit keluarga. Irit bahan bakar, lincah di dalam kota, tetap nyaman untuk rute luar kota.' },
+            { id: 3, name: 'Toyota Calya', seats: 7, image: './assets/armada/calya.webp', desc: 'City MPV kompak dan hemat untuk drop-off bandara, dinas harian, serta perjalanan dalam kota.' },
+            { id: 4, name: 'Daihatsu Sigra', seats: 7, image: './assets/armada/sigra.webp', desc: 'Pilihan ekonomis untuk rombongan kecil, antar jemput bandara, dan wisata dalam kota.' },
+            { id: 5, name: 'Toyota Hiace Commuter', seats: 15, image: './assets/armada/hiace.webp', desc: 'Minibus 15 penumpang untuk rombongan kantor, keluarga besar, study tour, dan wisata hemat.' }
         ],
         hotels: [
             { id: 1, name: 'Hotel Maestro Pontianak', city: 'Pontianak Kota', price: 480000, rating: '4.6', desc: 'Lokasi strategis dekat pusat kuliner Gajah Mada & Bandara Supadio.' },
@@ -84,7 +133,17 @@
         info: {
             about: 'GawaiTrans adalah penyedia layanan transportasi terpadu yang berbasis di Pontianak, Kalimantan Barat.',
             terms: '1. Pemesanan tiket travel reguler wajib mencantumkan alamat penjemputan dan tujuan yang jelas.\n2. Penumpang diharapkan siap 30 menit sebelum jadwal keberangkatan.',
-            contact: 'Kantor Operasional: Jl. Ahmad Yani / Pontianak, Kalimantan Barat\nWhatsApp Admin 24 Jam: 0811-366-113'
+            contact: 'Kantor Operasional: Jl. Ahmad Yani / Pontianak, Kalimantan Barat\nWhatsApp Admin 24 Jam: 0811-366-113',
+            ticketTerms: [
+                'Harga tiket dihitung per kursi dan sudah termasuk layanan antar-jemput (door-to-door) di area kota sesuai rute.',
+                'Penumpang wajib siap di alamat penjemputan minimal 30 menit sebelum jadwal keberangkatan.',
+                'Tunjukkan Nomor Tiket (GT-TKT-...) saat penjemputan sebagai bukti pemesanan yang sah.',
+                'Pembatalan atau reschedule paling lambat 6 jam sebelum keberangkatan melalui WhatsApp Admin. Tiket yang tidak dikonfirmasi dianggap hangus.',
+                'Anak usia 3 tahun ke atas dikenakan tarif penuh (memakai kursi); anak di bawah 3 tahun gratis tanpa kursi.',
+                'Bagasi gratis maksimal 20 kg per penumpang. Kelebihan bagasi dikenakan biaya tambahan sesuai kesepakatan.',
+                'Jadwal dapat bergeser karena kondisi lalu lintas, cuaca, atau situasi darurat di jalan; admin akan menginformasikan perubahan via WhatsApp.',
+                'Pelunasan pembayaran dilakukan sebelum keberangkatan atau sesuai kesepakatan dengan admin. Nomor tiket bukan bukti lunas jika belum dikonfirmasi.'
+            ]
         },
         bookedSeats: [],
         orders: [],
@@ -136,6 +195,7 @@
         const base = deepClone(FALLBACK_STATE);
         if (!raw || typeof raw !== 'object') return base;
 
+        const baseToursById = new Map(base.tours.map(t => [String(t.id), t]));
         const merged = {
             ...base,
             ...raw,
@@ -158,7 +218,17 @@
             charterOptions: Array.isArray(raw.charterOptions) && raw.charterOptions.length
                 ? raw.charterOptions
                 : base.charterOptions,
-            tours: Array.isArray(raw.tours) ? raw.tours : base.tours,
+            tours: (Array.isArray(raw.tours) ? raw.tours : base.tours).map(t => {
+                const fallback = baseToursById.get(String(t.id)) || {};
+                return {
+                    ...t,
+                    image: t.image || fallback.image || '',
+                    blog: t.blog || fallback.blog || t.desc || '',
+                    highlights: Array.isArray(t.highlights) && t.highlights.length ? t.highlights : (fallback.highlights || []),
+                    includes: Array.isArray(t.includes) && t.includes.length ? t.includes : (fallback.includes || [])
+                };
+            }),
+            fleet: Array.isArray(raw.fleet) && raw.fleet.length ? raw.fleet : base.fleet,
             hotels: Array.isArray(raw.hotels) ? raw.hotels : base.hotels,
             bookedSeats: Array.isArray(raw.bookedSeats) ? raw.bookedSeats : [],
             orders: Array.isArray(raw.orders) ? raw.orders : [],
@@ -169,6 +239,9 @@
         if (!merged.brand.logo) merged.brand.logo = './assets/logo.jpg';
         merged.brand.wa = formatWaNumber(merged.brand.wa);
         merged.brand.waDisplay = merged.brand.waDisplay || formatWaDisplay(merged.brand.wa);
+        if (!Array.isArray(merged.info.ticketTerms) || !merged.info.ticketTerms.length) {
+            merged.info.ticketTerms = base.info.ticketTerms;
+        }
         return merged;
     }
 
