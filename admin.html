@@ -92,6 +92,9 @@
                 <button type="button" onclick="switchOwnerTab('routes')" data-otab="routes" class="otab-desk w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2.5 hover:bg-slate-800 text-slate-300">
                     <i class="fa-solid fa-route w-4"></i> Rute, Harga & Kursi
                 </button>
+                <button type="button" onclick="switchOwnerTab('fleet')" data-otab="fleet" class="otab-desk w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2.5 hover:bg-slate-800 text-slate-300">
+                    <i class="fa-solid fa-car-side w-4"></i> Armada Mobil
+                </button>
                 <button type="button" onclick="switchOwnerTab('cargo')" data-otab="cargo" class="otab-desk w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2.5 hover:bg-slate-800 text-slate-300">
                     <i class="fa-solid fa-box-open w-4"></i> Tarif Kargo & Charter
                 </button>
@@ -158,6 +161,7 @@
                     <button type="button" onclick="switchOwnerTab('overview')" data-otab="overview" class="otab-mob shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white">Ringkasan</button>
                     <button type="button" onclick="switchOwnerTab('brand')" data-otab="brand" class="otab-mob shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700">Brand & Hero</button>
                     <button type="button" onclick="switchOwnerTab('routes')" data-otab="routes" class="otab-mob shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700">Rute & Kursi</button>
+                    <button type="button" onclick="switchOwnerTab('fleet')" data-otab="fleet" class="otab-mob shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700">Armada</button>
                     <button type="button" onclick="switchOwnerTab('cargo')" data-otab="cargo" class="otab-mob shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700">Kargo & Charter</button>
                     <button type="button" onclick="switchOwnerTab('tours')" data-otab="tours" class="otab-mob shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700">Wisata</button>
                     <button type="button" onclick="switchOwnerTab('hotel')" data-otab="hotel" class="otab-mob shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700">Hotel & Promo</button>
@@ -221,11 +225,16 @@
 
                     <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
                         <h3 class="text-sm font-extrabold text-slate-900 mb-3">Akses Cepat Edit</h3>
-                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
                             <button type="button" onclick="switchOwnerTab('routes')" class="p-3.5 rounded-xl bg-red-50 hover:bg-red-100 border border-red-200 text-left transition">
                                 <i class="fa-solid fa-tag text-red-600 mb-1.5 block text-lg"></i>
                                 <div class="text-xs font-extrabold text-slate-900">Ubah Harga Rute</div>
                                 <div class="text-[10px] text-slate-500">Travel & Kursi 1-6</div>
+                            </button>
+                            <button type="button" onclick="switchOwnerTab('fleet')" class="p-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-left transition">
+                                <i class="fa-solid fa-car-side text-slate-700 mb-1.5 block text-lg"></i>
+                                <div class="text-xs font-extrabold text-slate-900">Edit Armada Mobil</div>
+                                <div class="text-[10px] text-slate-500">Nama, Kursi & Foto</div>
                             </button>
                             <button type="button" onclick="switchOwnerTab('cargo')" class="p-3.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-left transition">
                                 <i class="fa-solid fa-box text-amber-600 mb-1.5 block text-lg"></i>
@@ -349,6 +358,47 @@
                             </div>
                             <div class="grid grid-cols-3 gap-2.5" id="admin-seats-toggle"></div>
                         </div>
+                    </div>
+                </section>
+
+                <!-- TAB: FLEET / ARMADA -->
+                <section id="opanel-fleet" class="opanel hidden space-y-5">
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+                        <div>
+                            <h2 class="font-extrabold text-base text-slate-900">Tambah Armada Baru</h2>
+                            <p class="text-xs text-slate-500 mt-1">Armada tampil di galeri <strong>Armada Resmi GawaiTrans</strong> dan pilihan charter pada halaman penumpang.</p>
+                        </div>
+                        <form onsubmit="event.preventDefault(); addFleet()" class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                                <input type="text" id="new-fleet-name" placeholder="Nama armada (cth: Toyota Rush)" aria-label="Nama armada baru" class="sm:col-span-2 border border-slate-300 rounded-lg px-3 py-2 text-xs bg-white">
+                                <input type="number" id="new-fleet-seats" min="1" max="60" placeholder="Jumlah kursi" aria-label="Jumlah kursi armada baru" class="border border-slate-300 rounded-lg px-3 py-2 text-xs bg-white">
+                            </div>
+                            <textarea id="new-fleet-desc" rows="2" placeholder="Deskripsi singkat armada" aria-label="Deskripsi armada baru" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs bg-white"></textarea>
+                            <div class="flex flex-wrap items-center gap-3">
+                                <label class="flex-1 min-w-[200px]">
+                                    <span class="block text-xs font-bold text-slate-600 mb-1">Foto armada (opsional, otomatis dikompres)</span>
+                                    <input type="file" id="new-fleet-image" accept="image/*" onchange="handleNewFleetImage(event)" class="text-xs w-full">
+                                </label>
+                                <div id="new-fleet-preview" class="hidden items-center gap-2">
+                                    <img id="new-fleet-preview-img" alt="Pratinjau foto armada" class="h-16 w-24 object-cover rounded-lg border border-slate-200 bg-white">
+                                    <button type="button" onclick="clearNewFleetImage()" class="text-[11px] font-bold text-slate-500 hover:text-red-600">Batalkan foto</button>
+                                </div>
+                            </div>
+                            <button type="submit" class="bg-slate-900 hover:bg-red-600 text-white font-bold rounded-lg px-4 py-2.5 text-xs transition w-full sm:w-auto">
+                                <i class="fa-solid fa-plus mr-1"></i> Tambah Armada
+                            </button>
+                        </form>
+                    </div>
+
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <h2 class="font-extrabold text-base text-slate-900">Daftar Armada Mobil</h2>
+                                <p class="text-xs text-slate-500 mt-1">Ubah nama, jumlah kursi, foto, dan deskripsi lalu tekan <strong>Simpan Perubahan</strong>.</p>
+                            </div>
+                            <span id="admin-fleet-count" class="bg-red-50 text-red-600 text-[11px] font-bold px-2.5 py-1 rounded-lg">0 Armada</span>
+                        </div>
+                        <div id="admin-fleet-list" class="space-y-3"></div>
                     </div>
                 </section>
 
@@ -642,6 +692,7 @@
             overview: 'Ringkasan Bisnis',
             brand: 'Brand, Hero & Kontak WA',
             routes: 'Rute Travel, Harga & Kursi',
+            fleet: 'Kelola Armada Mobil',
             cargo: 'Tarif Kargo & Charter',
             tours: 'Kelola Paket Wisata',
             hotel: 'Hotel & Promo Traveloka',
@@ -906,6 +957,7 @@
             document.getElementById('adm-contact-text').value = appState.info.contact;
 
             renderRoutesList();
+            renderFleetList();
             renderSeatsToggle();
             renderCargoList();
             renderCharterList();
@@ -1028,6 +1080,200 @@
             if (!lines.length) return GT.showToast('Isi minimal 1 jadwal keberangkatan.', 'warning');
             appState.departures = lines;
             persistAndSync('Jadwal jam keberangkatan disimpan!');
+        }
+
+        // FLEET / ARMADA
+        let pendingFleetImage = '';
+
+        const FLEET_IMAGE_MAX_WIDTH = 800;
+        const FLEET_IMAGE_MAX_CHARS = 120000;
+
+        function compressFleetImage(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onerror = () => reject(new Error('Gagal membaca file gambar.'));
+                reader.onload = (evt) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        let w = img.width, h = img.height;
+                        if (w > FLEET_IMAGE_MAX_WIDTH) {
+                            const scale = FLEET_IMAGE_MAX_WIDTH / w;
+                            w = Math.round(w * scale);
+                            h = Math.round(h * scale);
+                        }
+                        const canvas = document.createElement('canvas');
+                        canvas.width = w; canvas.height = h;
+                        const ctx = canvas.getContext('2d');
+                        ctx.fillStyle = '#ffffff';
+                        ctx.fillRect(0, 0, w, h);
+                        ctx.drawImage(img, 0, 0, w, h);
+                        let quality = 0.78;
+                        let dataUrl = canvas.toDataURL('image/jpeg', quality);
+                        // Jaga ukuran data tetap kecil agar sinkron produksi tidak melebihi batas payload server
+                        while (dataUrl.length > FLEET_IMAGE_MAX_CHARS && quality > 0.35) {
+                            quality -= 0.08;
+                            dataUrl = canvas.toDataURL('image/jpeg', quality);
+                        }
+                        resolve(dataUrl);
+                    };
+                    img.onerror = () => reject(new Error('File gambar tidak dapat dibaca.'));
+                    img.src = evt.target.result;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function handleNewFleetImage(e) {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            try {
+                pendingFleetImage = await compressFleetImage(file);
+                document.getElementById('new-fleet-preview-img').src = pendingFleetImage;
+                const preview = document.getElementById('new-fleet-preview');
+                preview.classList.remove('hidden');
+                preview.classList.add('flex');
+            } catch (error) {
+                e.target.value = '';
+                GT.showToast(error.message || 'Gagal memproses foto armada.', 'error');
+            }
+        }
+
+        function clearNewFleetImage() {
+            pendingFleetImage = '';
+            const input = document.getElementById('new-fleet-image');
+            const preview = document.getElementById('new-fleet-preview');
+            const previewImg = document.getElementById('new-fleet-preview-img');
+            if (input) input.value = '';
+            if (previewImg) previewImg.removeAttribute('src');
+            if (preview) {
+                preview.classList.add('hidden');
+                preview.classList.remove('flex');
+            }
+        }
+
+        function renderFleetList() {
+            const esc = GT.escapeHtml;
+            const list = document.getElementById('admin-fleet-list');
+            const count = document.getElementById('admin-fleet-count');
+            if (count) count.textContent = `${appState.fleet.length} Armada`;
+            if (!appState.fleet.length) {
+                list.innerHTML = `<div class="text-xs text-slate-400 italic py-6 text-center">Belum ada armada. Tambahkan armada baru di formulir atas.</div>`;
+                return;
+            }
+            list.innerHTML = appState.fleet.map((f, idx) => {
+                const imgSrc = GT.sanitizeUrl(f.image, '');
+                return `
+                <form onsubmit="event.preventDefault(); saveFleet(${idx})" class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
+                    <div class="flex flex-col sm:flex-row gap-4">
+                        <div class="shrink-0 space-y-1.5">
+                            <img id="fleet-img-preview-${idx}" ${imgSrc ? `src="${esc(imgSrc)}"` : ''} alt="Foto ${esc(f.name)}" class="h-28 w-full sm:w-44 object-cover rounded-xl border border-slate-200 bg-white ${imgSrc ? '' : 'hidden'}">
+                            <div id="fleet-img-empty-${idx}" class="h-28 w-full sm:w-44 rounded-xl border border-dashed border-slate-300 bg-white ${imgSrc ? 'hidden' : 'flex'} items-center justify-center text-slate-300" aria-hidden="true">
+                                <i class="fa-solid fa-car-side text-2xl"></i>
+                            </div>
+                            <div class="flex items-center justify-between gap-2">
+                                <label class="inline-flex items-center gap-1.5 text-[11px] font-bold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-lg px-2.5 py-1.5 cursor-pointer">
+                                    <i class="fa-solid fa-camera"></i> Ganti Foto
+                                    <input type="file" accept="image/*" onchange="handleFleetImage(${idx}, event)" class="sr-only">
+                                </label>
+                                <button type="button" onclick="clearFleetImage(${idx})" class="text-[11px] font-bold text-slate-500 hover:text-red-600">Hapus Foto</button>
+                            </div>
+                            <input type="hidden" id="fleet-img-${idx}" value="${esc(f.image || '')}">
+                        </div>
+                        <div class="flex-1 grid grid-cols-1 sm:grid-cols-4 gap-2">
+                            <div class="sm:col-span-3">
+                                <label for="fleet-name-${idx}" class="block text-[11px] font-bold text-slate-600 mb-1">Nama Armada</label>
+                                <input type="text" id="fleet-name-${idx}" value="${esc(f.name)}" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-bold bg-white">
+                            </div>
+                            <div>
+                                <label for="fleet-seats-${idx}" class="block text-[11px] font-bold text-slate-600 mb-1">Jumlah Kursi</label>
+                                <input type="number" id="fleet-seats-${idx}" min="1" max="60" value="${Number(f.seats) || 0}" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-bold bg-white">
+                            </div>
+                            <div class="sm:col-span-4">
+                                <label for="fleet-desc-${idx}" class="block text-[11px] font-bold text-slate-600 mb-1">Deskripsi</label>
+                                <textarea id="fleet-desc-${idx}" rows="2" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white">${esc(f.desc || '')}</textarea>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap items-center justify-end gap-2 pt-3 border-t border-slate-200">
+                        <button type="button" onclick="deleteFleet(${idx})" class="text-xs font-bold text-red-600 hover:bg-red-100 px-3 py-2 rounded-lg">
+                            <i class="fa-solid fa-trash mr-1"></i> Hapus Armada
+                        </button>
+                        <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold px-4 py-2 rounded-lg shadow-sm">
+                            <i class="fa-solid fa-floppy-disk mr-1"></i> Simpan Perubahan
+                        </button>
+                    </div>
+                </form>`;
+            }).join('');
+        }
+
+        async function handleFleetImage(idx, e) {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            try {
+                const dataUrl = await compressFleetImage(file);
+                const hidden = document.getElementById(`fleet-img-${idx}`);
+                const preview = document.getElementById(`fleet-img-preview-${idx}`);
+                const empty = document.getElementById(`fleet-img-empty-${idx}`);
+                if (hidden) hidden.value = dataUrl;
+                if (preview) {
+                    preview.src = dataUrl;
+                    preview.classList.remove('hidden');
+                }
+                if (empty) empty.classList.add('hidden');
+                GT.showToast('Foto dipilih. Tekan Simpan Perubahan untuk menerapkan.', 'info');
+            } catch (error) {
+                e.target.value = '';
+                GT.showToast(error.message || 'Gagal memproses foto armada.', 'error');
+            }
+        }
+
+        function clearFleetImage(idx) {
+            const hidden = document.getElementById(`fleet-img-${idx}`);
+            const preview = document.getElementById(`fleet-img-preview-${idx}`);
+            const empty = document.getElementById(`fleet-img-empty-${idx}`);
+            if (hidden) hidden.value = '';
+            if (preview) {
+                preview.removeAttribute('src');
+                preview.classList.add('hidden');
+            }
+            if (empty) empty.classList.remove('hidden');
+            GT.showToast('Foto dihapus. Tekan Simpan Perubahan untuk menerapkan.', 'info');
+        }
+
+        function saveFleet(idx) {
+            const item = appState.fleet[idx];
+            if (!item) return;
+            const name = document.getElementById(`fleet-name-${idx}`).value.trim();
+            const seats = Number(document.getElementById(`fleet-seats-${idx}`).value);
+            const desc = document.getElementById(`fleet-desc-${idx}`).value.trim();
+            const image = document.getElementById(`fleet-img-${idx}`).value;
+            if (!name) return GT.showToast('Nama armada wajib diisi.', 'warning');
+            if (!seats || seats < 1) return GT.showToast('Jumlah kursi minimal 1.', 'warning');
+            appState.fleet[idx] = { ...item, name, seats, desc, image };
+            persistAndSync(`Armada ${name} berhasil diperbarui!`);
+            renderFleetList();
+        }
+
+        function addFleet() {
+            const name = document.getElementById('new-fleet-name').value.trim();
+            const seats = Number(document.getElementById('new-fleet-seats').value);
+            const desc = document.getElementById('new-fleet-desc').value.trim() || 'Armada nyaman ber-AC dengan driver berpengalaman.';
+            if (!name) return GT.showToast('Nama armada wajib diisi.', 'warning');
+            if (!seats || seats < 1) return GT.showToast('Jumlah kursi minimal 1.', 'warning');
+            appState.fleet.push({ id: Date.now(), name, seats, image: pendingFleetImage, desc });
+            document.getElementById('new-fleet-name').value = '';
+            document.getElementById('new-fleet-seats').value = '';
+            document.getElementById('new-fleet-desc').value = '';
+            clearNewFleetImage();
+            persistAndSync('Armada baru ditambahkan!');
+            renderFleetList();
+        }
+
+        function deleteFleet(idx) {
+            if (appState.fleet.length <= 1) return GT.showToast('Minimal harus ada 1 armada.', 'warning');
+            appState.fleet.splice(idx, 1);
+            persistAndSync('Armada dihapus.');
+            renderFleetList();
         }
 
         function renderSeatsToggle() {
