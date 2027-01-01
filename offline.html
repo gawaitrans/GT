@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Offline - GawaiTrans</title>
+    <meta name="theme-color" content="#0f172a">
+    <style>
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            background: #0f172a;
+            color: #f8fafc;
+            min-height: 100vh;
+            margin: 0;
+            display: grid;
+            place-items: center;
+            padding: 24px;
+            text-align: center;
+        }
+        .card {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 20px;
+            padding: 32px 24px;
+            max-width: 380px;
+            width: 100%;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+        }
+        img {
+            width: 72px;
+            height: 72px;
+            border-radius: 16px;
+            background: #fff;
+            padding: 6px;
+            object-fit: contain;
+            margin-bottom: 16px;
+        }
+        h1 { font-size: 1.25rem; margin: 0 0 8px; }
+        p { font-size: 0.9rem; color: #cbd5e1; margin: 0 0 20px; line-height: 1.5; }
+        a, button {
+            display: inline-block;
+            background: #dc2626;
+            color: #fff;
+            text-decoration: none;
+            border: 0;
+            padding: 12px 20px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+            margin: 4px;
+        }
+        a.secondary { background: #334155; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <img src="./assets/logo.jpg" alt="GawaiTrans">
+        <h1>Sedang Tidak Ada Koneksi</h1>
+        <p>Periksa koneksi internet Anda lalu coba muat ulang. Data yang sudah pernah dibuka tetap tersimpan di perangkat Anda.</p>
+        <button onclick="location.reload()">Coba Lagi</button>
+        <a class="secondary" href="./index.html">Beranda</a>
+    </div>
+</body>
+</html>

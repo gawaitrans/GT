@@ -1,0 +1,1586 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>GawaiTrans - Travel • Taxi • Charter • Wisata & Kargo</title>
+    <meta name="description" content="Pesan tiket travel reguler pilih kursi, charter mobil, kirim barang kilat dengan resi, paket wisata dari Pontianak & booking hotel bersama GawaiTrans.">
+    <meta name="theme-color" content="#dc2626">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="GawaiTrans">
+    <link rel="manifest" href="./manifest.json">
+    <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f8fafc; }
+        .hero-gradient { background: linear-gradient(135deg, #0f172a 0%, #1e293b 52%, #991b1b 100%); }
+        .seat-box { transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); }
+        .seat-available { background-color: #ffffff; border: 2px solid #cbd5e1; color: #1e293b; }
+        .seat-available:hover { border-color: #dc2626; background-color: #fef2f2; transform: translateY(-2px); }
+        .seat-selected { background-color: #dc2626; border: 2px solid #b91c1c; color: #ffffff; box-shadow: 0 4px 12px rgba(220, 38, 38, 0.35); transform: translateY(-2px); }
+        .seat-booked { background-color: #e2e8f0; border: 2px solid #cbd5e1; color: #94a3b8; cursor: not-allowed; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .safe-pb { padding-bottom: env(safe-area-inset-bottom, 0px); }
+
+        /* Native <dialog> modal best practices */
+        dialog.gt-dialog {
+            padding: 0;
+            border: 0;
+            border-radius: 1rem;
+            background: transparent;
+            max-width: min(94vw, 32rem);
+            width: 100%;
+            box-shadow: 0 25px 60px rgba(15, 23, 42, 0.45);
+        }
+        dialog.gt-dialog:modal { overscroll-behavior: contain; }
+        dialog.gt-dialog::backdrop {
+            background: rgba(2, 6, 23, 0.72);
+            backdrop-filter: blur(4px);
+            overflow: hidden;
+            overscroll-behavior: contain;
+        }
+        dialog.gt-dialog[open] { display: block; }
+
+        /* Accessible toast notifications */
+        .gt-toast-stack {
+            position: fixed;
+            top: 1rem;
+            right: 1rem;
+            left: 1rem;
+            z-index: 90;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 0.5rem;
+            pointer-events: none;
+        }
+        .gt-toast {
+            pointer-events: auto;
+            position: fixed;
+            inset: auto 1rem 5.25rem 1rem;
+            margin: 0 auto;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+            transition-behavior: allow-discrete;
+        }
+        @media (min-width: 1024px) {
+            .gt-toast {
+                inset: 5.5rem 1rem auto auto;
+                margin: 0;
+            }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .gt-toast, .seat-box { transition: none !important; }
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased pb-20 lg:pb-0">
+
+    <!-- Top Info Bar (Khusus Penumpang — Tanpa Tombol Admin) -->
+    <div class="bg-slate-950 text-slate-300 text-xs py-2 px-4 border-b border-slate-800">
+        <div class="max-w-7xl mx-auto flex flex-wrap justify-between items-center gap-2">
+            <div class="flex items-center gap-4">
+                <span><i class="fa-solid fa-location-dot text-red-500 mr-1"></i> <span id="top-location-text">Kalimantan Barat & Wisata Nusantara</span></span>
+                <span class="hidden sm:inline"><i class="fa-solid fa-clock text-red-500 mr-1"></i> <span id="top-hours-text">Door-to-Door 24 Jam</span></span>
+            </div>
+            <div class="flex items-center gap-3">
+                <a id="top-wa-link" href="https://wa.me/62811366113" target="_blank" rel="noopener" class="hover:text-white transition flex items-center gap-1 font-medium text-emerald-400">
+                    <i class="fa-brands fa-whatsapp"></i> Admin: <span id="top-wa-display">0811-366-113</span>
+                </a>
+                <button id="pwa-install-btn" type="button" class="hidden bg-red-600 hover:bg-red-700 text-white px-2.5 py-1 rounded-lg text-[11px] font-bold transition items-center gap-1.5 shadow">
+                    <i class="fa-solid fa-mobile-screen-button"></i> Install App
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header & Main Navigation -->
+    <header class="bg-white shadow-sm sticky top-0 z-40 border-b border-slate-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-3">
+            <a href="#travel" onclick="switchMainPage('travel'); return false;" class="flex items-center gap-2.5 shrink-0">
+                <img id="brand-logo-header" src="./assets/logo.jpg" alt="Logo GawaiTrans" class="h-11 sm:h-14 w-auto object-contain rounded-lg">
+                <div>
+                    <div id="brand-title-header" class="font-extrabold text-lg sm:text-xl tracking-tight text-slate-900 leading-none">
+                        Gawai<span class="text-red-600">Trans</span>
+                    </div>
+                    <div id="brand-subtitle-header" class="text-[9px] sm:text-[10px] font-bold tracking-wider uppercase text-slate-500 mt-0.5 line-clamp-1">
+                        Travel • Taxi • Charter • Wisata & Kargo
+                    </div>
+                </div>
+            </a>
+
+            <!-- Desktop Tab Navigation -->
+            <nav class="hidden lg:flex items-center gap-1.5 bg-slate-100 p-1.5 rounded-2xl" aria-label="Navigasi utama">
+                <button type="button" onclick="switchMainPage('travel')" data-nav="travel" class="nav-pill px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 bg-red-600 text-white shadow-sm">
+                    <i class="fa-solid fa-van-shuttle"></i> Travel & Charter
+                </button>
+                <button type="button" onclick="switchMainPage('cargo')" data-nav="cargo" class="nav-pill px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900">
+                    <i class="fa-solid fa-box-open"></i> Kirim Barang
+                </button>
+                <button type="button" onclick="switchMainPage('wisata')" data-nav="wisata" class="nav-pill px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900">
+                    <i class="fa-solid fa-plane-departure"></i> Paket Wisata
+                </button>
+                <button type="button" onclick="switchMainPage('hotel')" data-nav="hotel" class="nav-pill px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900">
+                    <i class="fa-solid fa-hotel"></i> Hotel & Promo
+                </button>
+                <button type="button" onclick="switchMainPage('tracking')" data-nav="tracking" class="nav-pill px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900">
+                    <i class="fa-solid fa-magnifying-glass-location"></i> Cek Tiket / Resi
+                </button>
+                <button type="button" onclick="switchMainPage('info')" data-nav="info" class="nav-pill px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900">
+                    <i class="fa-solid fa-circle-info"></i> Info & Ulasan
+                </button>
+            </nav>
+
+            <!-- Passenger Register / Account & WhatsApp -->
+            <div class="flex items-center gap-2 shrink-0">
+                <button id="pwa-install-btn-mobile" type="button" class="hidden lg:hidden bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 px-2.5 py-2 rounded-xl font-bold text-[11px] transition items-center gap-1">
+                    <i class="fa-solid fa-download"></i> Install
+                </button>
+                <button type="button" onclick="openRegisterModal()" id="btn-daftar-penumpang" class="bg-slate-900 hover:bg-red-600 text-white px-3 py-2 sm:px-3.5 sm:py-2.5 rounded-xl font-bold text-xs shadow-sm transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-user-plus"></i>
+                    <span id="passenger-account-label" class="hidden sm:inline">Daftar</span>
+                </button>
+                <a id="header-wa-link" href="https://wa.me/62811366113" target="_blank" rel="noopener"
+                   class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-2 sm:px-3.5 sm:py-2.5 rounded-xl font-bold text-xs shadow-sm transition flex items-center gap-1.5">
+                    <i class="fa-brands fa-whatsapp text-base"></i>
+                    <span class="hidden sm:inline">WhatsApp</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Compact Hero Banner -->
+    <section class="hero-gradient text-white pt-7 pb-14 sm:pt-8 sm:pb-16 px-4 relative overflow-hidden">
+        <div class="max-w-7xl mx-auto relative z-10 flex flex-col md:flex-row items-center justify-between gap-6">
+            <div class="max-w-2xl text-center md:text-left">
+                <span id="hero-badge-text" class="inline-block bg-red-600/25 border border-red-400/40 text-red-200 text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full mb-3">
+                    Transportasi Eksekutif • Wisata Nusantara • Kargo Kilat
+                </span>
+                <h1 id="hero-title-text" class="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight mb-2">
+                    Perjalanan Nyaman, Paket Wisata & Kirim Barang Bersama GawaiTrans
+                </h1>
+                <p id="hero-desc-text" class="text-slate-300 text-xs sm:text-sm">
+                    Pilih kursi langsung, booking hotel & wisata dari Pontianak, atau kirim paket kilat dengan Nomor Tiket & Resi otomatis terhubung ke WhatsApp Admin.
+                </p>
+            </div>
+            <!-- Quick Tracking Bar in Hero -->
+            <div class="w-full md:w-auto bg-white/10 backdrop-blur-md border border-white/15 p-4 rounded-2xl shrink-0 min-w-[280px]">
+                <div class="text-xs font-bold text-white mb-2 flex items-center gap-1.5">
+                    <i class="fa-solid fa-ticket text-amber-400"></i> Lacak Cepat Tiket / No. Resi
+                </div>
+                <div class="flex gap-2">
+                    <input type="text" id="hero-track-input" placeholder="GT-TKT-... / GT-RESI-..." class="w-full bg-white text-slate-900 text-xs font-bold rounded-xl px-3 py-2.5 outline-none uppercase" onkeydown="if(event.key==='Enter')quickTrackFromHero()">
+                    <button type="button" onclick="quickTrackFromHero()" class="bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl shrink-0 transition">
+                        Cek
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- MAIN TABBED CONTENT PAGES                                             -->
+    <!-- ===================================================================== -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-8 relative z-20 pb-14">
+
+        <!-- PAGE 1: TRAVEL REGULER & CHARTER -->
+        <section id="page-travel" class="main-page space-y-10">
+            <div class="bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden">
+                <div class="flex border-b border-slate-200 bg-slate-50">
+                    <button type="button" onclick="switchTravelSubTab('reguler')" id="subtab-reguler" class="flex-1 py-4 px-3 text-xs sm:text-sm font-bold flex items-center justify-center gap-2 border-b-2 border-red-600 text-red-600 bg-white">
+                        <i class="fa-solid fa-van-shuttle"></i> Travel Reguler (Pilih Kursi)
+                    </button>
+                    <button type="button" onclick="switchTravelSubTab('charter')" id="subtab-charter" class="flex-1 py-4 px-3 text-xs sm:text-sm font-bold flex items-center justify-center gap-2 border-b-2 border-transparent text-slate-600 hover:text-slate-900">
+                        <i class="fa-solid fa-car-side"></i> Charter / Drop Off Mobil
+                    </button>
+                </div>
+
+                <!-- Subpanel: Travel Reguler -->
+                <div id="subpanel-reguler" class="p-5 sm:p-8">
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
+                        <div class="md:col-span-5">
+                            <label for="select-route" class="block text-xs font-bold uppercase text-slate-500 mb-1.5">Kota Asal & Tujuan</label>
+                            <select id="select-route" onchange="updateRouteSelection()" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3.5 text-sm font-semibold text-slate-800 focus:ring-2 focus:ring-red-500 outline-none"></select>
+                        </div>
+                        <div class="md:col-span-3">
+                            <label for="travel-date" class="block text-xs font-bold uppercase text-slate-500 mb-1.5">Tanggal Berangkat</label>
+                            <input type="date" id="travel-date" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3.5 text-sm font-semibold text-slate-800 focus:ring-2 focus:ring-red-500 outline-none">
+                        </div>
+                        <div class="md:col-span-4">
+                            <label for="travel-time" class="block text-xs font-bold uppercase text-slate-500 mb-1.5">Jam Keberangkatan</label>
+                            <select id="travel-time" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3.5 text-sm font-semibold text-slate-800 focus:ring-2 focus:ring-red-500 outline-none"></select>
+                        </div>
+                    </div>
+
+                    <div id="seat-picker-area" class="mt-8 pt-8 border-t border-slate-200 grid grid-cols-1 lg:grid-cols-12 gap-8">
+                        <!-- Left: Car Seat Map -->
+                        <div class="lg:col-span-5 bg-slate-50 p-5 sm:p-6 rounded-2xl border border-slate-200">
+                            <div class="flex items-center justify-between mb-4 gap-2">
+                                <div>
+                                    <h3 class="font-bold text-slate-900 text-base">Denah Bangku Armada</h3>
+                                    <p class="text-xs text-slate-500">Klik nomor kursi untuk memilih</p>
+                                </div>
+                                <span class="bg-red-100 text-red-700 text-xs font-bold px-2.5 py-1 rounded-full shrink-0">6 Seat Executive</span>
+                            </div>
+
+                            <div class="flex items-center justify-center gap-4 text-xs mb-5 bg-white py-2 px-3 rounded-xl border border-slate-200">
+                                <div class="flex items-center gap-1.5"><span class="w-4 h-4 rounded bg-white border-2 border-slate-300 inline-block"></span> Tersedia</div>
+                                <div class="flex items-center gap-1.5"><span class="w-4 h-4 rounded bg-red-600 inline-block"></span> Dipilih</div>
+                                <div class="flex items-center gap-1.5"><span class="w-4 h-4 rounded bg-slate-200 border border-slate-300 inline-block"></span> Terisi</div>
+                            </div>
+
+                            <div class="max-w-[280px] mx-auto bg-white border-2 border-slate-300 rounded-t-[40px] rounded-b-3xl p-5 shadow-inner">
+                                <div class="text-center text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-3 border-b border-slate-100 pb-2">
+                                    Bagian Depan Mobil
+                                </div>
+                                <div class="mb-4">
+                                    <div class="text-[11px] font-semibold text-slate-400 mb-1.5 text-center">Baris Depan</div>
+                                    <div class="grid grid-cols-2 gap-4">
+                                        <button type="button" onclick="toggleSeat(1)" id="seat-btn-1" class="seat-box seat-available h-16 rounded-xl flex flex-col items-center justify-center font-bold">
+                                            <span class="text-base">Seat 1</span>
+                                            <span class="text-[10px] font-normal opacity-80">Depan Kiri</span>
+                                        </button>
+                                        <div class="h-16 rounded-xl bg-slate-900 text-white flex flex-col items-center justify-center opacity-90 select-none">
+                                            <i class="fa-solid fa-dharmachakra text-lg text-red-500 mb-0.5"></i>
+                                            <span class="text-[11px] font-bold">SOPIR</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="mb-4">
+                                    <div class="text-[11px] font-semibold text-slate-400 mb-1.5 text-center">Baris Tengah (2 - 3 - 4)</div>
+                                    <div class="grid grid-cols-3 gap-2.5">
+                                        <button type="button" onclick="toggleSeat(2)" id="seat-btn-2" class="seat-box seat-available h-16 rounded-xl flex flex-col items-center justify-center font-bold">
+                                            <span class="text-sm">Seat 2</span>
+                                            <span class="text-[10px] font-normal opacity-80">Tengah Kiri</span>
+                                        </button>
+                                        <button type="button" onclick="toggleSeat(3)" id="seat-btn-3" class="seat-box seat-available h-16 rounded-xl flex flex-col items-center justify-center font-bold">
+                                            <span class="text-sm">Seat 3</span>
+                                            <span class="text-[10px] font-normal opacity-80">Tengah</span>
+                                        </button>
+                                        <button type="button" onclick="toggleSeat(4)" id="seat-btn-4" class="seat-box seat-available h-16 rounded-xl flex flex-col items-center justify-center font-bold">
+                                            <span class="text-sm">Seat 4</span>
+                                            <span class="text-[10px] font-normal opacity-80">Tengah Kanan</span>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="text-[11px] font-semibold text-slate-400 mb-1.5 text-center">Baris Belakang (5 - 6)</div>
+                                    <div class="grid grid-cols-2 gap-4">
+                                        <button type="button" onclick="toggleSeat(5)" id="seat-btn-5" class="seat-box seat-available h-16 rounded-xl flex flex-col items-center justify-center font-bold">
+                                            <span class="text-base">Seat 5</span>
+                                            <span class="text-[10px] font-normal opacity-80">Belakang Kiri</span>
+                                        </button>
+                                        <button type="button" onclick="toggleSeat(6)" id="seat-btn-6" class="seat-box seat-available h-16 rounded-xl flex flex-col items-center justify-center font-bold">
+                                            <span class="text-base">Seat 6</span>
+                                            <span class="text-[10px] font-normal opacity-80">Belakang Kanan</span>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="text-center text-[10px] font-bold uppercase tracking-widest text-slate-400 mt-4 pt-2 border-t border-slate-100">
+                                    Bagasi Belakang
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right: Passenger Form -->
+                        <div class="lg:col-span-7 flex flex-col justify-between">
+                            <div>
+                                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                                    <h3 class="font-bold text-slate-900 text-lg flex items-center gap-2">
+                                        <span class="w-7 h-7 rounded-full bg-red-600 text-white text-xs flex items-center justify-center">2</span>
+                                        Data Pemesan & Penjemputan
+                                    </h3>
+                                    <span class="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200">
+                                        <i class="fa-solid fa-ticket mr-1"></i> Dapat Nomor Tiket Otomatis
+                                    </span>
+                                </div>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+                                    <div>
+                                        <label for="cust-name" class="block text-xs font-bold text-slate-600 mb-1">Nama Lengkap Penumpang *</label>
+                                        <input type="text" id="cust-name" placeholder="Contoh: Budi Santoso" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-red-500 outline-none">
+                                    </div>
+                                    <div>
+                                        <label for="cust-phone" class="block text-xs font-bold text-slate-600 mb-1">Nomor WhatsApp Aktif *</label>
+                                        <input type="tel" id="cust-phone" placeholder="Contoh: 081234567890" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-red-500 outline-none">
+                                    </div>
+                                </div>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+                                    <div>
+                                        <label for="cust-pickup" class="block text-xs font-bold text-slate-600 mb-1">Alamat Penjemputan *</label>
+                                        <textarea id="cust-pickup" rows="2" placeholder="Jl. Ahmad Yani No. 10, Pontianak (Patokan...)" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm focus:ring-2 focus:ring-red-500 outline-none"></textarea>
+                                    </div>
+                                    <div>
+                                        <label for="cust-dropoff" class="block text-xs font-bold text-slate-600 mb-1">Alamat Tujuan Pengantaran *</label>
+                                        <textarea id="cust-dropoff" rows="2" placeholder="Alamat lengkap tujuan / hotel / bandara..." class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm focus:ring-2 focus:ring-red-500 outline-none"></textarea>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="bg-slate-900 text-white rounded-2xl p-5 mt-2">
+                                <div class="flex flex-wrap justify-between items-center gap-4 pb-4 border-b border-slate-700">
+                                    <div>
+                                        <div class="text-xs text-slate-400">Rute Terpilih</div>
+                                        <div id="summary-route" class="font-bold text-base text-white">-</div>
+                                        <div id="summary-seats" class="text-xs text-red-400 font-semibold mt-0.5">Belum ada kursi dipilih</div>
+                                    </div>
+                                    <div class="text-right">
+                                        <div class="text-xs text-slate-400">Total Pembayaran</div>
+                                        <div id="summary-total" class="text-2xl font-extrabold text-emerald-400">Rp 0</div>
+                                        <div id="summary-unit-price" class="text-[11px] text-slate-400">-</div>
+                                    </div>
+                                </div>
+                                <button type="button" onclick="submitBookingToWhatsApp()" class="w-full mt-4 bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-extrabold py-3.5 px-6 rounded-xl shadow-lg transition flex items-center justify-center gap-2 text-sm sm:text-base">
+                                    <i class="fa-brands fa-whatsapp text-xl"></i>
+                                    Buat Nomor Tiket & Kirim ke WhatsApp
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Subpanel: Charter Mobil -->
+                <div id="subpanel-charter" class="p-5 sm:p-8 hidden">
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-4">
+                        <div>
+                            <label for="charter-type" class="block text-xs font-bold uppercase text-slate-500 mb-1.5">Jenis Layanan Charter</label>
+                            <select id="charter-type" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-sm font-semibold text-slate-800 outline-none"></select>
+                        </div>
+                        <div>
+                            <label for="charter-dest" class="block text-xs font-bold uppercase text-slate-500 mb-1.5">Tujuan / Rute Charter *</label>
+                            <input type="text" id="charter-dest" placeholder="Contoh: Pontianak - Sintang PP" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-sm font-semibold text-slate-800 outline-none">
+                        </div>
+                        <div>
+                            <label for="charter-date" class="block text-xs font-bold uppercase text-slate-500 mb-1.5">Tanggal Pemakaian *</label>
+                            <input type="date" id="charter-date" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-sm font-semibold text-slate-800 outline-none">
+                        </div>
+                        <div>
+                            <label for="charter-name" class="block text-xs font-bold uppercase text-slate-500 mb-1.5">Nama Pemesan *</label>
+                            <input type="text" id="charter-name" placeholder="Nama lengkap Anda" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-sm font-semibold text-slate-800 outline-none">
+                        </div>
+                        <div>
+                            <label for="charter-phone" class="block text-xs font-bold uppercase text-slate-500 mb-1.5">Nomor WhatsApp *</label>
+                            <input type="tel" id="charter-phone" placeholder="0812xxxxxxxx" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-sm font-semibold text-slate-800 outline-none">
+                        </div>
+                        <div class="flex items-end">
+                            <button type="button" onclick="bookCharterWhatsApp()" class="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-3 px-4 rounded-xl shadow-md transition flex items-center justify-center gap-2 text-sm">
+                                <i class="fa-brands fa-whatsapp text-lg"></i> Buat Tiket & Tanya Harga
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Daftar Rute & Tarif -->
+            <div>
+                <div class="mb-6">
+                    <span class="text-red-600 font-bold text-xs uppercase tracking-wider">Tarif Resmi & Transparan</span>
+                    <h2 class="text-2xl font-extrabold text-slate-900 mt-1">Rute Travel Kalimantan Barat</h2>
+                    <p class="text-slate-600 text-sm">Harga sudah termasuk layanan antar-jemput alamat (door-to-door).</p>
+                </div>
+                <div id="routes-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+            </div>
+        </section>
+
+        <!-- PAGE 2: PENGIRIMAN BARANG / KARGO KILAT -->
+        <section id="page-cargo" class="main-page hidden space-y-8">
+            <div class="bg-white rounded-2xl shadow-xl border border-slate-200 p-5 sm:p-8">
+                <div class="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-slate-200 mb-6">
+                    <div>
+                        <span class="bg-amber-100 text-amber-800 text-xs font-bold px-3 py-1 rounded-full uppercase">Express & Cargo</span>
+                        <h2 class="text-2xl font-extrabold text-slate-900 mt-2">Pengiriman Barang & Dokumen Antar Kota</h2>
+                        <p class="text-slate-600 text-xs sm:text-sm mt-1">Pengiriman cepat satu hari sampai via armada travel reguler dengan <strong>Nomor Resi otomatis</strong>.</p>
+                    </div>
+                    <button type="button" onclick="switchMainPage('tracking')" class="bg-slate-900 hover:bg-red-600 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition flex items-center gap-2">
+                        <i class="fa-solid fa-barcode"></i> Lacak Nomor Resi
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                    <div class="lg:col-span-8 space-y-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label for="cargo-route" class="block text-xs font-bold text-slate-600 mb-1">Rute Pengiriman *</label>
+                                <select id="cargo-route" onchange="updateCargoEstimate()" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-3 text-sm font-semibold outline-none"></select>
+                            </div>
+                            <div>
+                                <label for="cargo-type" class="block text-xs font-bold text-slate-600 mb-1">Jenis Barang / Paket *</label>
+                                <select id="cargo-type" onchange="updateCargoEstimate()" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-3 text-sm font-semibold outline-none"></select>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
+                                <div class="text-xs font-extrabold uppercase text-red-600"><i class="fa-solid fa-user-pen mr-1"></i> Data Pengirim</div>
+                                <input type="text" id="cargo-sender-name" placeholder="Nama Pengirim *" class="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-xs font-semibold outline-none">
+                                <input type="tel" id="cargo-sender-phone" placeholder="No. WA Pengirim *" class="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-xs font-semibold outline-none">
+                                <textarea id="cargo-pickup-addr" rows="2" placeholder="Alamat Penjemputan Barang *" class="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-xs outline-none"></textarea>
+                            </div>
+                            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
+                                <div class="text-xs font-extrabold uppercase text-emerald-700"><i class="fa-solid fa-location-dot mr-1"></i> Data Penerima</div>
+                                <input type="text" id="cargo-receiver-name" placeholder="Nama Penerima *" class="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-xs font-semibold outline-none">
+                                <input type="tel" id="cargo-receiver-phone" placeholder="No. WA Penerima *" class="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-xs font-semibold outline-none">
+                                <textarea id="cargo-dropoff-addr" rows="2" placeholder="Alamat Lengkap Penerima *" class="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-xs outline-none"></textarea>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                            <div>
+                                <label for="cargo-weight" class="block text-xs font-bold text-slate-600 mb-1">Estimasi Berat (Kg)</label>
+                                <input type="number" id="cargo-weight" min="1" value="2" oninput="updateCargoEstimate()" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-bold outline-none">
+                                <p id="cargo-extra-note" class="text-[10px] text-slate-500 mt-1"></p>
+                            </div>
+                            <div class="sm:col-span-2">
+                                <label for="cargo-desc" class="block text-xs font-bold text-slate-600 mb-1">Isi Paket & Catatan Penanganan *</label>
+                                <input type="text" id="cargo-desc" placeholder="Contoh: Sparepart motor, pakaian, makanan kering" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm outline-none">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-4 bg-slate-900 text-white rounded-2xl p-6 flex flex-col justify-between">
+                        <div>
+                            <div class="text-xs font-bold text-amber-400 uppercase tracking-wider mb-2">Ringkasan Pengiriman</div>
+                            <h3 id="cargo-summary-route" class="text-lg font-extrabold mb-1">-</h3>
+                            <p id="cargo-summary-type" class="text-xs text-slate-300 mb-4">-</p>
+
+                            <div class="bg-slate-800/80 border border-slate-700 rounded-xl p-4 space-y-2 text-xs mb-4">
+                                <div class="flex justify-between">
+                                    <span class="text-slate-400">Estimasi Ongkir:</span>
+                                    <span id="cargo-summary-price" class="font-extrabold text-emerald-400 text-base">Rp 0</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-slate-400">Layanan:</span>
+                                    <span class="font-semibold">Jemput & Antar Alamat</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-slate-400">Nomor Resi:</span>
+                                    <span class="font-mono font-bold text-amber-300">Otomatis Terbit</span>
+                                </div>
+                            </div>
+                        </div>
+                        <button type="button" onclick="submitCargoToWhatsApp()" class="w-full bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-extrabold py-3.5 px-4 rounded-xl shadow-lg transition flex items-center justify-center gap-2 text-sm">
+                            <i class="fa-brands fa-whatsapp text-xl"></i> Cetak Resi & Kirim ke WA Admin
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PAGE 3: PAKET WISATA -->
+        <section id="page-wisata" class="main-page hidden space-y-8">
+            <div class="bg-white rounded-2xl shadow-xl border border-slate-200 p-5 sm:p-8">
+                <div class="flex flex-wrap justify-between items-center gap-4 mb-6">
+                    <div>
+                        <span class="text-red-600 font-bold text-xs uppercase tracking-wider">Departure from Pontianak & Kalbar</span>
+                        <h2 class="text-2xl font-extrabold text-slate-900 mt-1">Paket Wisata Nusantara & Kalimantan Barat</h2>
+                        <p class="text-slate-600 text-xs sm:text-sm">Pilih destinasi impian Anda bersama keluarga atau rombongan.</p>
+                    </div>
+                    <div class="flex flex-wrap gap-1.5">
+                        <button type="button" onclick="filterTours('all')" data-tour-filter="all" class="tour-filter-btn bg-red-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg">Semua</button>
+                        <button type="button" onclick="filterTours('Nusantara')" data-tour-filter="Nusantara" class="tour-filter-btn bg-slate-100 text-slate-700 text-xs font-bold px-3 py-1.5 rounded-lg">Nusantara</button>
+                        <button type="button" onclick="filterTours('Kalbar')" data-tour-filter="Kalbar" class="tour-filter-btn bg-slate-100 text-slate-700 text-xs font-bold px-3 py-1.5 rounded-lg">Wisata Kalbar</button>
+                    </div>
+                </div>
+
+                <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 sm:p-5 mb-8 grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
+                    <div class="md:col-span-4">
+                        <label for="select-tour" class="block text-xs font-bold text-slate-600 mb-1">Pilih Paket Wisata</label>
+                        <select id="select-tour" class="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-3 text-xs font-bold outline-none"></select>
+                    </div>
+                    <div class="md:col-span-3">
+                        <label for="tour-cust-name" class="block text-xs font-bold text-slate-600 mb-1">Nama Pemesan *</label>
+                        <input type="text" id="tour-cust-name" placeholder="Nama lengkap Anda" class="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-3 text-xs font-semibold outline-none">
+                    </div>
+                    <div class="md:col-span-3">
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Tanggal & Peserta (Pax)</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <input type="date" id="tour-date" aria-label="Tanggal wisata" class="w-full bg-white border border-slate-300 rounded-xl px-2.5 py-3 text-xs font-semibold outline-none">
+                            <input type="number" id="tour-pax" min="1" value="2" aria-label="Jumlah peserta" class="w-full bg-white border border-slate-300 rounded-xl px-2.5 py-3 text-xs font-bold outline-none">
+                        </div>
+                    </div>
+                    <div class="md:col-span-2">
+                        <button type="button" onclick="bookTourWhatsApp()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-3 rounded-xl text-xs shadow transition flex items-center justify-center gap-1.5">
+                            <i class="fa-brands fa-whatsapp text-base"></i> Pesan Wisata
+                        </button>
+                    </div>
+                </div>
+
+                <div id="tours-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+            </div>
+        </section>
+
+        <!-- PAGE 4: HOTEL & PROMO AFFILIATE -->
+        <section id="page-hotel" class="main-page hidden space-y-8">
+            <div class="bg-gradient-to-r from-sky-600 via-blue-600 to-indigo-700 rounded-2xl shadow-xl p-6 sm:p-8 text-white">
+                <div class="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+                    <div class="max-w-2xl">
+                        <div class="inline-flex items-center gap-2 bg-white/20 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-bold mb-3">
+                            <i class="fa-solid fa-tag text-amber-300"></i>
+                            <span id="aff-badge">-</span>
+                        </div>
+                        <h2 id="aff-title" class="text-2xl sm:text-3xl font-extrabold mb-2">-</h2>
+                        <p id="aff-desc" class="text-sky-100 text-xs sm:text-sm mb-4">-</p>
+                        <div class="inline-flex bg-slate-950/40 border border-white/25 px-4 py-2 rounded-xl items-center gap-2">
+                            <span class="text-xs text-sky-200">Kode Promo:</span>
+                            <span id="aff-code" class="font-mono font-extrabold text-amber-300 text-sm">-</span>
+                            <button type="button" onclick="copyPromoCode()" class="text-xs bg-white/20 hover:bg-white/30 px-2.5 py-0.5 rounded font-bold">Salin</button>
+                        </div>
+                    </div>
+                    <div class="flex flex-col sm:flex-row lg:flex-col gap-3 w-full lg:w-auto shrink-0">
+                        <a id="aff-flight-link" href="#" target="_blank" rel="noopener" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold px-6 py-3.5 rounded-xl text-sm shadow-lg transition flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-plane-up"></i> <span>Cek Promo Tiket Pesawat</span>
+                        </a>
+                        <a id="aff-hotel-link" href="#" target="_blank" rel="noopener" class="bg-white hover:bg-sky-50 text-blue-700 font-extrabold px-6 py-3.5 rounded-xl text-sm shadow-lg transition flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-hotel"></i> <span>Cek Promo Hotel Traveloka</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-xl border border-slate-200 p-5 sm:p-8">
+                <div class="mb-6">
+                    <span class="text-red-600 font-bold text-xs uppercase tracking-wider">Reservasi Penginapan</span>
+                    <h3 class="text-2xl font-extrabold text-slate-900 mt-1">Pemesanan Hotel & Homestay via Admin</h3>
+                    <p class="text-slate-600 text-xs sm:text-sm">Booking kamar hotel dengan konfirmasi cepat & Nomor Tiket reservasi.</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                    <div>
+                        <label for="hotel-city" class="block text-xs font-bold text-slate-600 mb-1">Kota Tujuan / Nama Hotel *</label>
+                        <input type="text" id="hotel-city" placeholder="Contoh: Hotel di Pontianak / Singkawang / Bali" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-sm font-semibold outline-none">
+                    </div>
+                    <div>
+                        <label for="hotel-checkin" class="block text-xs font-bold text-slate-600 mb-1">Tanggal Check-In *</label>
+                        <input type="date" id="hotel-checkin" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-sm font-semibold outline-none">
+                    </div>
+                    <div>
+                        <label for="hotel-checkout" class="block text-xs font-bold text-slate-600 mb-1">Tanggal Check-Out *</label>
+                        <input type="date" id="hotel-checkout" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-sm font-semibold outline-none">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
+                    <div>
+                        <label for="hotel-room" class="block text-xs font-bold text-slate-600 mb-1">Tipe Kamar & Jumlah</label>
+                        <select id="hotel-room" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-sm font-semibold outline-none">
+                            <option value="1 Kamar Standard / Superior">1 Kamar Standard / Superior</option>
+                            <option value="1 Kamar Deluxe (Include Breakfast)">1 Kamar Deluxe (Include Breakfast)</option>
+                            <option value="1 Family Room / Suite">1 Family Room / Suite</option>
+                            <option value="2 Kamar Deluxe">2 Kamar Deluxe</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="hotel-guest" class="block text-xs font-bold text-slate-600 mb-1">Nama Tamu *</label>
+                        <input type="text" id="hotel-guest" placeholder="Nama lengkap tamu" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-sm font-semibold outline-none">
+                    </div>
+                    <div>
+                        <label for="hotel-phone" class="block text-xs font-bold text-slate-600 mb-1">No. WhatsApp *</label>
+                        <input type="tel" id="hotel-phone" placeholder="0812xxxxxxxx" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-sm font-semibold outline-none">
+                    </div>
+                    <div>
+                        <button type="button" onclick="bookHotelWhatsApp()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-4 rounded-xl shadow transition flex items-center justify-center gap-2 text-sm">
+                            <i class="fa-brands fa-whatsapp text-lg"></i> Pesan Hotel
+                        </button>
+                    </div>
+                </div>
+
+                <div id="hotels-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 mt-8 pt-8 border-t border-slate-200"></div>
+            </div>
+        </section>
+
+        <!-- PAGE 5: CEK TIKET / RESI -->
+        <section id="page-tracking" class="main-page hidden space-y-8">
+            <div class="bg-white rounded-2xl shadow-xl border border-slate-200 p-5 sm:p-8 max-w-4xl mx-auto">
+                <div class="text-center max-w-xl mx-auto mb-6">
+                    <span class="bg-red-100 text-red-700 text-xs font-bold px-3 py-1 rounded-full uppercase">Sistem Pelacakan Real-Time</span>
+                    <h2 class="text-2xl font-extrabold text-slate-900 mt-2">Cek Nomor Tiket & Lacak Resi Barang</h2>
+                    <p class="text-slate-600 text-xs sm:text-sm mt-1">Masukkan <strong>Nomor Tiket</strong> (<code class="bg-slate-100 px-1.5 py-0.5 rounded font-bold">GT-TKT-...</code>), <strong>Nomor Resi</strong> (<code class="bg-slate-100 px-1.5 py-0.5 rounded font-bold">GT-RESI-...</code>), atau Nomor HP.</p>
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-3 max-w-xl mx-auto mb-8">
+                    <input type="text" id="track-search-input" placeholder="Ketik Nomor Tiket, No. Resi, atau No. HP..." class="flex-1 bg-slate-50 border-2 border-slate-300 focus:border-red-600 rounded-xl px-4 py-3.5 text-sm font-bold uppercase outline-none" onkeydown="if(event.key==='Enter')searchTrackingCode()">
+                    <button type="button" onclick="searchTrackingCode()" class="bg-red-600 hover:bg-red-700 text-white font-extrabold px-6 py-3.5 rounded-xl shadow transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-magnifying-glass"></i> Lacak
+                    </button>
+                </div>
+
+                <div id="tracking-result-container" class="space-y-4"></div>
+
+                <div class="mt-10 pt-6 border-t border-slate-200">
+                    <h3 class="text-sm font-extrabold text-slate-900 mb-3 flex items-center gap-2">
+                        <i class="fa-solid fa-clock-rotate-left text-red-600"></i> Riwayat Tiket & Resi di Perangkat Ini
+                    </h3>
+                    <div id="local-history-list" class="space-y-3"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PAGE 6: INFO & ULASAN -->
+        <section id="page-info" class="main-page hidden space-y-8">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                <div class="lg:col-span-7 space-y-6">
+                    <div class="bg-white rounded-2xl shadow-md border border-slate-200 p-6">
+                        <h3 class="text-lg font-extrabold text-slate-900 mb-2 flex items-center gap-2">
+                            <i class="fa-solid fa-building text-red-600"></i> Tentang Kami
+                        </h3>
+                        <p id="info-about-text" class="text-xs sm:text-sm text-slate-600 leading-relaxed whitespace-pre-line"></p>
+                    </div>
+                    <div class="bg-white rounded-2xl shadow-md border border-slate-200 p-6">
+                        <h3 class="text-lg font-extrabold text-slate-900 mb-2 flex items-center gap-2">
+                            <i class="fa-solid fa-file-contract text-red-600"></i> Syarat & Ketentuan Layanan
+                        </h3>
+                        <div id="info-terms-text" class="text-xs sm:text-sm text-slate-600 leading-relaxed whitespace-pre-line"></div>
+                    </div>
+                    <div class="bg-slate-900 text-white rounded-2xl shadow-md p-6">
+                        <h3 class="text-lg font-extrabold mb-3 flex items-center gap-2">
+                            <i class="fa-solid fa-headset text-emerald-400"></i> Hubungi Kami
+                        </h3>
+                        <div id="info-contact-text" class="text-xs sm:text-sm text-slate-300 space-y-2 mb-4 whitespace-pre-line"></div>
+                        <a id="info-wa-link" href="https://wa.me/62811366113" target="_blank" rel="noopener" class="inline-flex items-center gap-2 bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-extrabold px-5 py-2.5 rounded-xl text-xs transition">
+                            <i class="fa-brands fa-whatsapp text-base"></i> Chat Langsung Admin (<span id="info-wa-display">0811-366-113</span>)
+                        </a>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-5">
+                    <div class="bg-white rounded-2xl shadow-md border border-slate-200 p-6">
+                        <h3 class="text-lg font-extrabold text-slate-900 mb-1 flex items-center gap-2">
+                            <i class="fa-solid fa-star text-amber-400"></i> Ulasan, Kritik & Saran
+                        </h3>
+                        <p class="text-xs text-slate-500 mb-4">Masukan Anda membantu kami meningkatkan kenyamanan layanan.</p>
+
+                        <div class="space-y-3 bg-slate-50 p-4 rounded-xl border border-slate-200 mb-6">
+                            <div>
+                                <label for="rev-name" class="block text-xs font-bold text-slate-600 mb-1">Nama Anda *</label>
+                                <input type="text" id="rev-name" placeholder="Nama penumpang / pengirim" class="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-xs font-semibold outline-none">
+                            </div>
+                            <div class="grid grid-cols-2 gap-2">
+                                <div>
+                                    <label for="rev-category" class="block text-xs font-bold text-slate-600 mb-1">Kategori</label>
+                                    <select id="rev-category" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-2 text-xs font-semibold outline-none">
+                                        <option value="Ulasan Perjalanan">Ulasan Perjalanan</option>
+                                        <option value="Kritik & Saran">Kritik & Saran</option>
+                                        <option value="Layanan Paket Wisata">Layanan Paket Wisata</option>
+                                        <option value="Pengiriman Barang">Pengiriman Barang</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label for="rev-rating" class="block text-xs font-bold text-slate-600 mb-1">Rating</label>
+                                    <select id="rev-rating" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-2 text-xs font-bold text-amber-600 outline-none">
+                                        <option value="5">★★★★★ (5/5)</option>
+                                        <option value="4">★★★★☆ (4/5)</option>
+                                        <option value="3">★★★☆☆ (3/5)</option>
+                                        <option value="2">★★☆☆☆ (2/5)</option>
+                                        <option value="1">★☆☆☆☆ (1/5)</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div>
+                                <label for="rev-message" class="block text-xs font-bold text-slate-600 mb-1">Pesan Ulasan / Saran *</label>
+                                <textarea id="rev-message" rows="3" placeholder="Tuliskan pengalaman Anda..." class="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-xs outline-none"></textarea>
+                            </div>
+                            <button type="button" onclick="submitReview()" class="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-2.5 rounded-xl text-xs transition">
+                                Kirim Ulasan & Saran
+                            </button>
+                        </div>
+
+                        <div id="reviews-list" class="space-y-3 max-h-[420px] overflow-y-auto pr-1"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-950 text-slate-400 py-10 px-4 border-t border-slate-800">
+        <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-8 items-center">
+            <div>
+                <div class="flex items-center gap-3 mb-3">
+                    <img id="brand-logo-footer" src="./assets/logo.jpg" alt="GawaiTrans" class="h-12 bg-white p-1 rounded-lg object-contain">
+                    <span id="brand-title-footer" class="text-white font-extrabold text-lg">GawaiTrans</span>
+                </div>
+                <p id="footer-desc-text" class="text-xs leading-relaxed"></p>
+            </div>
+            <div>
+                <h4 class="text-white font-bold text-sm mb-3">Menu Cepat</h4>
+                <div class="grid grid-cols-2 gap-1.5 text-xs">
+                    <a href="#travel" onclick="switchMainPage('travel'); return false;" class="hover:text-white">• Travel & Charter</a>
+                    <a href="#cargo" onclick="switchMainPage('cargo'); return false;" class="hover:text-white">• Kirim Barang & Resi</a>
+                    <a href="#wisata" onclick="switchMainPage('wisata'); return false;" class="hover:text-white">• Paket Wisata</a>
+                    <a href="#hotel" onclick="switchMainPage('hotel'); return false;" class="hover:text-white">• Hotel & Traveloka</a>
+                    <a href="#tracking" onclick="switchMainPage('tracking'); return false;" class="hover:text-white">• Lacak Tiket / Resi</a>
+                    <a href="#info" onclick="switchMainPage('info'); return false;" class="hover:text-white">• Ulasan & Kontak</a>
+                </div>
+            </div>
+            <div>
+                <h4 class="text-white font-bold text-sm mb-3">Admin Pemesanan 24 Jam</h4>
+                <a id="footer-wa-link" href="https://wa.me/62811366113" target="_blank" rel="noopener" class="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2.5 rounded-xl text-sm transition">
+                    <i class="fa-brands fa-whatsapp text-lg"></i> <span id="footer-wa-display">0811-366-113</span>
+                </a>
+                <p id="footer-copyright" class="text-[11px] mt-3">© 2026 GawaiTrans. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Floating WhatsApp Button (Desktop) -->
+    <a id="floating-wa-link" href="https://wa.me/62811366113" target="_blank" rel="noopener"
+       class="hidden lg:flex fixed bottom-5 right-5 z-40 bg-emerald-500 hover:bg-emerald-600 text-white w-14 h-14 rounded-full shadow-2xl items-center justify-center text-3xl transition transform hover:scale-110"
+       aria-label="Chat WhatsApp Admin">
+        <i class="fa-brands fa-whatsapp"></i>
+    </a>
+
+    <!-- Mobile App-Style Bottom Navigation Bar -->
+    <nav class="lg:hidden fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-slate-200 z-40 safe-pb shadow-[0_-4px_20px_rgba(15,23,42,0.08)]" aria-label="Navigasi aplikasi mobile">
+        <div class="grid grid-cols-6">
+            <button type="button" onclick="switchMainPage('travel')" data-nav="travel" class="nav-pill-mob py-2.5 flex flex-col items-center gap-0.5 text-[10px] font-bold text-red-600">
+                <i class="fa-solid fa-van-shuttle text-base"></i><span>Travel</span>
+            </button>
+            <button type="button" onclick="switchMainPage('cargo')" data-nav="cargo" class="nav-pill-mob py-2.5 flex flex-col items-center gap-0.5 text-[10px] font-bold text-slate-500">
+                <i class="fa-solid fa-box-open text-base"></i><span>Kargo</span>
+            </button>
+            <button type="button" onclick="switchMainPage('wisata')" data-nav="wisata" class="nav-pill-mob py-2.5 flex flex-col items-center gap-0.5 text-[10px] font-bold text-slate-500">
+                <i class="fa-solid fa-plane-departure text-base"></i><span>Wisata</span>
+            </button>
+            <button type="button" onclick="switchMainPage('hotel')" data-nav="hotel" class="nav-pill-mob py-2.5 flex flex-col items-center gap-0.5 text-[10px] font-bold text-slate-500">
+                <i class="fa-solid fa-hotel text-base"></i><span>Hotel</span>
+            </button>
+            <button type="button" onclick="switchMainPage('tracking')" data-nav="tracking" class="nav-pill-mob py-2.5 flex flex-col items-center gap-0.5 text-[10px] font-bold text-slate-500">
+                <i class="fa-solid fa-ticket text-base"></i><span>Lacak</span>
+            </button>
+            <button type="button" onclick="switchMainPage('info')" data-nav="info" class="nav-pill-mob py-2.5 flex flex-col items-center gap-0.5 text-[10px] font-bold text-slate-500">
+                <i class="fa-solid fa-circle-info text-base"></i><span>Info</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- NATIVE DIALOG: PENDAFTARAN PENUMPANG -->
+    <dialog id="register-modal" closedby="any" aria-labelledby="register-modal-title" class="gt-dialog">
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+            <div class="p-5 border-b border-slate-200 flex justify-between items-center bg-slate-50">
+                <div>
+                    <h1 id="register-modal-title" class="font-extrabold text-slate-900 text-base">Daftar Akun Penumpang</h1>
+                    <p class="text-xs text-slate-500">Isi otomatis data saat pesan travel, wisata & kirim paket</p>
+                </div>
+                <form method="dialog">
+                    <button type="submit" aria-label="Tutup dialog" class="w-8 h-8 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-700 flex items-center justify-center">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </form>
+            </div>
+            <div class="p-6 space-y-3">
+                <div>
+                    <label for="reg-name" class="block text-xs font-bold text-slate-600 mb-1">Nama Lengkap *</label>
+                    <input type="text" id="reg-name" autofocus placeholder="Contoh: Siti Aminah" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:ring-2 focus:ring-red-500">
+                </div>
+                <div>
+                    <label for="reg-phone" class="block text-xs font-bold text-slate-600 mb-1">Nomor WhatsApp *</label>
+                    <input type="tel" id="reg-phone" placeholder="Contoh: 081234567890" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:ring-2 focus:ring-red-500">
+                </div>
+                <div>
+                    <label for="reg-city" class="block text-xs font-bold text-slate-600 mb-1">Kota Domisili</label>
+                    <input type="text" id="reg-city" placeholder="Contoh: Pontianak" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:ring-2 focus:ring-red-500">
+                </div>
+                <div>
+                    <label for="reg-address" class="block text-xs font-bold text-slate-600 mb-1">Alamat Default Penjemputan</label>
+                    <textarea id="reg-address" rows="2" placeholder="Alamat lengkap rumah / kantor..." class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm outline-none focus:ring-2 focus:ring-red-500"></textarea>
+                </div>
+                <button type="button" onclick="savePassengerAccount()" class="w-full bg-red-600 hover:bg-red-700 text-white font-extrabold py-3 rounded-xl text-sm shadow transition mt-2">
+                    Simpan & Aktifkan Profil Penumpang
+                </button>
+            </div>
+        </div>
+    </dialog>
+
+    <!-- NATIVE DIALOG: KONFIRMASI TIKET / RESI -->
+    <dialog id="receipt-modal" closedby="any" aria-labelledby="receipt-modal-title" class="gt-dialog">
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+            <div class="bg-emerald-600 text-white p-5 text-center">
+                <div class="w-12 h-12 rounded-full bg-white/20 flex items-center justify-center mx-auto mb-2 text-2xl">
+                    <i class="fa-solid fa-circle-check"></i>
+                </div>
+                <h1 id="receipt-modal-title" class="text-lg font-extrabold">Pesanan Berhasil Dibuat!</h1>
+                <p class="text-xs text-emerald-100">Simpan kode di bawah untuk melacak status perjalanan / paket</p>
+            </div>
+            <div class="p-6 space-y-4">
+                <div class="bg-slate-900 text-white rounded-xl p-4 text-center">
+                    <div id="receipt-code-label" class="text-[11px] uppercase tracking-wider text-slate-400">NOMOR TIKET ELEKTRONIK</div>
+                    <div id="receipt-code-value" class="text-xl sm:text-2xl font-mono font-extrabold text-amber-400 my-1 tracking-wider">GT-TKT-000000</div>
+                    <button type="button" onclick="copyReceiptCode()" class="text-xs bg-white/15 hover:bg-white/25 px-3 py-1 rounded-lg font-bold mt-1">
+                        <i class="fa-regular fa-copy mr-1"></i> Salin Kode
+                    </button>
+                </div>
+                <div id="receipt-summary-box" class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-xs text-slate-700 space-y-1.5 whitespace-pre-line"></div>
+                <div class="flex flex-col sm:flex-row gap-2.5">
+                    <a id="receipt-wa-link" href="#" target="_blank" rel="noopener" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-3 px-4 rounded-xl text-xs text-center shadow flex items-center justify-center gap-2">
+                        <i class="fa-brands fa-whatsapp text-lg"></i> Kirim ke WA Admin
+                    </a>
+                    <form method="dialog">
+                        <button type="submit" class="w-full sm:w-auto bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold py-3 px-5 rounded-xl text-xs">
+                            Tutup
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </dialog>
+
+    <!-- NATIVE DIALOG: PANDUAN INSTALL DI iOS / SAFARI -->
+    <dialog id="ios-install-dialog" closedby="any" aria-labelledby="ios-install-title" class="gt-dialog">
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden p-6">
+            <h1 id="ios-install-title" class="text-base font-extrabold text-slate-900 mb-2">Pasang Aplikasi di Layar Utama</h1>
+            <ol class="text-xs text-slate-600 space-y-2 list-decimal list-inside leading-relaxed mb-5">
+                <li>Ketuk ikon <strong>Bagikan / Share</strong> (<i class="fa-solid fa-arrow-up-from-bracket text-blue-600"></i>) di toolbar Safari.</li>
+                <li>Gulir ke bawah lalu pilih <strong>Tambah ke Layar Utama (Add to Home Screen)</strong>.</li>
+                <li>Ketuk <strong>Tambah (Add)</strong> di pojok kanan atas.</li>
+            </ol>
+            <form method="dialog">
+                <button type="submit" autofocus class="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-2.5 rounded-xl text-xs">Mengerti</button>
+            </form>
+        </div>
+    </dialog>
+
+    <script src="./config.js"></script>
+    <script>
+        const GT = window.GawaiTrans;
+        let appState = GT.normalizeState(GT.FALLBACK_STATE);
+        let passengerProfile = null;
+        let selectedSeats = [];
+        let activeTourFilter = 'all';
+
+        try {
+            passengerProfile = JSON.parse(localStorage.getItem(GT.PROFILE_KEY)) || null;
+        } catch {
+            passengerProfile = null;
+        }
+
+        function persistOrdersState() {
+            appState = GT.saveState(appState, 'passenger');
+        }
+
+        function switchMainPage(pageId) {
+            const valid = ['travel', 'cargo', 'wisata', 'hotel', 'tracking', 'info'];
+            if (!valid.includes(pageId)) pageId = 'travel';
+
+            document.querySelectorAll('.main-page').forEach(p => p.classList.add('hidden'));
+            const target = document.getElementById(`page-${pageId}`);
+            if (target) target.classList.remove('hidden');
+
+            document.querySelectorAll('.nav-pill').forEach(btn => {
+                const active = btn.getAttribute('data-nav') === pageId;
+                btn.classList.toggle('bg-red-600', active);
+                btn.classList.toggle('text-white', active);
+                btn.classList.toggle('shadow-sm', active);
+                btn.classList.toggle('text-slate-600', !active);
+            });
+
+            document.querySelectorAll('.nav-pill-mob').forEach(btn => {
+                const active = btn.getAttribute('data-nav') === pageId;
+                btn.classList.toggle('text-red-600', active);
+                btn.classList.toggle('text-slate-500', !active);
+            });
+
+            if (history.replaceState) {
+                history.replaceState(null, '', '#' + pageId);
+            }
+            if (pageId === 'tracking') renderLocalHistory();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function switchTravelSubTab(sub) {
+            const isReg = sub === 'reguler';
+            document.getElementById('subpanel-reguler').classList.toggle('hidden', !isReg);
+            document.getElementById('subpanel-charter').classList.toggle('hidden', isReg);
+            document.getElementById('subtab-reguler').className = isReg
+                ? 'flex-1 py-4 px-3 text-xs sm:text-sm font-bold flex items-center justify-center gap-2 border-b-2 border-red-600 text-red-600 bg-white'
+                : 'flex-1 py-4 px-3 text-xs sm:text-sm font-bold flex items-center justify-center gap-2 border-b-2 border-transparent text-slate-600 hover:text-slate-900';
+            document.getElementById('subtab-charter').className = !isReg
+                ? 'flex-1 py-4 px-3 text-xs sm:text-sm font-bold flex items-center justify-center gap-2 border-b-2 border-red-600 text-red-600 bg-white'
+                : 'flex-1 py-4 px-3 text-xs sm:text-sm font-bold flex items-center justify-center gap-2 border-b-2 border-transparent text-slate-600 hover:text-slate-900';
+        }
+
+        function getActiveRoutes() {
+            const active = appState.routes.filter(r => r.active !== false);
+            return active.length ? active : appState.routes;
+        }
+
+        function renderEverything() {
+            const esc = GT.escapeHtml;
+            const waNum = GT.formatWaNumber(appState.brand.wa);
+            const waDisplay = appState.brand.waDisplay || GT.formatWaDisplay(waNum);
+            const waBase = `https://wa.me/${waNum}`;
+            const logoSrc = GT.sanitizeUrl(appState.brand.logo, './assets/logo.jpg');
+
+            document.title = `${appState.brand.name} - ${appState.brand.subtitle}`;
+            document.getElementById('brand-logo-header').src = logoSrc;
+            document.getElementById('brand-logo-footer').src = logoSrc;
+            document.getElementById('brand-title-header').textContent = appState.brand.name;
+            document.getElementById('brand-title-footer').textContent = appState.brand.name;
+            document.getElementById('brand-subtitle-header').textContent = appState.brand.subtitle;
+            document.getElementById('top-location-text').textContent = appState.brand.topLocation || 'Kalimantan Barat & Wisata Nusantara';
+            document.getElementById('top-hours-text').textContent = appState.brand.topHours || 'Door-to-Door 24 Jam';
+            document.getElementById('hero-badge-text').textContent = appState.brand.heroBadge || 'Transportasi Eksekutif • Wisata Nusantara • Kargo Kilat';
+            document.getElementById('hero-title-text').textContent = appState.brand.heroTitle;
+            document.getElementById('hero-desc-text').textContent = appState.brand.heroDesc;
+            document.getElementById('footer-desc-text').textContent = appState.brand.footerDesc || '';
+            document.getElementById('footer-copyright').textContent = appState.brand.copyright || `© ${new Date().getFullYear()} ${appState.brand.name}. All rights reserved.`;
+
+            ['top-wa-link', 'header-wa-link', 'info-wa-link', 'footer-wa-link', 'floating-wa-link'].forEach(id => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                el.href = id === 'header-wa-link' || id === 'floating-wa-link'
+                    ? `${waBase}?text=${encodeURIComponent(`Halo Admin ${appState.brand.name}, saya ingin tanya jadwal & layanan.`)}`
+                    : waBase;
+            });
+            ['top-wa-display', 'info-wa-display', 'footer-wa-display'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = waDisplay;
+            });
+
+            // Departures
+            const timeSel = document.getElementById('travel-time');
+            const prevTime = timeSel.value;
+            timeSel.innerHTML = appState.departures.map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join('');
+            if (prevTime && appState.departures.includes(prevTime)) timeSel.value = prevTime;
+
+            // Active Routes
+            const routes = getActiveRoutes();
+            const selectRoute = document.getElementById('select-route');
+            const prevRoute = selectRoute.value;
+            selectRoute.innerHTML = routes.map(r =>
+                `<option value="${esc(r.id)}">${esc(r.name)} — ${GT.formatRupiah(r.price)}</option>`
+            ).join('');
+            if (prevRoute && routes.some(r => String(r.id) === String(prevRoute))) selectRoute.value = prevRoute;
+
+            // Cargo Route & Types
+            const cargoRoute = document.getElementById('cargo-route');
+            const prevCargoRoute = cargoRoute.value;
+            cargoRoute.innerHTML = routes.map(r =>
+                `<option value="${esc(r.name)}">${esc(r.name)} (Est. ${esc(r.est)})</option>`
+            ).join('');
+            if (prevCargoRoute && routes.some(r => r.name === prevCargoRoute)) cargoRoute.value = prevCargoRoute;
+
+            const cargoType = document.getElementById('cargo-type');
+            const prevCargoType = cargoType.value;
+            cargoType.innerHTML = appState.cargoRates.types.map(t =>
+                `<option value="${esc(t.name)}" data-rate="${Number(t.rate || 0)}">${esc(t.name)} (Mulai ${GT.formatRupiah(t.rate)})</option>`
+            ).join('');
+            if (prevCargoType && appState.cargoRates.types.some(t => t.name === prevCargoType)) cargoType.value = prevCargoType;
+
+            document.getElementById('cargo-extra-note').textContent =
+                `> ${appState.cargoRates.baseThresholdKg || 5} Kg: +${GT.formatRupiah(appState.cargoRates.extraPerKg || 10000)} / Kg`;
+
+            // Charter options
+            const charterSel = document.getElementById('charter-type');
+            const prevCharter = charterSel.value;
+            charterSel.innerHTML = appState.charterOptions.map(c => {
+                const label = Number(c.estPrice) > 0
+                    ? `${c.name} (Mulai ${GT.formatRupiah(c.estPrice)})`
+                    : c.name;
+                return `<option value="${esc(c.name)}">${esc(label)}</option>`;
+            }).join('');
+            if (prevCharter && appState.charterOptions.some(c => c.name === prevCharter)) charterSel.value = prevCharter;
+
+            // Routes Grid
+            document.getElementById('routes-grid').innerHTML = routes.map(r => `
+                <article class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+                    <div>
+                        <div class="flex justify-between items-start gap-2 mb-3">
+                            <span class="bg-red-50 text-red-600 text-xs font-bold px-2.5 py-1 rounded-lg">${esc(r.armada)}</span>
+                            <span class="text-xs text-slate-400 font-medium shrink-0"><i class="fa-regular fa-clock mr-1"></i>${esc(r.est)}</span>
+                        </div>
+                        <h3 class="font-extrabold text-slate-900 text-lg mb-1">${esc(r.name)}</h3>
+                        <p class="text-xs text-slate-500 mb-4">Antar jemput alamat • AC Dingin • Bagasi Luas</p>
+                    </div>
+                    <div class="pt-4 border-t border-slate-100 flex items-center justify-between gap-2">
+                        <div>
+                            <span class="text-[11px] text-slate-400 block">Tarif per Kursi</span>
+                            <span class="text-lg font-extrabold text-red-600">${GT.formatRupiah(r.price)}</span>
+                        </div>
+                        <button type="button" onclick="quickSelectRoute(${Number(r.id)})" class="bg-slate-900 hover:bg-red-600 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition">
+                            Pilih Kursi
+                        </button>
+                    </div>
+                </article>
+            `).join('');
+
+            // Tours
+            const tourSel = document.getElementById('select-tour');
+            const prevTour = tourSel.value;
+            tourSel.innerHTML = appState.tours.map(t =>
+                `<option value="${esc(t.id)}">${esc(t.title)} (${GT.formatRupiah(t.price)}/pax)</option>`
+            ).join('');
+            if (prevTour && appState.tours.some(t => String(t.id) === String(prevTour))) tourSel.value = prevTour;
+
+            const filteredTours = activeTourFilter === 'all'
+                ? appState.tours
+                : appState.tours.filter(t => t.category === activeTourFilter);
+
+            document.getElementById('tours-grid').innerHTML = filteredTours.length
+                ? filteredTours.map(t => `
+                    <article class="bg-slate-50 border border-slate-200 rounded-2xl p-6 flex flex-col justify-between hover:border-red-500 transition shadow-sm">
+                        <div>
+                            <div class="flex justify-between items-center gap-2 mb-3">
+                                <span class="bg-red-600 text-white text-[11px] font-bold px-3 py-1 rounded-full">${esc(t.badge || t.category)}</span>
+                                <span class="text-xs text-slate-500 font-bold shrink-0"><i class="fa-regular fa-calendar mr-1"></i>${esc(t.duration)}</span>
+                            </div>
+                            <h3 class="text-base font-extrabold text-slate-900 mb-2">${esc(t.title)}</h3>
+                            <p class="text-xs text-slate-600 leading-relaxed mb-5">${esc(t.desc)}</p>
+                        </div>
+                        <div class="pt-4 border-t border-slate-200 flex items-center justify-between gap-2">
+                            <div>
+                                <span class="text-[11px] text-slate-400 block">Mulai dari</span>
+                                <span class="text-lg font-extrabold text-emerald-600">${GT.formatRupiah(t.price)}</span>
+                            </div>
+                            <button type="button" onclick="quickBookTour(${Number(t.id)})" class="bg-slate-900 hover:bg-red-600 text-white font-bold text-xs px-4 py-2.5 rounded-xl transition">
+                                Pilih Paket
+                            </button>
+                        </div>
+                    </article>
+                `).join('')
+                : `<div class="col-span-full text-center text-sm text-slate-400 py-8">Belum ada paket wisata pada kategori ini.</div>`;
+
+            // Affiliate Banner
+            document.getElementById('aff-badge').textContent = appState.affiliate.badge;
+            document.getElementById('aff-title').textContent = appState.affiliate.title;
+            document.getElementById('aff-desc').textContent = appState.affiliate.desc;
+            document.getElementById('aff-code').textContent = appState.affiliate.code;
+            document.getElementById('aff-flight-link').href = GT.sanitizeUrl(appState.affiliate.flightUrl, 'https://www.traveloka.com/id-id/flight');
+            document.getElementById('aff-hotel-link').href = GT.sanitizeUrl(appState.affiliate.hotelUrl, 'https://www.traveloka.com/id-id/hotel');
+
+            // Hotels
+            document.getElementById('hotels-grid').innerHTML = appState.hotels.map(h => `
+                <article class="bg-slate-50 border border-slate-200 rounded-2xl p-5 flex flex-col justify-between">
+                    <div>
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="text-xs font-bold text-blue-600"><i class="fa-solid fa-location-dot mr-1"></i>${esc(h.city)}</span>
+                            <span class="bg-amber-100 text-amber-800 text-xs font-extrabold px-2 py-0.5 rounded-lg">★ ${esc(h.rating)}</span>
+                        </div>
+                        <h4 class="font-extrabold text-slate-900 text-base mb-1">${esc(h.name)}</h4>
+                        <p class="text-xs text-slate-600 mb-4">${esc(h.desc)}</p>
+                    </div>
+                    <div class="pt-3 border-t border-slate-200 flex items-center justify-between gap-2">
+                        <div>
+                            <span class="text-[10px] text-slate-400 block">Estimasi / Malam</span>
+                            <span class="font-extrabold text-slate-900 text-sm">${GT.formatRupiah(h.price)}</span>
+                        </div>
+                        <button type="button" data-hotel-label="${esc(`${h.name} (${h.city})`)}" onclick="prefillHotel(this.dataset.hotelLabel)" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl">
+                            Pilih Hotel
+                        </button>
+                    </div>
+                </article>
+            `).join('');
+
+            // Info & Reviews
+            document.getElementById('info-about-text').textContent = appState.info.about;
+            document.getElementById('info-terms-text').textContent = appState.info.terms;
+            document.getElementById('info-contact-text').textContent = appState.info.contact;
+
+            document.getElementById('reviews-list').innerHTML = appState.reviews.length
+                ? appState.reviews.map(r => {
+                    const stars = '★'.repeat(Math.max(1, Math.min(5, Number(r.rating) || 5)));
+                    return `
+                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5">
+                            <div class="flex justify-between items-center mb-1">
+                                <span class="font-bold text-xs text-slate-900">${esc(r.name)}</span>
+                                <span class="text-amber-500 text-xs">${stars}</span>
+                            </div>
+                            <div class="text-[10px] text-slate-400 mb-1.5">${esc(r.category)} • ${esc(r.date)}</div>
+                            <p class="text-xs text-slate-700 leading-relaxed">${esc(r.message)}</p>
+                        </div>
+                    `;
+                }).join('')
+                : `<div class="text-xs text-slate-400 italic text-center py-4">Belum ada ulasan. Jadilah yang pertama!</div>`;
+
+            // Clear any selected seats that became booked by owner
+            selectedSeats = selectedSeats.filter(s => !appState.bookedSeats.includes(s));
+
+            renderSeatMap();
+            updateRouteSelection();
+            updateCargoEstimate();
+            applyPassengerProfileToForms();
+            renderLocalHistory();
+        }
+
+        function renderSeatMap() {
+            for (let i = 1; i <= 6; i++) {
+                const btn = document.getElementById(`seat-btn-${i}`);
+                if (!btn) continue;
+                btn.classList.remove('seat-available', 'seat-selected', 'seat-booked');
+                if (appState.bookedSeats.includes(i)) {
+                    btn.classList.add('seat-booked');
+                    btn.disabled = true;
+                } else if (selectedSeats.includes(i)) {
+                    btn.classList.add('seat-selected');
+                    btn.disabled = false;
+                } else {
+                    btn.classList.add('seat-available');
+                    btn.disabled = false;
+                }
+            }
+        }
+
+        function toggleSeat(seatNum) {
+            if (appState.bookedSeats.includes(seatNum)) return;
+            selectedSeats = selectedSeats.includes(seatNum)
+                ? selectedSeats.filter(s => s !== seatNum)
+                : [...selectedSeats, seatNum].sort((a, b) => a - b);
+            renderSeatMap();
+            updateRouteSelection();
+        }
+
+        function updateRouteSelection() {
+            const routes = getActiveRoutes();
+            const routeId = Number(document.getElementById('select-route').value);
+            const route = routes.find(r => Number(r.id) === routeId) || routes[0];
+            if (!route) return;
+
+            document.getElementById('summary-route').textContent = route.name;
+            document.getElementById('summary-unit-price').textContent = `${GT.formatRupiah(route.price)} / kursi`;
+
+            if (selectedSeats.length === 0) {
+                document.getElementById('summary-seats').textContent = 'Silakan klik nomor bangku di denah (1 - 6)';
+                document.getElementById('summary-total').textContent = 'Rp 0';
+            } else {
+                const labels = selectedSeats.map(s => {
+                    if (s === 1) return 'Seat 1 (Depan Kiri)';
+                    if (s <= 4) return `Seat ${s} (Tengah)`;
+                    return `Seat ${s} (Belakang)`;
+                }).join(', ');
+                document.getElementById('summary-seats').textContent = `Kursi dipilih: ${labels}`;
+                document.getElementById('summary-total').textContent = GT.formatRupiah(route.price * selectedSeats.length);
+            }
+        }
+
+        function quickSelectRoute(routeId) {
+            document.getElementById('select-route').value = routeId;
+            switchTravelSubTab('reguler');
+            updateRouteSelection();
+            document.getElementById('seat-picker-area').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function generateTrackingCode(prefix) {
+            const now = new Date();
+            const yy = String(now.getFullYear()).slice(-2);
+            const mm = String(now.getMonth() + 1).padStart(2, '0');
+            const dd = String(now.getDate()).padStart(2, '0');
+            const rand = Math.floor(1000 + Math.random() * 9000);
+            return `GT-${prefix}-${yy}${mm}${dd}-${rand}`;
+        }
+
+        function saveAndShowOrderModal(orderObj, waMessage) {
+            appState.orders.unshift(orderObj);
+            persistOrdersState();
+            renderLocalHistory();
+
+            const waPhone = GT.formatWaNumber(appState.brand.wa);
+            const waUrl = `https://wa.me/${waPhone}?text=${encodeURIComponent(waMessage)}`;
+
+            document.getElementById('receipt-modal-title').textContent = orderObj.type === 'RESI'
+                ? 'Nomor Resi Pengiriman Berhasil Dibuat!'
+                : 'Nomor Tiket Pemesanan Berhasil Dibuat!';
+            document.getElementById('receipt-code-label').textContent = orderObj.type === 'RESI'
+                ? 'NOMOR RESI PENGIRIMAN BARANG'
+                : 'NOMOR TIKET ELEKTRONIK';
+            document.getElementById('receipt-code-value').textContent = orderObj.code;
+            document.getElementById('receipt-summary-box').textContent = orderObj.detailText;
+            document.getElementById('receipt-wa-link').href = waUrl;
+            document.getElementById('receipt-modal').showModal();
+        }
+
+        function copyReceiptCode() {
+            const code = document.getElementById('receipt-code-value').textContent;
+            navigator.clipboard?.writeText(code).then(() => {
+                GT.showToast(`Kode ${code} berhasil disalin!`, 'success');
+            }).catch(() => GT.showToast(`Kode: ${code}`, 'info'));
+        }
+
+        function submitBookingToWhatsApp() {
+            const routes = getActiveRoutes();
+            const routeId = Number(document.getElementById('select-route').value);
+            const route = routes.find(r => Number(r.id) === routeId) || routes[0];
+            const date = document.getElementById('travel-date').value;
+            const time = document.getElementById('travel-time').value;
+            const name = document.getElementById('cust-name').value.trim();
+            const phone = document.getElementById('cust-phone').value.trim();
+            const pickup = document.getElementById('cust-pickup').value.trim();
+            const dropoff = document.getElementById('cust-dropoff').value.trim();
+
+            if (!route) return GT.showToast('Rute belum tersedia.', 'error');
+            if (selectedSeats.length === 0) return GT.showToast('Pilih minimal 1 nomor bangku pada denah mobil.', 'warning');
+            if (!name || !phone || !pickup || !dropoff) return GT.showToast('Lengkapi Nama, Nomor WA, Alamat Jemput, dan Tujuan.', 'warning');
+
+            const ticketCode = generateTrackingCode('TKT');
+            const total = route.price * selectedSeats.length;
+            const seatsStr = `Seat ${selectedSeats.join(', Seat ')} (${selectedSeats.length} Kursi)`;
+
+            const detailText = `No. Tiket: ${ticketCode}\nLayanan: Travel Reguler\nRute: ${route.name}\nJadwal: ${date} • ${time}\nKursi: ${seatsStr}\nPenumpang: ${name} (${phone})\nJemput: ${pickup}\nTujuan: ${dropoff}\nTotal Tarif: ${GT.formatRupiah(total)}`;
+            const waMsg = `*PEMESANAN TRAVEL - ${appState.brand.name.toUpperCase()}*\n-----------------------------------\n*NOMOR TIKET:* ${ticketCode}\n*Rute:* ${route.name}\n*Tanggal:* ${date}\n*Jam:* ${time}\n*Nomor Bangku:* ${seatsStr}\n*Total Tarif:* ${GT.formatRupiah(total)}\n-----------------------------------\n*Nama Pemesan:* ${name}\n*No. HP/WA:* ${phone}\n*Alamat Jemput:* ${pickup}\n*Alamat Tujuan:* ${dropoff}\n-----------------------------------\nMohon konfirmasi jadwal penjemputan. Terima kasih!`;
+
+            saveAndShowOrderModal({
+                code: ticketCode,
+                type: 'TIKET',
+                service: 'Travel Reguler',
+                title: route.name,
+                customer: name,
+                phone,
+                date,
+                amount: total,
+                status: 'Menunggu Konfirmasi & Penjemputan Driver',
+                detailText
+            }, waMsg);
+        }
+
+        function bookCharterWhatsApp() {
+            const type = document.getElementById('charter-type').value;
+            const dest = document.getElementById('charter-dest').value.trim();
+            const date = document.getElementById('charter-date').value;
+            const name = document.getElementById('charter-name').value.trim();
+            const phone = document.getElementById('charter-phone').value.trim();
+
+            if (!dest || !name || !phone) return GT.showToast('Lengkapi Tujuan Charter, Nama Pemesan, dan No. WA.', 'warning');
+
+            const ticketCode = generateTrackingCode('TKT');
+            const detailText = `No. Tiket: ${ticketCode}\nLayanan: ${type}\nTujuan: ${dest}\nTanggal: ${date}\nPemesan: ${name} (${phone})`;
+            const waMsg = `*PERMINTAAN CHARTER / DROP OFF - ${appState.brand.name.toUpperCase()}*\n-----------------------------------\n*NOMOR TIKET:* ${ticketCode}\n*Layanan:* ${type}\n*Tujuan:* ${dest}\n*Tanggal:* ${date}\n*Nama Pemesan:* ${name}\n*No. HP/WA:* ${phone}\n-----------------------------------\nHalo Admin ${appState.brand.name}, mohon info ketersediaan unit & harga charter.`;
+
+            saveAndShowOrderModal({
+                code: ticketCode,
+                type: 'TIKET',
+                service: 'Charter Mobil',
+                title: `${type} (${dest})`,
+                customer: name,
+                phone,
+                date,
+                status: 'Menunggu Penawaran Harga & Unit Admin',
+                detailText
+            }, waMsg);
+        }
+
+        function updateCargoEstimate() {
+            const route = document.getElementById('cargo-route').value || '-';
+            const typeSelect = document.getElementById('cargo-type');
+            const selectedOpt = typeSelect.options[typeSelect.selectedIndex];
+            const baseRate = Number(selectedOpt ? selectedOpt.getAttribute('data-rate') : 75000);
+            const weight = Math.max(1, Number(document.getElementById('cargo-weight').value || 1));
+            const threshold = Number(appState.cargoRates.baseThresholdKg || 5);
+            const extraPerKg = Number(appState.cargoRates.extraPerKg || 10000);
+            const extraWeightFee = weight > threshold ? (weight - threshold) * extraPerKg : 0;
+            const estTotal = baseRate + extraWeightFee;
+
+            document.getElementById('cargo-summary-route').textContent = route;
+            document.getElementById('cargo-summary-type').textContent = `${typeSelect.value || '-'} • Berat ${weight} Kg`;
+            document.getElementById('cargo-summary-price').textContent = GT.formatRupiah(estTotal);
+            return estTotal;
+        }
+
+        function submitCargoToWhatsApp() {
+            const route = document.getElementById('cargo-route').value;
+            const cargoType = document.getElementById('cargo-type').value;
+            const sName = document.getElementById('cargo-sender-name').value.trim();
+            const sPhone = document.getElementById('cargo-sender-phone').value.trim();
+            const sAddr = document.getElementById('cargo-pickup-addr').value.trim();
+            const rName = document.getElementById('cargo-receiver-name').value.trim();
+            const rPhone = document.getElementById('cargo-receiver-phone').value.trim();
+            const rAddr = document.getElementById('cargo-dropoff-addr').value.trim();
+            const weight = Math.max(1, Number(document.getElementById('cargo-weight').value || 1));
+            const desc = document.getElementById('cargo-desc').value.trim();
+            const estTotal = updateCargoEstimate();
+            const estPrice = GT.formatRupiah(estTotal);
+
+            if (!sName || !sPhone || !sAddr || !rName || !rPhone || !rAddr || !desc) {
+                return GT.showToast('Lengkapi data Pengirim, Penerima, Alamat, dan Isi Paket.', 'warning');
+            }
+
+            const resiCode = generateTrackingCode('RESI');
+            const today = new Date().toISOString().split('T')[0];
+            const detailText = `No. Resi: ${resiCode}\nRute Kirim: ${route}\nJenis & Berat: ${cargoType} (${weight} Kg)\nIsi Paket: ${desc}\nPengirim: ${sName} (${sPhone}) - ${sAddr}\nPenerima: ${rName} (${rPhone}) - ${rAddr}\nEstimasi Ongkir: ${estPrice}`;
+            const waMsg = `*PENGIRIMAN BARANG / KARGO - ${appState.brand.name.toUpperCase()}*\n-----------------------------------\n*NOMOR RESI:* ${resiCode}\n*Rute Pengiriman:* ${route}\n*Jenis Paket:* ${cargoType} (${weight} Kg)\n*Isi Barang:* ${desc}\n*Estimasi Ongkir:* ${estPrice}\n-----------------------------------\n*PENGIRIM:* ${sName} (${sPhone})\n*Alamat Jemput:* ${sAddr}\n-----------------------------------\n*PENERIMA:* ${rName} (${rPhone})\n*Alamat Tujuan:* ${rAddr}\n-----------------------------------\nMohon penjemputan paket sesuai nomor resi di atas. Terima kasih!`;
+
+            saveAndShowOrderModal({
+                code: resiCode,
+                type: 'RESI',
+                service: 'Pengiriman Barang',
+                title: `${route} (${desc})`,
+                customer: `${sName} → ${rName}`,
+                phone: sPhone,
+                date: today,
+                amount: estTotal,
+                status: 'Resi Terbit • Menunggu Kurir/Armada Jemput Paket',
+                detailText
+            }, waMsg);
+        }
+
+        function filterTours(cat) {
+            activeTourFilter = cat;
+            document.querySelectorAll('.tour-filter-btn').forEach(btn => {
+                const match = btn.getAttribute('data-tour-filter') === cat;
+                btn.className = match
+                    ? 'tour-filter-btn bg-red-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg'
+                    : 'tour-filter-btn bg-slate-100 text-slate-700 text-xs font-bold px-3 py-1.5 rounded-lg';
+            });
+            renderEverything();
+        }
+
+        function quickBookTour(tourId) {
+            document.getElementById('select-tour').value = tourId;
+            document.getElementById('tour-cust-name').focus();
+            document.getElementById('page-wisata').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function bookTourWhatsApp() {
+            const tourId = Number(document.getElementById('select-tour').value);
+            const tour = appState.tours.find(t => Number(t.id) === tourId);
+            const name = document.getElementById('tour-cust-name').value.trim();
+            const date = document.getElementById('tour-date').value;
+            const pax = Math.max(1, Number(document.getElementById('tour-pax').value || 1));
+
+            if (!tour) return GT.showToast('Pilih paket wisata terlebih dahulu.', 'warning');
+            if (!name) return GT.showToast('Isi Nama Pemesan paket wisata.', 'warning');
+
+            const ticketCode = generateTrackingCode('TKT');
+            const total = tour.price * pax;
+            const detailText = `No. Tiket: ${ticketCode}\nPaket Wisata: ${tour.title}\nDurasi: ${tour.duration}\nTanggal: ${date}\nPeserta: ${pax} Orang\nPemesan: ${name}\nEstimasi Total: ${GT.formatRupiah(total)}`;
+            const waMsg = `*BOOKING PAKET WISATA - ${appState.brand.name.toUpperCase()}*\n-----------------------------------\n*NOMOR TIKET:* ${ticketCode}\n*Paket:* ${tour.title}\n*Durasi:* ${tour.duration}\n*Tanggal Rencana:* ${date}\n*Jumlah Peserta:* ${pax} Orang\n*Estimasi Total:* ${GT.formatRupiah(total)}\n*Nama Pemesan:* ${name}\n-----------------------------------\nHalo Admin ${appState.brand.name}, saya ingin memesan paket wisata di atas.`;
+
+            saveAndShowOrderModal({
+                code: ticketCode,
+                type: 'TIKET',
+                service: 'Paket Wisata',
+                title: tour.title,
+                customer: name,
+                phone: passengerProfile ? passengerProfile.phone : '-',
+                date,
+                amount: total,
+                status: 'Menunggu Konfirmasi Itinerary & Jadwal Admin',
+                detailText
+            }, waMsg);
+        }
+
+        function prefillHotel(hotelLabel) {
+            document.getElementById('hotel-city').value = hotelLabel;
+            document.getElementById('hotel-city').focus();
+            document.getElementById('hotel-city').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        function copyPromoCode() {
+            const code = appState.affiliate.code;
+            navigator.clipboard?.writeText(code).then(() => {
+                GT.showToast(`Kode promo ${code} berhasil disalin!`, 'success');
+            }).catch(() => GT.showToast(`Kode promo: ${code}`, 'info'));
+        }
+
+        function bookHotelWhatsApp() {
+            const city = document.getElementById('hotel-city').value.trim();
+            const checkin = document.getElementById('hotel-checkin').value;
+            const checkout = document.getElementById('hotel-checkout').value;
+            const room = document.getElementById('hotel-room').value;
+            const guest = document.getElementById('hotel-guest').value.trim();
+            const phone = document.getElementById('hotel-phone').value.trim();
+
+            if (!city || !guest || !phone) return GT.showToast('Isi Kota/Nama Hotel, Nama Tamu, dan No. WA.', 'warning');
+
+            const ticketCode = generateTrackingCode('TKT');
+            const detailText = `No. Tiket: ${ticketCode}\nReservasi Hotel: ${city}\nCheck-In: ${checkin} | Check-Out: ${checkout}\nKamar: ${room}\nNama Tamu: ${guest} (${phone})`;
+            const waMsg = `*BOOKING HOTEL / PENGINAPAN - ${appState.brand.name.toUpperCase()}*\n-----------------------------------\n*NOMOR TIKET:* ${ticketCode}\n*Hotel / Kota:* ${city}\n*Check-In:* ${checkin}\n*Check-Out:* ${checkout}\n*Kamar:* ${room}\n*Nama Tamu:* ${guest}\n*No. HP/WA:* ${phone}\n-----------------------------------\nHalo Admin ${appState.brand.name}, mohon cek ketersediaan kamar hotel di atas.`;
+
+            saveAndShowOrderModal({
+                code: ticketCode,
+                type: 'TIKET',
+                service: 'Booking Hotel',
+                title: city,
+                customer: guest,
+                phone,
+                date: checkin,
+                status: 'Menunggu Konfirmasi Ketersediaan Kamar',
+                detailText
+            }, waMsg);
+        }
+
+        function quickTrackFromHero() {
+            const q = document.getElementById('hero-track-input').value.trim();
+            if (!q) return GT.showToast('Masukkan Nomor Tiket atau Nomor Resi Anda.', 'warning');
+            switchMainPage('tracking');
+            document.getElementById('track-search-input').value = q;
+            searchTrackingCode();
+        }
+
+        function searchTrackingCode() {
+            const esc = GT.escapeHtml;
+            const query = document.getElementById('track-search-input').value.trim().toUpperCase();
+            const container = document.getElementById('tracking-result-container');
+            if (!query) {
+                container.innerHTML = `<div class="text-center text-xs text-red-600 font-bold">Silakan masukkan Nomor Tiket, Nomor Resi, atau Nomor HP.</div>`;
+                return;
+            }
+
+            const waNum = GT.formatWaNumber(appState.brand.wa);
+            const matches = appState.orders.filter(o =>
+                String(o.code || '').toUpperCase().includes(query) ||
+                String(o.phone || '').includes(query)
+            );
+
+            if (matches.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-amber-50 border border-amber-200 rounded-2xl p-5 text-center">
+                        <div class="text-amber-700 font-bold text-sm mb-1">Kode "${esc(query)}" belum ditemukan di riwayat lokal</div>
+                        <p class="text-xs text-slate-600 mb-3">Jika Anda memesan dari perangkat lain, konfirmasi status langsung ke WhatsApp Admin.</p>
+                        <a href="https://wa.me/${waNum}?text=${encodeURIComponent('Halo Admin, mohon bantu cek status Nomor Tiket / Resi: ' + query)}" target="_blank" rel="noopener"
+                           class="inline-flex items-center gap-2 bg-emerald-600 text-white text-xs font-bold px-4 py-2 rounded-xl">
+                            <i class="fa-brands fa-whatsapp"></i> Cek Status via WA Admin
+                        </a>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = matches.map(m => `
+                <div class="bg-slate-900 text-white rounded-2xl p-5 border border-slate-700 shadow-lg">
+                    <div class="flex flex-wrap justify-between items-center gap-2 pb-3 border-b border-slate-700 mb-3">
+                        <div>
+                            <span class="text-[10px] uppercase tracking-wider text-slate-400">${esc(m.service)}</span>
+                            <div class="font-mono font-extrabold text-lg text-amber-400">${esc(m.code)}</div>
+                        </div>
+                        <span class="bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs font-bold px-3 py-1 rounded-full">
+                            ${esc(m.status)}
+                        </span>
+                    </div>
+                    <div class="text-xs text-slate-300 whitespace-pre-line leading-relaxed mb-4">${esc(m.detailText)}</div>
+                    <a href="https://wa.me/${waNum}?text=${encodeURIComponent('Halo Admin, saya ingin menanyakan update untuk ' + m.code)}" target="_blank" rel="noopener"
+                       class="inline-flex items-center gap-2 bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-extrabold px-4 py-2 rounded-xl text-xs">
+                        <i class="fa-brands fa-whatsapp"></i> Hubungi Admin Terkait Kode Ini
+                    </a>
+                </div>
+            `).join('');
+        }
+
+        function renderLocalHistory() {
+            const esc = GT.escapeHtml;
+            const list = document.getElementById('local-history-list');
+            if (!appState.orders || appState.orders.length === 0) {
+                list.innerHTML = `<div class="text-xs text-slate-400 italic">Belum ada riwayat pemesanan tiket atau resi di perangkat ini.</div>`;
+                return;
+            }
+            list.innerHTML = appState.orders.map(o => `
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 flex flex-wrap justify-between items-center gap-3">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="font-mono font-extrabold text-xs text-red-600">${esc(o.code)}</span>
+                            <span class="text-[10px] bg-slate-200 text-slate-700 font-bold px-2 py-0.5 rounded">${esc(o.service)}</span>
+                        </div>
+                        <div class="text-xs font-bold text-slate-800 mt-0.5">${esc(o.title)} • ${esc(o.customer)}</div>
+                        <div class="text-[11px] text-emerald-700 font-semibold mt-0.5">${esc(o.status)}</div>
+                    </div>
+                    <button type="button" data-code="${esc(o.code)}" onclick="document.getElementById('track-search-input').value=this.dataset.code; searchTrackingCode();" class="bg-slate-900 text-white text-xs font-bold px-3 py-1.5 rounded-lg">
+                        Detail
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function openRegisterModal() {
+            if (passengerProfile) {
+                document.getElementById('reg-name').value = passengerProfile.name || '';
+                document.getElementById('reg-phone').value = passengerProfile.phone || '';
+                document.getElementById('reg-city').value = passengerProfile.city || '';
+                document.getElementById('reg-address').value = passengerProfile.address || '';
+            }
+            document.getElementById('register-modal').showModal();
+        }
+
+        function savePassengerAccount() {
+            const name = document.getElementById('reg-name').value.trim();
+            const phone = document.getElementById('reg-phone').value.trim();
+            const city = document.getElementById('reg-city').value.trim();
+            const address = document.getElementById('reg-address').value.trim();
+
+            if (!name || !phone) return GT.showToast('Nama Lengkap dan Nomor WhatsApp wajib diisi.', 'warning');
+
+            passengerProfile = { name, phone, city, address };
+            localStorage.setItem(GT.PROFILE_KEY, JSON.stringify(passengerProfile));
+            applyPassengerProfileToForms();
+            document.getElementById('register-modal').close();
+            GT.showToast(`Selamat datang, ${name}! Data otomatis terisi di form pemesanan.`, 'success');
+        }
+
+        function applyPassengerProfileToForms() {
+            if (!passengerProfile) return;
+            const lbl = document.getElementById('passenger-account-label');
+            lbl.textContent = passengerProfile.name.split(' ')[0];
+            lbl.classList.remove('hidden');
+            const fill = (id, val) => {
+                const el = document.getElementById(id);
+                if (el && !el.value && val) el.value = val;
+            };
+            fill('cust-name', passengerProfile.name);
+            fill('cust-phone', passengerProfile.phone);
+            fill('cust-pickup', passengerProfile.address);
+            fill('charter-name', passengerProfile.name);
+            fill('charter-phone', passengerProfile.phone);
+            fill('cargo-sender-name', passengerProfile.name);
+            fill('cargo-sender-phone', passengerProfile.phone);
+            fill('cargo-pickup-addr', passengerProfile.address);
+            fill('tour-cust-name', passengerProfile.name);
+            fill('hotel-guest', passengerProfile.name);
+            fill('hotel-phone', passengerProfile.phone);
+            fill('rev-name', passengerProfile.name);
+        }
+
+        function submitReview() {
+            const name = document.getElementById('rev-name').value.trim();
+            const category = document.getElementById('rev-category').value;
+            const rating = Number(document.getElementById('rev-rating').value);
+            const message = document.getElementById('rev-message').value.trim();
+
+            if (!name || !message) return GT.showToast('Isi nama dan pesan ulasan Anda.', 'warning');
+
+            const dateStr = new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+            appState.reviews.unshift({ id: Date.now(), name, category, rating, date: dateStr, message });
+            document.getElementById('rev-message').value = '';
+            persistOrdersState();
+            renderEverything();
+            GT.showToast('Terima kasih atas ulasan dan masukan Anda!', 'success');
+        }
+
+        // Initialization
+        (async function init() {
+            const tomorrow = new Date();
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            const dayAfter = new Date();
+            dayAfter.setDate(dayAfter.getDate() + 2);
+            document.getElementById('travel-date').value = tomorrow.toISOString().split('T')[0];
+            document.getElementById('tour-date').value = tomorrow.toISOString().split('T')[0];
+            document.getElementById('charter-date').value = tomorrow.toISOString().split('T')[0];
+            document.getElementById('hotel-checkin').value = tomorrow.toISOString().split('T')[0];
+            document.getElementById('hotel-checkout').value = dayAfter.toISOString().split('T')[0];
+
+            GT.initDialogLightDismissFallback();
+            GT.initPwa({
+                installButtonId: 'pwa-install-btn',
+                mobileInstallButtonId: 'pwa-install-btn-mobile',
+                iosDialogId: 'ios-install-dialog'
+            });
+
+            const loaded = await GT.loadState();
+            appState = loaded.state;
+            renderEverything();
+
+            // Support deep link hash from PWA shortcuts
+            const hash = location.hash.replace('#', '').toLowerCase();
+            if (['travel', 'cargo', 'wisata', 'hotel', 'tracking', 'info'].includes(hash)) {
+                switchMainPage(hash);
+            }
+
+            // Live real-time sync whenever Owner updates prices/content in admin.html
+            GT.onExternalStateChange((newState) => {
+                appState = newState;
+                renderEverything();
+                GT.showToast('Harga & konten terbaru dari pemilik telah diperbarui.', 'info');
+            });
+        })();
+    </script>
+</body>
+</html>

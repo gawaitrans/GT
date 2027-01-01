@@ -1,0 +1,1185 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>GawaiTrans Owner - Dashboard Pemilik</title>
+    <meta name="description" content="Dashboard pemilik GawaiTrans untuk mengelola harga rute, kargo, charter, paket wisata, hotel, promo, konten website, kursi armada, pesanan & resi.">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="theme-color" content="#0f172a">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="GT Owner">
+    <link rel="manifest" href="./manifest-admin.json">
+    <link rel="icon" type="image/png" sizes="192x192" href="./assets/admin-icon-192.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="./assets/admin-apple-touch-icon.png">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f1f5f9; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        dialog.gt-dialog {
+            padding: 0; border: 0; border-radius: 1rem; background: transparent;
+            max-width: min(94vw, 28rem); width: 100%; box-shadow: 0 25px 60px rgba(15, 23, 42, 0.45);
+        }
+        dialog.gt-dialog:modal { overscroll-behavior: contain; }
+        dialog.gt-dialog::backdrop { background: rgba(2, 6, 23, 0.72); backdrop-filter: blur(4px); overflow: hidden; overscroll-behavior: contain; }
+        dialog.gt-dialog[open] { display: block; }
+        .gt-toast-stack {
+            position: fixed; top: 1rem; right: 1rem; left: 1rem; z-index: 90;
+            display: flex; flex-direction: column; align-items: flex-end; gap: 0.5rem; pointer-events: none;
+        }
+        .gt-toast {
+            pointer-events: auto; position: fixed; inset: auto 1rem 1rem 1rem; margin: 0 auto;
+            transition: opacity 0.2s ease, transform 0.2s ease; transition-behavior: allow-discrete;
+        }
+        @media (min-width: 1024px) {
+            .gt-toast { inset: 4.75rem 1rem auto auto; margin: 0; }
+        }
+        @media (prefers-reduced-motion: reduce) { .gt-toast { transition: none !important; } }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen">
+
+    <!-- ===================================================================== -->
+    <!-- PIN LOCK SCREEN                                                       -->
+    <!-- ===================================================================== -->
+    <div id="owner-login-screen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-950 via-slate-900 to-red-950">
+        <div class="bg-white rounded-3xl shadow-2xl max-w-sm w-full p-7 text-center border border-slate-200">
+            <img id="login-logo" src="./assets/logo.jpg" alt="GawaiTrans" class="h-16 w-16 mx-auto object-contain rounded-2xl border border-slate-200 p-1 mb-4">
+            <span class="inline-block bg-slate-900 text-white text-[10px] font-bold uppercase tracking-widest px-3 py-1 rounded-full mb-2">Panel Pemilik (Owner)</span>
+            <h1 class="text-xl font-extrabold text-slate-900">Masuk Dashboard</h1>
+            <p class="text-xs text-slate-500 mt-1 mb-5">Kelola harga, isi website, kursi armada & pesanan.<br>PIN default awal: <strong class="text-slate-800">1234</strong></p>
+            <form onsubmit="handleLogin(event)" class="space-y-3">
+                <input type="password" id="owner-pin-input" inputmode="numeric" autocomplete="current-password" placeholder="••••"
+                       class="w-full text-center tracking-[0.5em] text-xl font-extrabold border-2 border-slate-300 focus:border-red-600 rounded-2xl px-4 py-3 outline-none">
+                <p id="login-error" class="text-xs font-bold text-red-600 hidden">PIN tidak sesuai. Silakan coba lagi.</p>
+                <button type="submit" class="w-full bg-red-600 hover:bg-red-700 text-white font-extrabold py-3 rounded-2xl text-sm shadow-lg transition">
+                    <i class="fa-solid fa-unlock-keyhole mr-1.5"></i> Buka Dashboard Pemilik
+                </button>
+            </form>
+            <a href="./index.html" class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-slate-900 mt-5">
+                <i class="fa-solid fa-arrow-left"></i> Lihat Website Penumpang
+            </a>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MAIN OWNER DASHBOARD APP                                              -->
+    <!-- ===================================================================== -->
+    <div id="owner-app" class="hidden min-h-screen flex flex-col lg:flex-row">
+
+        <!-- Desktop Sidebar -->
+        <aside class="hidden lg:flex lg:flex-col lg:w-64 bg-slate-950 text-slate-300 shrink-0 min-h-screen sticky top-0 h-screen">
+            <div class="p-5 border-b border-slate-800 flex items-center gap-3">
+                <img id="sidebar-logo" src="./assets/logo.jpg" alt="Logo" class="h-10 w-10 rounded-xl bg-white p-0.5 object-contain">
+                <div class="min-w-0">
+                    <div id="sidebar-brand" class="font-extrabold text-white text-sm truncate">GawaiTrans</div>
+                    <div class="text-[10px] font-bold uppercase tracking-wider text-red-400">Dashboard Pemilik</div>
+                </div>
+            </div>
+
+            <nav class="flex-1 overflow-y-auto p-3 space-y-1" aria-label="Menu Pemilik">
+                <button type="button" onclick="switchOwnerTab('overview')" data-otab="overview" class="otab-desk w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2.5 bg-red-600 text-white">
+                    <i class="fa-solid fa-chart-pie w-4"></i> Ringkasan
+                </button>
+                <button type="button" onclick="switchOwnerTab('brand')" data-otab="brand" class="otab-desk w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2.5 hover:bg-slate-800 text-slate-300">
+                    <i class="fa-solid fa-palette w-4"></i> Brand, Hero & WA
+                </button>
+                <button type="button" onclick="switchOwnerTab('routes')" data-otab="routes" class="otab-desk w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2.5 hover:bg-slate-800 text-slate-300">
+                    <i class="fa-solid fa-route w-4"></i> Rute, Harga & Kursi
+                </button>
+                <button type="button" onclick="switchOwnerTab('cargo')" data-otab="cargo" class="otab-desk w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2.5 hover:bg-slate-800 text-slate-300">
+                    <i class="fa-solid fa-box-open w-4"></i> Tarif Kargo & Charter
+                </button>
+                <button type="button" onclick="switchOwnerTab('tours')" data-otab="tours" class="otab-desk w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2.5 hover:bg-slate-800 text-slate-300">
+                    <i class="fa-solid fa-plane-departure w-4"></i> Paket Wisata
+                </button>
+                <button type="button" onclick="switchOwnerTab('hotel')" data-otab="hotel" class="otab-desk w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2.5 hover:bg-slate-800 text-slate-300">
+                    <i class="fa-solid fa-hotel w-4"></i> Hotel & Promo Traveloka
+                </button>
+                <button type="button" onclick="switchOwnerTab('orders')" data-otab="orders" class="otab-desk w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2.5 hover:bg-slate-800 text-slate-300">
+                    <i class="fa-solid fa-ticket w-4"></i> Pesanan & Resi
+                    <span id="sidebar-orders-badge" class="ml-auto bg-amber-400 text-slate-950 text-[10px] font-extrabold px-1.5 py-0.5 rounded-full">0</span>
+                </button>
+                <button type="button" onclick="switchOwnerTab('info')" data-otab="info" class="otab-desk w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2.5 hover:bg-slate-800 text-slate-300">
+                    <i class="fa-solid fa-file-lines w-4"></i> Info & Ulasan
+                </button>
+                <button type="button" onclick="switchOwnerTab('publish')" data-otab="publish" class="otab-desk w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2.5 hover:bg-slate-800 text-slate-300">
+                    <i class="fa-solid fa-cloud-arrow-down w-4"></i> Publish & Keamanan
+                </button>
+            </nav>
+
+            <div class="p-3 border-t border-slate-800 space-y-2">
+                <a href="./index.html" target="_blank" rel="noopener" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold py-2.5 px-3 rounded-xl flex items-center justify-center gap-2 transition">
+                    <i class="fa-solid fa-up-right-from-square"></i> Buka App Penumpang
+                </a>
+                <button type="button" onclick="lockOwnerDashboard()" class="w-full bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold py-2 px-3 rounded-xl flex items-center justify-center gap-2 transition">
+                    <i class="fa-solid fa-lock"></i> Kunci Dashboard
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Column -->
+        <div class="flex-1 min-w-0 flex flex-col">
+            <!-- Top Header Bar -->
+            <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+                <div class="px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <img id="mobile-header-logo" src="./assets/logo.jpg" alt="Logo" class="lg:hidden h-9 w-9 rounded-lg border border-slate-200 object-contain">
+                        <div class="min-w-0">
+                            <h1 id="owner-page-title" class="text-sm sm:text-lg font-extrabold text-slate-900 truncate">Ringkasan Bisnis</h1>
+                            <p id="sync-status-label" class="text-[11px] text-emerald-700 font-semibold truncate">
+                                <i class="fa-solid fa-circle text-[7px] mr-1"></i> Tersinkron otomatis dengan App Penumpang
+                            </p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <button id="owner-pwa-install-btn" type="button" class="hidden bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-3 py-2 rounded-xl items-center gap-1.5">
+                            <i class="fa-solid fa-mobile-screen-button"></i> <span class="hidden sm:inline">Install Owner App</span>
+                        </button>
+                        <button type="button" onclick="downloadSiteConfigJson()" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-3 py-2 rounded-xl flex items-center gap-1.5 shadow-sm">
+                            <i class="fa-solid fa-download"></i> <span class="hidden sm:inline">Download config.json</span>
+                        </button>
+                        <a href="./index.html" target="_blank" rel="noopener" class="lg:hidden bg-emerald-600 text-white text-xs font-bold px-3 py-2 rounded-xl flex items-center gap-1" title="Buka App Penumpang">
+                            <i class="fa-solid fa-eye"></i>
+                        </a>
+                        <button type="button" onclick="lockOwnerDashboard()" class="lg:hidden bg-slate-100 text-slate-700 text-xs font-bold p-2 rounded-xl" aria-label="Kunci Dashboard">
+                            <i class="fa-solid fa-lock"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Mobile Scrollable Tabs -->
+                <div class="lg:hidden border-t border-slate-100 px-3 py-2 overflow-x-auto no-scrollbar flex gap-1.5">
+                    <button type="button" onclick="switchOwnerTab('overview')" data-otab="overview" class="otab-mob shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white">Ringkasan</button>
+                    <button type="button" onclick="switchOwnerTab('brand')" data-otab="brand" class="otab-mob shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700">Brand & Hero</button>
+                    <button type="button" onclick="switchOwnerTab('routes')" data-otab="routes" class="otab-mob shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700">Rute & Kursi</button>
+                    <button type="button" onclick="switchOwnerTab('cargo')" data-otab="cargo" class="otab-mob shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700">Kargo & Charter</button>
+                    <button type="button" onclick="switchOwnerTab('tours')" data-otab="tours" class="otab-mob shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700">Wisata</button>
+                    <button type="button" onclick="switchOwnerTab('hotel')" data-otab="hotel" class="otab-mob shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700">Hotel & Promo</button>
+                    <button type="button" onclick="switchOwnerTab('orders')" data-otab="orders" class="otab-mob shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700">Pesanan</button>
+                    <button type="button" onclick="switchOwnerTab('info')" data-otab="info" class="otab-mob shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700">Info & Ulasan</button>
+                    <button type="button" onclick="switchOwnerTab('publish')" data-otab="publish" class="otab-mob shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700">Publish</button>
+                </div>
+            </header>
+
+            <!-- Content Area -->
+            <main class="p-4 sm:p-6 max-w-6xl w-full mx-auto space-y-6 pb-16">
+
+                <!-- TAB: OVERVIEW -->
+                <section id="opanel-overview" class="opanel space-y-6">
+                    <div class="grid grid-cols-2 lg:grid-cols-3 gap-4">
+                        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+                            <div class="text-xs font-bold text-slate-500 mb-1">Rute Travel Aktif</div>
+                            <div id="stat-routes" class="text-2xl sm:text-3xl font-extrabold text-slate-900">0</div>
+                        </div>
+                        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+                            <div class="text-xs font-bold text-slate-500 mb-1">Kursi Terisi</div>
+                            <div id="stat-seats" class="text-2xl sm:text-3xl font-extrabold text-red-600">0 / 6</div>
+                        </div>
+                        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+                            <div class="text-xs font-bold text-slate-500 mb-1">Paket Wisata</div>
+                            <div id="stat-tours" class="text-2xl sm:text-3xl font-extrabold text-emerald-600">0</div>
+                        </div>
+                        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+                            <div class="text-xs font-bold text-slate-500 mb-1">Rekomendasi Hotel</div>
+                            <div id="stat-hotels" class="text-2xl sm:text-3xl font-extrabold text-blue-600">0</div>
+                        </div>
+                        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+                            <div class="text-xs font-bold text-slate-500 mb-1">Pesanan & Resi</div>
+                            <div id="stat-orders" class="text-2xl sm:text-3xl font-extrabold text-amber-600">0</div>
+                        </div>
+                        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+                            <div class="text-xs font-bold text-slate-500 mb-1">Ulasan Masuk</div>
+                            <div id="stat-reviews" class="text-2xl sm:text-3xl font-extrabold text-slate-900">0</div>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-900 text-white rounded-2xl p-6 shadow-md">
+                        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                            <div>
+                                <h2 class="text-base font-extrabold mb-1"><i class="fa-solid fa-arrows-rotate text-emerald-400 mr-1.5"></i> Cara Update Harga & Isi ke Semua Penumpang</h2>
+                                <p class="text-xs text-slate-300 leading-relaxed max-w-2xl">
+                                    1. Setiap perubahan yang Anda simpan langsung <strong>aktif seketika</strong> di Dashboard Penumpang (<code class="bg-white/10 px-1.5 py-0.5 rounded">index.html</code>) pada perangkat/browser ini.<br>
+                                    2. Agar perubahan juga tampil di <strong>semua HP penumpang lain</strong> di Vercel / LinkyHost, klik <strong>Download site-config.json</strong> lalu timpa file <code class="bg-white/10 px-1.5 py-0.5 rounded">data/site-config.json</code> di hosting Anda.
+                                </p>
+                            </div>
+                            <div class="flex flex-wrap gap-2 shrink-0">
+                                <button type="button" onclick="downloadSiteConfigJson()" class="bg-blue-500 hover:bg-blue-600 text-white text-xs font-bold px-4 py-2.5 rounded-xl">
+                                    <i class="fa-solid fa-download mr-1"></i> site-config.json
+                                </button>
+                                <a href="./index.html" target="_blank" rel="noopener" class="bg-emerald-500 hover:bg-emerald-600 text-slate-950 text-xs font-extrabold px-4 py-2.5 rounded-xl">
+                                    <i class="fa-solid fa-eye mr-1"></i> Cek Tampilan Penumpang
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                        <h3 class="text-sm font-extrabold text-slate-900 mb-3">Akses Cepat Edit</h3>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                            <button type="button" onclick="switchOwnerTab('routes')" class="p-3.5 rounded-xl bg-red-50 hover:bg-red-100 border border-red-200 text-left transition">
+                                <i class="fa-solid fa-tag text-red-600 mb-1.5 block text-lg"></i>
+                                <div class="text-xs font-extrabold text-slate-900">Ubah Harga Rute</div>
+                                <div class="text-[10px] text-slate-500">Travel & Kursi 1-6</div>
+                            </button>
+                            <button type="button" onclick="switchOwnerTab('cargo')" class="p-3.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-left transition">
+                                <i class="fa-solid fa-box text-amber-600 mb-1.5 block text-lg"></i>
+                                <div class="text-xs font-extrabold text-slate-900">Tarif Kargo</div>
+                                <div class="text-[10px] text-slate-500">Paket & Charter</div>
+                            </button>
+                            <button type="button" onclick="switchOwnerTab('tours')" class="p-3.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-left transition">
+                                <i class="fa-solid fa-umbrella-beach text-emerald-600 mb-1.5 block text-lg"></i>
+                                <div class="text-xs font-extrabold text-slate-900">Paket Wisata</div>
+                                <div class="text-[10px] text-slate-500">Harga & Deskripsi</div>
+                            </button>
+                            <button type="button" onclick="switchOwnerTab('brand')" class="p-3.5 rounded-xl bg-blue-50 hover:bg-blue-100 border border-blue-200 text-left transition">
+                                <i class="fa-solid fa-bullhorn text-blue-600 mb-1.5 block text-lg"></i>
+                                <div class="text-xs font-extrabold text-slate-900">Banner & Logo</div>
+                                <div class="text-[10px] text-slate-500">Nama, Hero & No WA</div>
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TAB: BRAND, HERO & WA -->
+                <section id="opanel-brand" class="opanel hidden space-y-5">
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+                        <h2 class="font-extrabold text-base text-slate-900">Identitas Brand, Kontak WhatsApp & Logo</h2>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label for="adm-brand-name" class="block text-xs font-bold text-slate-600 mb-1">Nama Brand</label>
+                                <input type="text" id="adm-brand-name" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-bold">
+                            </div>
+                            <div>
+                                <label for="adm-brand-sub" class="block text-xs font-bold text-slate-600 mb-1">Subjudul Brand</label>
+                                <input type="text" id="adm-brand-sub" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm">
+                            </div>
+                            <div>
+                                <label for="adm-wa-number" class="block text-xs font-bold text-slate-600 mb-1">Nomor WhatsApp Admin (otomatis ke semua tombol)</label>
+                                <input type="tel" id="adm-wa-number" placeholder="62811366113" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-bold">
+                            </div>
+                            <div>
+                                <label for="adm-wa-display" class="block text-xs font-bold text-slate-600 mb-1">Format Tampilan Nomor WA</label>
+                                <input type="text" id="adm-wa-display" placeholder="0811-366-113" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm">
+                            </div>
+                            <div>
+                                <label for="adm-top-location" class="block text-xs font-bold text-slate-600 mb-1">Teks Lokasi (Bar Atas)</label>
+                                <input type="text" id="adm-top-location" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm">
+                            </div>
+                            <div>
+                                <label for="adm-top-hours" class="block text-xs font-bold text-slate-600 mb-1">Teks Jam Layanan (Bar Atas)</label>
+                                <input type="text" id="adm-top-hours" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm">
+                            </div>
+                        </div>
+
+                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 flex flex-wrap items-center gap-4">
+                            <img id="adm-logo-preview" src="./assets/logo.jpg" alt="Preview Logo" class="h-16 w-16 rounded-xl bg-white border border-slate-200 object-contain p-1">
+                            <div class="flex-1 min-w-[200px]">
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Upload Logo Baru (Otomatis dikompres)</label>
+                                <input type="file" accept="image/*" onchange="handleLogoUpload(event)" class="text-xs w-full">
+                            </div>
+                            <button type="button" onclick="resetLogoDefault()" class="text-xs font-bold text-slate-600 hover:text-red-600">Pakai Logo Awal</button>
+                        </div>
+
+                        <hr class="border-slate-200">
+                        <h3 class="font-extrabold text-sm text-slate-900">Isi Banner Utama (Hero) & Footer</h3>
+                        <div>
+                            <label for="adm-hero-badge" class="block text-xs font-bold text-slate-600 mb-1">Badge Kecil di Atas Judul Hero</label>
+                            <input type="text" id="adm-hero-badge" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs font-bold">
+                        </div>
+                        <div>
+                            <label for="adm-hero-title" class="block text-xs font-bold text-slate-600 mb-1">Judul Utama Banner Hero</label>
+                            <input type="text" id="adm-hero-title" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-bold">
+                        </div>
+                        <div>
+                            <label for="adm-hero-desc" class="block text-xs font-bold text-slate-600 mb-1">Deskripsi Banner Hero</label>
+                            <textarea id="adm-hero-desc" rows="2" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs"></textarea>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label for="adm-footer-desc" class="block text-xs font-bold text-slate-600 mb-1">Deskripsi Singkat Footer</label>
+                                <textarea id="adm-footer-desc" rows="2" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs"></textarea>
+                            </div>
+                            <div>
+                                <label for="adm-footer-copy" class="block text-xs font-bold text-slate-600 mb-1">Teks Copyright Footer</label>
+                                <input type="text" id="adm-footer-copy" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs">
+                            </div>
+                        </div>
+                        <button type="button" onclick="saveBrandSettings()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold px-5 py-2.5 rounded-xl text-xs shadow">
+                            <i class="fa-solid fa-floppy-disk mr-1.5"></i> Simpan Brand, Hero & WA
+                        </button>
+                    </div>
+                </section>
+
+                <!-- TAB: ROUTES, DEPARTURES & SEATS -->
+                <section id="opanel-routes" class="opanel hidden space-y-5">
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+                        <h2 class="font-extrabold text-base text-slate-900">Kelola Rute Travel & Harga Tiket</h2>
+                        <div class="grid grid-cols-1 sm:grid-cols-5 gap-2 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                            <input type="text" id="new-route-name" placeholder="Pontianak → Mempawah" class="sm:col-span-2 border border-slate-300 rounded-lg px-3 py-2 text-xs bg-white">
+                            <input type="number" id="new-route-price" placeholder="Harga (Rp)" class="border border-slate-300 rounded-lg px-3 py-2 text-xs bg-white">
+                            <input type="text" id="new-route-est" placeholder="Estimasi (2 Jam)" class="border border-slate-300 rounded-lg px-3 py-2 text-xs bg-white">
+                            <button type="button" onclick="addNewRoute()" class="bg-slate-900 hover:bg-red-600 text-white font-bold rounded-lg px-3 py-2 text-xs transition">+ Tambah Rute</button>
+                        </div>
+                        <div id="admin-routes-list" class="space-y-2.5"></div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                        <!-- Departure Schedule -->
+                        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+                            <h3 class="font-extrabold text-sm text-slate-900">Jam Keberangkatan Travel</h3>
+                            <p class="text-xs text-slate-500">Satu jadwal per baris (akan tampil di dropdown penumpang).</p>
+                            <textarea id="adm-departures-text" rows="5" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs font-semibold"></textarea>
+                            <button type="button" onclick="saveDepartures()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2 rounded-xl text-xs">Simpan Jadwal Jam</button>
+                        </div>
+
+                        <!-- Seat Map Control -->
+                        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+                            <div class="flex justify-between items-center">
+                                <div>
+                                    <h3 class="font-extrabold text-sm text-slate-900">Status Kursi Armada (1 - 6)</h3>
+                                    <p class="text-xs text-slate-500">Klik kursi untuk ubah <strong>Kosong / Terisi</strong>.</p>
+                                </div>
+                                <button type="button" onclick="clearAllBookedSeats()" class="text-xs font-bold text-red-600 hover:underline">Kosongkan Semua</button>
+                            </div>
+                            <div class="grid grid-cols-3 gap-2.5" id="admin-seats-toggle"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TAB: CARGO & CHARTER -->
+                <section id="opanel-cargo" class="opanel hidden space-y-5">
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+                        <h2 class="font-extrabold text-base text-slate-900">Pengaturan Tarif Pengiriman Barang / Kargo</h2>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200 items-end">
+                            <div>
+                                <label for="adm-cargo-threshold" class="block text-xs font-bold text-slate-600 mb-1">Batas Berat Dasar (Kg)</label>
+                                <input type="number" id="adm-cargo-threshold" min="1" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm font-bold bg-white">
+                            </div>
+                            <div>
+                                <label for="adm-cargo-extra" class="block text-xs font-bold text-slate-600 mb-1">Biaya Tambahan per Kg (Rp)</label>
+                                <input type="number" id="adm-cargo-extra" min="0" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm font-bold bg-white">
+                            </div>
+                            <button type="button" onclick="saveCargoRules()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2.5 rounded-xl text-xs">Simpan Aturan Berat</button>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                            <input type="text" id="new-cargo-name" placeholder="Nama jenis paket baru" class="border border-slate-300 rounded-lg px-3 py-2 text-xs">
+                            <input type="number" id="new-cargo-rate" placeholder="Tarif dasar (Rp)" class="border border-slate-300 rounded-lg px-3 py-2 text-xs">
+                            <button type="button" onclick="addCargoType()" class="bg-slate-900 text-white font-bold rounded-lg px-3 py-2 text-xs">+ Tambah Jenis Paket</button>
+                        </div>
+                        <div id="admin-cargo-list" class="space-y-2"></div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+                        <h2 class="font-extrabold text-base text-slate-900">Opsi Layanan Charter / Drop Off</h2>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                            <input type="text" id="new-charter-name" placeholder="Nama layanan charter" class="border border-slate-300 rounded-lg px-3 py-2 text-xs">
+                            <input type="number" id="new-charter-price" placeholder="Harga mulai Rp (0 = tanya admin)" class="border border-slate-300 rounded-lg px-3 py-2 text-xs">
+                            <button type="button" onclick="addCharterOption()" class="bg-slate-900 text-white font-bold rounded-lg px-3 py-2 text-xs">+ Tambah Charter</button>
+                        </div>
+                        <div id="admin-charter-list" class="space-y-2"></div>
+                    </div>
+                </section>
+
+                <!-- TAB: TOURS -->
+                <section id="opanel-tours" class="opanel hidden space-y-5">
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+                        <h2 class="font-extrabold text-base text-slate-900">Tambah Paket Wisata Baru</h2>
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-2.5">
+                            <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+                                <input type="text" id="new-tour-title" placeholder="Judul Paket Wisata" class="sm:col-span-2 border border-slate-300 rounded-lg px-3 py-2 text-xs bg-white">
+                                <input type="number" id="new-tour-price" placeholder="Harga / Pax (Rp)" class="border border-slate-300 rounded-lg px-3 py-2 text-xs bg-white">
+                                <input type="text" id="new-tour-dur" placeholder="Durasi (3H2M)" class="border border-slate-300 rounded-lg px-3 py-2 text-xs bg-white">
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                                <select id="new-tour-cat" class="border border-slate-300 rounded-lg px-3 py-2 text-xs bg-white">
+                                    <option value="Nusantara">Nusantara (Start Pontianak)</option>
+                                    <option value="Kalbar">Wisata Kalbar</option>
+                                </select>
+                                <input type="text" id="new-tour-badge" placeholder="Label Badge (Best Seller)" class="border border-slate-300 rounded-lg px-3 py-2 text-xs bg-white">
+                                <button type="button" onclick="addNewTour()" class="bg-red-600 hover:bg-red-700 text-white font-bold px-4 py-2 rounded-lg text-xs">+ Tambah Paket Wisata</button>
+                            </div>
+                            <textarea id="new-tour-desc" rows="2" placeholder="Deskripsi destinasi & fasilitas paket..." class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs bg-white"></textarea>
+                        </div>
+                        <div id="admin-tours-list" class="space-y-3"></div>
+                    </div>
+                </section>
+
+                <!-- TAB: HOTEL & AFFILIATE -->
+                <section id="opanel-hotel" class="opanel hidden space-y-5">
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+                        <h2 class="font-extrabold text-base text-slate-900">Banner Promo & Link Affiliate Traveloka</h2>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label for="adm-aff-badge" class="block text-xs font-bold text-slate-600 mb-1">Badge Promo</label>
+                                <input type="text" id="adm-aff-badge" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs">
+                            </div>
+                            <div>
+                                <label for="adm-aff-code" class="block text-xs font-bold text-slate-600 mb-1">Kode Voucher / Promo</label>
+                                <input type="text" id="adm-aff-code" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs font-mono font-bold">
+                            </div>
+                            <div class="sm:col-span-2">
+                                <label for="adm-aff-title" class="block text-xs font-bold text-slate-600 mb-1">Judul Banner Promo</label>
+                                <input type="text" id="adm-aff-title" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs font-bold">
+                            </div>
+                            <div class="sm:col-span-2">
+                                <label for="adm-aff-desc" class="block text-xs font-bold text-slate-600 mb-1">Deskripsi Promo</label>
+                                <textarea id="adm-aff-desc" rows="2" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs"></textarea>
+                            </div>
+                            <div>
+                                <label for="adm-aff-flight-url" class="block text-xs font-bold text-slate-600 mb-1">URL Tiket Pesawat Traveloka</label>
+                                <input type="url" id="adm-aff-flight-url" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs text-blue-600">
+                            </div>
+                            <div>
+                                <label for="adm-aff-hotel-url" class="block text-xs font-bold text-slate-600 mb-1">URL Hotel Traveloka</label>
+                                <input type="url" id="adm-aff-hotel-url" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs text-blue-600">
+                            </div>
+                        </div>
+                        <button type="button" onclick="saveAffiliateSettings()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-4 py-2.5 rounded-xl text-xs">Simpan Promo Traveloka</button>
+                    </div>
+
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+                        <h2 class="font-extrabold text-base text-slate-900">Daftar Rekomendasi Hotel & Harga</h2>
+                        <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-2">
+                            <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+                                <input type="text" id="new-hotel-name" placeholder="Nama Hotel" class="border border-slate-300 rounded-lg px-3 py-2 text-xs bg-white">
+                                <input type="text" id="new-hotel-city" placeholder="Kota" class="border border-slate-300 rounded-lg px-3 py-2 text-xs bg-white">
+                                <input type="number" id="new-hotel-price" placeholder="Harga / Malam (Rp)" class="border border-slate-300 rounded-lg px-3 py-2 text-xs bg-white">
+                                <input type="text" id="new-hotel-rating" placeholder="Rating (4.7)" class="border border-slate-300 rounded-lg px-3 py-2 text-xs bg-white">
+                            </div>
+                            <div class="flex flex-col sm:flex-row gap-2">
+                                <input type="text" id="new-hotel-desc" placeholder="Deskripsi singkat keunggulan hotel..." class="flex-1 border border-slate-300 rounded-lg px-3 py-2 text-xs bg-white">
+                                <button type="button" onclick="addHotel()" class="bg-slate-900 text-white font-bold px-4 py-2 rounded-lg text-xs shrink-0">+ Tambah Hotel</button>
+                            </div>
+                        </div>
+                        <div id="admin-hotels-list" class="space-y-3"></div>
+                    </div>
+                </section>
+
+                <!-- TAB: ORDERS & RESI -->
+                <section id="opanel-orders" class="opanel hidden space-y-5">
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+                        <div class="flex flex-wrap justify-between items-center gap-3">
+                            <div>
+                                <h2 class="font-extrabold text-base text-slate-900">Kelola Pesanan Tiket & Resi Barang</h2>
+                                <p class="text-xs text-slate-500">Ubah status agar pelanggan melihat progres terbaru saat melacak kode.</p>
+                            </div>
+                            <div class="flex gap-2">
+                                <input type="search" id="order-search-input" oninput="renderOrdersList()" placeholder="Cari kode / nama / HP..." class="border border-slate-300 rounded-xl px-3 py-2 text-xs outline-none">
+                                <select id="order-filter-select" onchange="renderOrdersList()" class="border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold outline-none">
+                                    <option value="all">Semua</option>
+                                    <option value="TIKET">Tiket</option>
+                                    <option value="RESI">Resi Kargo</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div id="admin-orders-list" class="space-y-3"></div>
+                    </div>
+                </section>
+
+                <!-- TAB: INFO & REVIEWS -->
+                <section id="opanel-info" class="opanel hidden space-y-5">
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+                        <h2 class="font-extrabold text-base text-slate-900">Halaman Tentang Kami, S&K & Hubungi Kami</h2>
+                        <div>
+                            <label for="adm-about-text" class="block text-xs font-bold text-slate-600 mb-1">Tentang Kami</label>
+                            <textarea id="adm-about-text" rows="3" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs"></textarea>
+                        </div>
+                        <div>
+                            <label for="adm-terms-text" class="block text-xs font-bold text-slate-600 mb-1">Syarat & Ketentuan</label>
+                            <textarea id="adm-terms-text" rows="5" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs"></textarea>
+                        </div>
+                        <div>
+                            <label for="adm-contact-text" class="block text-xs font-bold text-slate-600 mb-1">Hubungi Kami (Alamat, Jam, Kontak)</label>
+                            <textarea id="adm-contact-text" rows="3" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs"></textarea>
+                        </div>
+                        <button type="button" onclick="saveInfoPages()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-5 py-2.5 rounded-xl text-xs">Simpan Halaman Info</button>
+                    </div>
+
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+                        <h3 class="font-extrabold text-sm text-slate-900">Moderasi Ulasan & Saran Pelanggan</h3>
+                        <div id="admin-reviews-list" class="space-y-2.5"></div>
+                    </div>
+                </section>
+
+                <!-- TAB: PUBLISH & SECURITY -->
+                <section id="opanel-publish" class="opanel hidden space-y-5">
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+                        <h2 class="font-extrabold text-base text-slate-900">Publish Perubahan & Backup Data</h2>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            Perubahan Anda langsung tersimpan di perangkat ini dan terlihat real-time di <strong>Dashboard Penumpang</strong> pada browser yang sama.
+                            Untuk menerbitkan harga & isi terbaru ke <strong>seluruh pelanggan di internet (Vercel / LinkyHost)</strong>, download file di bawah dan unggah ke hosting Anda.
+                        </p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <button type="button" onclick="downloadSiteConfigJson()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold p-4 rounded-2xl text-left transition">
+                                <div class="text-sm font-extrabold"><i class="fa-solid fa-file-code mr-1.5"></i> Download site-config.json</div>
+                                <div class="text-[11px] text-blue-100 mt-1">Timpa ke folder <code>data/site-config.json</code> di Vercel / LinkyHost.</div>
+                            </button>
+                            <button type="button" onclick="downloadFullBackupJson()" class="bg-slate-900 hover:bg-slate-800 text-white font-bold p-4 rounded-2xl text-left transition">
+                                <div class="text-sm font-extrabold"><i class="fa-solid fa-box-archive mr-1.5"></i> Download Backup Lengkap</div>
+                                <div class="text-[11px] text-slate-300 mt-1">Simpan cadangan seluruh data + pesanan & ulasan.</div>
+                            </button>
+                        </div>
+
+                        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2">
+                            <label class="block text-xs font-bold text-slate-800">Import / Pulihkan File JSON Backup</label>
+                            <input type="file" accept="application/json,.json" onchange="handleImportJson(event)" class="text-xs w-full">
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+                        <h2 class="font-extrabold text-base text-slate-900">Ubah PIN Akses Pemilik</h2>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+                            <div>
+                                <label for="adm-old-pin" class="block text-xs font-bold text-slate-600 mb-1">PIN Lama</label>
+                                <input type="password" id="adm-old-pin" inputmode="numeric" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold">
+                            </div>
+                            <div>
+                                <label for="adm-new-pin" class="block text-xs font-bold text-slate-600 mb-1">PIN Baru (min. 4 digit)</label>
+                                <input type="password" id="adm-new-pin" inputmode="numeric" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold">
+                            </div>
+                            <button type="button" onclick="changeOwnerPin()" class="bg-slate-900 hover:bg-red-600 text-white font-bold px-4 py-2.5 rounded-xl text-xs transition">Simpan PIN Baru</button>
+                        </div>
+                        <p class="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-xl p-3">
+                            <i class="fa-solid fa-circle-info mr-1"></i>
+                            Catatan: Pada hosting statis (Vercel / LinkyHost), PIN tersimpan di perangkat/konfigurasi browser untuk mencegah salah klik. Untuk login pemilik yang terhubung ke database cloud antar HP, gunakan backend atau Firebase Auth/Firestore.
+                        </p>
+                    </div>
+
+                    <div class="bg-red-50 border border-red-200 rounded-2xl p-5 flex flex-wrap justify-between items-center gap-3">
+                        <div>
+                            <h3 class="font-extrabold text-sm text-red-900">Reset Data ke Pengaturan Awal</h3>
+                            <p class="text-xs text-red-700">Hapus perubahan lokal dan muat ulang data dari <code>data/site-config.json</code>.</p>
+                        </div>
+                        <button type="button" onclick="openResetConfirm()" class="bg-red-600 hover:bg-red-700 text-white font-bold px-4 py-2.5 rounded-xl text-xs">
+                            Reset Data
+                        </button>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <!-- NATIVE DIALOG: KONFIRMASI RESET -->
+    <dialog id="reset-confirm-dialog" aria-labelledby="reset-dialog-title" class="gt-dialog">
+        <div class="bg-white rounded-2xl border border-slate-200 p-6">
+            <h1 id="reset-dialog-title" class="text-base font-extrabold text-slate-900 mb-2">Kembalikan Semua Data Awal?</h1>
+            <p class="text-xs text-slate-600 mb-5">Semua perubahan harga dan konten lokal di perangkat ini akan diganti dengan data awal dari file <code>data/site-config.json</code>.</p>
+            <div class="flex justify-end gap-2">
+                <form method="dialog">
+                    <button type="submit" autofocus class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold px-4 py-2 rounded-xl text-xs">Batal</button>
+                </form>
+                <button type="button" onclick="confirmResetAllData()" class="bg-red-600 hover:bg-red-700 text-white font-bold px-4 py-2 rounded-xl text-xs">Ya, Reset</button>
+            </div>
+        </div>
+    </dialog>
+
+    <!-- NATIVE DIALOG: PANDUAN INSTALL iOS -->
+    <dialog id="ios-install-dialog" closedby="any" aria-labelledby="ios-install-title" class="gt-dialog">
+        <div class="bg-white rounded-2xl border border-slate-200 p-6">
+            <h1 id="ios-install-title" class="text-base font-extrabold text-slate-900 mb-2">Pasang App Pemilik di Layar Utama</h1>
+            <ol class="text-xs text-slate-600 space-y-2 list-decimal list-inside leading-relaxed mb-5">
+                <li>Ketuk ikon <strong>Bagikan / Share</strong> (<i class="fa-solid fa-arrow-up-from-bracket text-blue-600"></i>) di Safari.</li>
+                <li>Pilih <strong>Tambah ke Layar Utama</strong>.</li>
+                <li>Ketuk <strong>Tambah</strong> agar GT Owner selalu siap dibuka seperti aplikasi.</li>
+            </ol>
+            <form method="dialog">
+                <button type="submit" autofocus class="w-full bg-slate-900 text-white font-bold py-2.5 rounded-xl text-xs">Mengerti</button>
+            </form>
+        </div>
+    </dialog>
+
+    <script src="./config.js"></script>
+    <script>
+        const GT = window.GawaiTrans;
+        const SESSION_KEY = 'gawaitrans_owner_unlocked';
+        let appState = GT.normalizeState(GT.FALLBACK_STATE);
+
+        const TAB_TITLES = {
+            overview: 'Ringkasan Bisnis',
+            brand: 'Brand, Hero & Kontak WA',
+            routes: 'Rute Travel, Harga & Kursi',
+            cargo: 'Tarif Kargo & Charter',
+            tours: 'Kelola Paket Wisata',
+            hotel: 'Hotel & Promo Traveloka',
+            orders: 'Pesanan Tiket & Resi Masuk',
+            info: 'Halaman Info & Ulasan',
+            publish: 'Publish, Backup & Keamanan'
+        };
+
+        const ORDER_STATUS_PRESETS = [
+            'Menunggu Konfirmasi & Penjemputan Driver',
+            'Terkonfirmasi • Driver Menuju Lokasi',
+            'Dalam Perjalanan Menuju Tujuan',
+            'Paket Dijemput Kurir / Sedang Dikirim',
+            'Selesai / Telah Tiba di Tujuan',
+            'Dibatalkan'
+        ];
+
+        function persistAndSync(msg) {
+            appState = GT.saveState(appState, 'owner');
+            refreshStatsAndHeader();
+            if (msg) GT.showToast(msg, 'success');
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const pin = document.getElementById('owner-pin-input').value.trim();
+            const currentPin = String((appState.auth && appState.auth.adminPin) || '1234');
+            if (pin === currentPin) {
+                sessionStorage.setItem(SESSION_KEY, '1');
+                document.getElementById('login-error').classList.add('hidden');
+                document.getElementById('owner-pin-input').value = '';
+                showOwnerApp();
+            } else {
+                document.getElementById('login-error').classList.remove('hidden');
+            }
+        }
+
+        function showOwnerApp() {
+            document.getElementById('owner-login-screen').classList.add('hidden');
+            document.getElementById('owner-app').classList.remove('hidden');
+            populateAllForms();
+            const hash = location.hash.replace('#', '').toLowerCase();
+            if (TAB_TITLES[hash]) switchOwnerTab(hash);
+        }
+
+        function lockOwnerDashboard() {
+            sessionStorage.removeItem(SESSION_KEY);
+            document.getElementById('owner-app').classList.add('hidden');
+            document.getElementById('owner-login-screen').classList.remove('hidden');
+        }
+
+        function switchOwnerTab(tab) {
+            if (!TAB_TITLES[tab]) tab = 'overview';
+            document.querySelectorAll('.opanel').forEach(p => p.classList.add('hidden'));
+            document.getElementById(`opanel-${tab}`).classList.remove('hidden');
+            document.getElementById('owner-page-title').textContent = TAB_TITLES[tab];
+
+            document.querySelectorAll('.otab-desk').forEach(btn => {
+                const active = btn.getAttribute('data-otab') === tab;
+                btn.className = active
+                    ? 'otab-desk w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2.5 bg-red-600 text-white'
+                    : 'otab-desk w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2.5 hover:bg-slate-800 text-slate-300';
+            });
+            document.querySelectorAll('.otab-mob').forEach(btn => {
+                const active = btn.getAttribute('data-otab') === tab;
+                btn.className = active
+                    ? 'otab-mob shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white'
+                    : 'otab-mob shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700';
+            });
+            if (history.replaceState) history.replaceState(null, '', '#' + tab);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function refreshStatsAndHeader() {
+            const logoSrc = GT.sanitizeUrl(appState.brand.logo, './assets/logo.jpg');
+            ['login-logo', 'sidebar-logo', 'mobile-header-logo', 'adm-logo-preview'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.src = logoSrc;
+            });
+            document.getElementById('sidebar-brand').textContent = appState.brand.name;
+            document.getElementById('stat-routes').textContent = appState.routes.filter(r => r.active !== false).length;
+            document.getElementById('stat-seats').textContent = `${appState.bookedSeats.length} / 6`;
+            document.getElementById('stat-tours').textContent = appState.tours.length;
+            document.getElementById('stat-hotels').textContent = appState.hotels.length;
+            document.getElementById('stat-orders').textContent = appState.orders.length;
+            document.getElementById('stat-reviews').textContent = appState.reviews.length;
+            document.getElementById('sidebar-orders-badge').textContent = appState.orders.length;
+        }
+
+        function populateAllForms() {
+            refreshStatsAndHeader();
+
+            // Brand
+            document.getElementById('adm-brand-name').value = appState.brand.name;
+            document.getElementById('adm-brand-sub').value = appState.brand.subtitle;
+            document.getElementById('adm-wa-number').value = appState.brand.wa;
+            document.getElementById('adm-wa-display').value = appState.brand.waDisplay || GT.formatWaDisplay(appState.brand.wa);
+            document.getElementById('adm-top-location').value = appState.brand.topLocation || '';
+            document.getElementById('adm-top-hours').value = appState.brand.topHours || '';
+            document.getElementById('adm-hero-badge').value = appState.brand.heroBadge || '';
+            document.getElementById('adm-hero-title').value = appState.brand.heroTitle;
+            document.getElementById('adm-hero-desc').value = appState.brand.heroDesc;
+            document.getElementById('adm-footer-desc').value = appState.brand.footerDesc || '';
+            document.getElementById('adm-footer-copy').value = appState.brand.copyright || '';
+
+            // Departures
+            document.getElementById('adm-departures-text').value = appState.departures.join('\n');
+
+            // Cargo rules
+            document.getElementById('adm-cargo-threshold').value = appState.cargoRates.baseThresholdKg || 5;
+            document.getElementById('adm-cargo-extra').value = appState.cargoRates.extraPerKg || 10000;
+
+            // Affiliate
+            document.getElementById('adm-aff-badge').value = appState.affiliate.badge;
+            document.getElementById('adm-aff-code').value = appState.affiliate.code;
+            document.getElementById('adm-aff-title').value = appState.affiliate.title;
+            document.getElementById('adm-aff-desc').value = appState.affiliate.desc;
+            document.getElementById('adm-aff-flight-url').value = appState.affiliate.flightUrl;
+            document.getElementById('adm-aff-hotel-url').value = appState.affiliate.hotelUrl;
+
+            // Info
+            document.getElementById('adm-about-text').value = appState.info.about;
+            document.getElementById('adm-terms-text').value = appState.info.terms;
+            document.getElementById('adm-contact-text').value = appState.info.contact;
+
+            renderRoutesList();
+            renderSeatsToggle();
+            renderCargoList();
+            renderCharterList();
+            renderToursList();
+            renderHotelsList();
+            renderOrdersList();
+            renderReviewsList();
+        }
+
+        function handleLogoUpload(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (evt) => {
+                const img = new Image();
+                img.onload = () => {
+                    const max = 320;
+                    let w = img.width, h = img.height;
+                    if (w > max || h > max) {
+                        const scale = Math.min(max / w, max / h);
+                        w = Math.round(w * scale);
+                        h = Math.round(h * scale);
+                    }
+                    const canvas = document.createElement('canvas');
+                    canvas.width = w; canvas.height = h;
+                    const ctx = canvas.getContext('2d');
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillRect(0, 0, w, h);
+                    ctx.drawImage(img, 0, 0, w, h);
+                    appState.brand.logo = canvas.toDataURL('image/jpeg', 0.86);
+                    persistAndSync('Logo baru berhasil dipasang & disimpan!');
+                };
+                img.src = evt.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function resetLogoDefault() {
+            appState.brand.logo = './assets/logo.jpg';
+            persistAndSync('Logo dikembalikan ke logo awal.');
+        }
+
+        function saveBrandSettings() {
+            const wa = GT.formatWaNumber(document.getElementById('adm-wa-number').value);
+            const waDisplay = document.getElementById('adm-wa-display').value.trim() || GT.formatWaDisplay(wa);
+            appState.brand = {
+                ...appState.brand,
+                name: document.getElementById('adm-brand-name').value.trim() || 'GawaiTrans',
+                subtitle: document.getElementById('adm-brand-sub').value.trim(),
+                wa,
+                waDisplay,
+                topLocation: document.getElementById('adm-top-location').value.trim(),
+                topHours: document.getElementById('adm-top-hours').value.trim(),
+                heroBadge: document.getElementById('adm-hero-badge').value.trim(),
+                heroTitle: document.getElementById('adm-hero-title').value.trim(),
+                heroDesc: document.getElementById('adm-hero-desc').value.trim(),
+                footerDesc: document.getElementById('adm-footer-desc').value.trim(),
+                copyright: document.getElementById('adm-footer-copy').value.trim()
+            };
+            document.getElementById('adm-wa-number').value = wa;
+            document.getElementById('adm-wa-display').value = waDisplay;
+            persistAndSync('Identitas brand, banner & nomor WA berhasil disimpan!');
+        }
+
+        // ROUTES & SEATS
+        function renderRoutesList() {
+            const esc = GT.escapeHtml;
+            document.getElementById('admin-routes-list').innerHTML = appState.routes.map((r, idx) => `
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 grid grid-cols-1 md:grid-cols-12 gap-2 items-center">
+                    <input type="text" value="${esc(r.name)}" onchange="updateRoute(${idx},'name',this.value)" placeholder="Nama rute" class="md:col-span-4 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-bold bg-white">
+                    <input type="number" value="${Number(r.price)}" onchange="updateRoute(${idx},'price',Number(this.value))" placeholder="Harga" class="md:col-span-2 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-extrabold text-red-600 bg-white">
+                    <input type="text" value="${esc(r.est)}" onchange="updateRoute(${idx},'est',this.value)" placeholder="Estimasi" class="md:col-span-2 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white">
+                    <input type="text" value="${esc(r.armada)}" onchange="updateRoute(${idx},'armada',this.value)" placeholder="Armada" class="md:col-span-2 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white">
+                    <div class="md:col-span-2 flex items-center justify-end gap-1.5">
+                        <button type="button" onclick="toggleRouteActive(${idx})" class="text-[10px] font-bold px-2.5 py-1.5 rounded-lg ${r.active !== false ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'}">
+                            ${r.active !== false ? 'Aktif' : 'Nonaktif'}
+                        </button>
+                        <button type="button" onclick="deleteRoute(${idx})" aria-label="Hapus rute" class="text-red-600 hover:bg-red-100 px-2 py-1.5 rounded-lg text-xs">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function updateRoute(idx, field, val) {
+            appState.routes[idx][field] = val;
+            persistAndSync('Rute diperbarui!');
+        }
+
+        function toggleRouteActive(idx) {
+            appState.routes[idx].active = appState.routes[idx].active === false;
+            persistAndSync('Status rute diubah!');
+            renderRoutesList();
+        }
+
+        function deleteRoute(idx) {
+            if (appState.routes.length <= 1) return GT.showToast('Minimal harus ada 1 rute aktif.', 'warning');
+            appState.routes.splice(idx, 1);
+            persistAndSync('Rute dihapus.');
+            renderRoutesList();
+        }
+
+        function addNewRoute() {
+            const name = document.getElementById('new-route-name').value.trim();
+            const price = Number(document.getElementById('new-route-price').value);
+            const est = document.getElementById('new-route-est').value.trim() || '3 Jam';
+            if (!name || !price) return GT.showToast('Isi nama rute dan harga.', 'warning');
+            appState.routes.push({ id: Date.now(), name, price, est, armada: 'Innova Reborn / Avanza', active: true });
+            document.getElementById('new-route-name').value = '';
+            document.getElementById('new-route-price').value = '';
+            document.getElementById('new-route-est').value = '';
+            persistAndSync('Rute baru ditambahkan!');
+            renderRoutesList();
+        }
+
+        function saveDepartures() {
+            const lines = document.getElementById('adm-departures-text').value
+                .split('\n').map(s => s.trim()).filter(Boolean);
+            if (!lines.length) return GT.showToast('Isi minimal 1 jadwal keberangkatan.', 'warning');
+            appState.departures = lines;
+            persistAndSync('Jadwal jam keberangkatan disimpan!');
+        }
+
+        function renderSeatsToggle() {
+            document.getElementById('admin-seats-toggle').innerHTML = [1, 2, 3, 4, 5, 6].map(num => {
+                const booked = appState.bookedSeats.includes(num);
+                return `
+                    <button type="button" onclick="toggleSeatAdmin(${num})"
+                        class="py-3 px-2 rounded-xl text-xs font-extrabold border-2 transition ${booked ? 'bg-slate-900 border-slate-900 text-white' : 'bg-white border-emerald-300 text-emerald-700 hover:bg-emerald-50'}">
+                        Seat ${num}
+                        <span class="block text-[10px] font-bold mt-0.5">${booked ? 'TERISI' : 'KOSONG'}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function toggleSeatAdmin(num) {
+            appState.bookedSeats = appState.bookedSeats.includes(num)
+                ? appState.bookedSeats.filter(s => s !== num)
+                : [...appState.bookedSeats, num].sort((a, b) => a - b);
+            persistAndSync(`Status Seat ${num} diperbarui.`);
+            renderSeatsToggle();
+        }
+
+        function clearAllBookedSeats() {
+            appState.bookedSeats = [];
+            persistAndSync('Semua kursi kembali KOSONG.');
+            renderSeatsToggle();
+        }
+
+        // CARGO & CHARTER
+        function saveCargoRules() {
+            appState.cargoRates.baseThresholdKg = Math.max(1, Number(document.getElementById('adm-cargo-threshold').value || 5));
+            appState.cargoRates.extraPerKg = Math.max(0, Number(document.getElementById('adm-cargo-extra').value || 0));
+            persistAndSync('Aturan berat kargo disimpan!');
+        }
+
+        function renderCargoList() {
+            const esc = GT.escapeHtml;
+            document.getElementById('admin-cargo-list').innerHTML = appState.cargoRates.types.map((c, idx) => `
+                <div class="flex flex-wrap items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl p-2.5">
+                    <input type="text" value="${esc(c.name)}" onchange="appState.cargoRates.types[${idx}].name=this.value; persistAndSync('Jenis paket diubah!')" class="flex-1 min-w-[180px] border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-semibold bg-white">
+                    <input type="number" value="${Number(c.rate)}" onchange="appState.cargoRates.types[${idx}].rate=Number(this.value); persistAndSync('Tarif paket diubah!')" class="w-32 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-extrabold text-emerald-700 bg-white">
+                    <button type="button" onclick="if(appState.cargoRates.types.length>1){appState.cargoRates.types.splice(${idx},1); persistAndSync('Jenis paket dihapus.'); renderCargoList();}" class="text-red-600 px-2 py-1 text-xs"><i class="fa-solid fa-trash"></i></button>
+                </div>
+            `).join('');
+        }
+
+        function addCargoType() {
+            const name = document.getElementById('new-cargo-name').value.trim();
+            const rate = Number(document.getElementById('new-cargo-rate').value);
+            if (!name || !rate) return GT.showToast('Isi nama jenis paket dan tarif.', 'warning');
+            appState.cargoRates.types.push({ id: Date.now(), name, rate });
+            document.getElementById('new-cargo-name').value = '';
+            document.getElementById('new-cargo-rate').value = '';
+            persistAndSync('Jenis paket kargo ditambahkan!');
+            renderCargoList();
+        }
+
+        function renderCharterList() {
+            const esc = GT.escapeHtml;
+            document.getElementById('admin-charter-list').innerHTML = appState.charterOptions.map((c, idx) => `
+                <div class="flex flex-wrap items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl p-2.5">
+                    <input type="text" value="${esc(c.name)}" onchange="appState.charterOptions[${idx}].name=this.value; persistAndSync('Layanan charter diubah!')" class="flex-1 min-w-[180px] border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-semibold bg-white">
+                    <input type="number" value="${Number(c.estPrice || 0)}" onchange="appState.charterOptions[${idx}].estPrice=Number(this.value); persistAndSync('Estimasi harga charter diubah!')" placeholder="0 = tanya admin" class="w-36 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-700 bg-white">
+                    <button type="button" onclick="if(appState.charterOptions.length>1){appState.charterOptions.splice(${idx},1); persistAndSync('Opsi charter dihapus.'); renderCharterList();}" class="text-red-600 px-2 py-1 text-xs"><i class="fa-solid fa-trash"></i></button>
+                </div>
+            `).join('');
+        }
+
+        function addCharterOption() {
+            const name = document.getElementById('new-charter-name').value.trim();
+            const estPrice = Math.max(0, Number(document.getElementById('new-charter-price').value || 0));
+            if (!name) return GT.showToast('Isi nama layanan charter.', 'warning');
+            appState.charterOptions.push({ id: Date.now(), name, estPrice });
+            document.getElementById('new-charter-name').value = '';
+            document.getElementById('new-charter-price').value = '';
+            persistAndSync('Opsi charter ditambahkan!');
+            renderCharterList();
+        }
+
+        // TOURS
+        function renderToursList() {
+            const esc = GT.escapeHtml;
+            document.getElementById('admin-tours-list').innerHTML = appState.tours.map((t, idx) => `
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-2">
+                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
+                        <input type="text" value="${esc(t.title)}" onchange="appState.tours[${idx}].title=this.value; persistAndSync('Paket wisata diperbarui!')" class="sm:col-span-5 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-bold bg-white">
+                        <input type="number" value="${Number(t.price)}" onchange="appState.tours[${idx}].price=Number(this.value); persistAndSync('Harga paket wisata diperbarui!')" class="sm:col-span-2 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-extrabold text-emerald-700 bg-white">
+                        <input type="text" value="${esc(t.duration)}" onchange="appState.tours[${idx}].duration=this.value; persistAndSync('Durasi diperbarui!')" class="sm:col-span-2 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white">
+                        <input type="text" value="${esc(t.badge || '')}" onchange="appState.tours[${idx}].badge=this.value; persistAndSync('Badge diperbarui!')" placeholder="Badge" class="sm:col-span-2 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white">
+                        <button type="button" onclick="appState.tours.splice(${idx},1); persistAndSync('Paket wisata dihapus.'); renderToursList();" class="sm:col-span-1 text-red-600 hover:bg-red-100 py-1.5 rounded-lg text-xs"><i class="fa-solid fa-trash"></i></button>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-start">
+                        <select onchange="appState.tours[${idx}].category=this.value; persistAndSync('Kategori diubah!')" class="sm:col-span-3 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white">
+                            <option value="Nusantara" ${t.category === 'Nusantara' ? 'selected' : ''}>Nusantara</option>
+                            <option value="Kalbar" ${t.category === 'Kalbar' ? 'selected' : ''}>Kalbar</option>
+                        </select>
+                        <textarea rows="2" onchange="appState.tours[${idx}].desc=this.value; persistAndSync('Deskripsi paket wisata diubah!')" class="sm:col-span-9 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white">${esc(t.desc)}</textarea>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function addNewTour() {
+            const title = document.getElementById('new-tour-title').value.trim();
+            const price = Number(document.getElementById('new-tour-price').value);
+            const duration = document.getElementById('new-tour-dur').value.trim() || '3 Hari 2 Malam';
+            const category = document.getElementById('new-tour-cat').value;
+            const badge = document.getElementById('new-tour-badge').value.trim() || (category === 'Nusantara' ? 'Start Pontianak' : 'Wisata Kalbar');
+            const desc = document.getElementById('new-tour-desc').value.trim() || 'Paket wisata lengkap bersama GawaiTrans.';
+            if (!title || !price) return GT.showToast('Isi judul paket wisata dan harga.', 'warning');
+            appState.tours.unshift({ id: Date.now(), title, price, duration, category, badge, desc });
+            ['new-tour-title', 'new-tour-price', 'new-tour-dur', 'new-tour-badge', 'new-tour-desc'].forEach(id => {
+                document.getElementById(id).value = '';
+            });
+            persistAndSync('Paket wisata baru ditambahkan!');
+            renderToursList();
+        }
+
+        // AFFILIATE & HOTELS
+        function saveAffiliateSettings() {
+            appState.affiliate = {
+                badge: document.getElementById('adm-aff-badge').value.trim(),
+                code: document.getElementById('adm-aff-code').value.trim(),
+                title: document.getElementById('adm-aff-title').value.trim(),
+                desc: document.getElementById('adm-aff-desc').value.trim(),
+                flightUrl: GT.sanitizeUrl(document.getElementById('adm-aff-flight-url').value, 'https://www.traveloka.com/id-id/flight'),
+                hotelUrl: GT.sanitizeUrl(document.getElementById('adm-aff-hotel-url').value, 'https://www.traveloka.com/id-id/hotel')
+            };
+            persistAndSync('Promo & link Traveloka disimpan!');
+        }
+
+        function renderHotelsList() {
+            const esc = GT.escapeHtml;
+            document.getElementById('admin-hotels-list').innerHTML = appState.hotels.map((h, idx) => `
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
+                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
+                        <input type="text" value="${esc(h.name)}" onchange="appState.hotels[${idx}].name=this.value; persistAndSync('Nama hotel diubah!')" class="sm:col-span-4 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-bold bg-white">
+                        <input type="text" value="${esc(h.city)}" onchange="appState.hotels[${idx}].city=this.value; persistAndSync('Kota hotel diubah!')" class="sm:col-span-3 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white">
+                        <input type="number" value="${Number(h.price)}" onchange="appState.hotels[${idx}].price=Number(this.value); persistAndSync('Harga hotel diubah!')" class="sm:col-span-2 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-bold text-blue-700 bg-white">
+                        <input type="text" value="${esc(h.rating)}" onchange="appState.hotels[${idx}].rating=this.value; persistAndSync('Rating diubah!')" class="sm:col-span-2 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white">
+                        <button type="button" onclick="appState.hotels.splice(${idx},1); persistAndSync('Hotel dihapus.'); renderHotelsList();" class="sm:col-span-1 text-red-600 hover:bg-red-100 py-1.5 rounded-lg text-xs"><i class="fa-solid fa-trash"></i></button>
+                    </div>
+                    <input type="text" value="${esc(h.desc)}" onchange="appState.hotels[${idx}].desc=this.value; persistAndSync('Deskripsi hotel diubah!')" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white">
+                </div>
+            `).join('');
+        }
+
+        function addHotel() {
+            const name = document.getElementById('new-hotel-name').value.trim();
+            const city = document.getElementById('new-hotel-city').value.trim();
+            const price = Number(document.getElementById('new-hotel-price').value);
+            const rating = document.getElementById('new-hotel-rating').value.trim() || '4.5';
+            const desc = document.getElementById('new-hotel-desc').value.trim() || 'Penginapan nyaman dan strategis.';
+            if (!name || !city || !price) return GT.showToast('Isi nama hotel, kota, dan harga.', 'warning');
+            appState.hotels.push({ id: Date.now(), name, city, price, rating, desc });
+            ['new-hotel-name', 'new-hotel-city', 'new-hotel-price', 'new-hotel-rating', 'new-hotel-desc'].forEach(id => {
+                document.getElementById(id).value = '';
+            });
+            persistAndSync('Rekomendasi hotel ditambahkan!');
+            renderHotelsList();
+        }
+
+        // ORDERS
+        function renderOrdersList() {
+            const esc = GT.escapeHtml;
+            const q = (document.getElementById('order-search-input')?.value || '').trim().toLowerCase();
+            const filterType = document.getElementById('order-filter-select')?.value || 'all';
+            const list = document.getElementById('admin-orders-list');
+
+            const filtered = appState.orders.map((o, idx) => ({ o, idx })).filter(({ o }) => {
+                const matchType = filterType === 'all' || o.type === filterType;
+                const matchQ = !q || [o.code, o.customer, o.phone, o.title, o.service].some(v => String(v || '').toLowerCase().includes(q));
+                return matchType && matchQ;
+            });
+
+            if (filtered.length === 0) {
+                list.innerHTML = `<div class="text-xs text-slate-400 italic py-6 text-center">Belum ada pesanan tiket atau resi yang cocok.</div>`;
+                return;
+            }
+
+            list.innerHTML = filtered.map(({ o, idx }) => {
+                const waDigits = GT.formatWaNumber(o.phone || '');
+                const options = ORDER_STATUS_PRESETS.map(p => `<option value="${esc(p)}">`).join('');
+                return `
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2.5">
+                        <div class="flex flex-wrap justify-between items-start gap-2">
+                            <div>
+                                <span class="font-mono font-extrabold text-xs text-red-600">${esc(o.code)}</span>
+                                <span class="ml-1.5 text-[10px] font-bold bg-slate-200 text-slate-700 px-2 py-0.5 rounded">${esc(o.service)}</span>
+                                <div class="text-sm font-extrabold text-slate-900 mt-0.5">${esc(o.title)}</div>
+                                <div class="text-xs text-slate-600">${esc(o.customer)} • ${esc(o.phone || '-')} • ${esc(o.date || '-')} ${o.amount ? '• ' + GT.formatRupiah(o.amount) : ''}</div>
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                                ${o.phone && o.phone !== '-' ? `<a href="https://wa.me/${waDigits}?text=${encodeURIComponent('Halo ' + o.customer + ', update status pesanan ' + o.code + ': ' + o.status)}" target="_blank" rel="noopener" class="bg-emerald-600 text-white text-xs font-bold px-2.5 py-1.5 rounded-lg"><i class="fa-brands fa-whatsapp"></i></a>` : ''}
+                                <button type="button" onclick="deleteOrder(${idx})" class="text-red-600 hover:bg-red-100 px-2.5 py-1.5 rounded-lg text-xs" aria-label="Hapus pesanan"><i class="fa-solid fa-trash"></i></button>
+                            </div>
+                        </div>
+                        <div class="flex flex-col sm:flex-row gap-2">
+                            <input type="text" list="order-presets-${idx}" value="${esc(o.status)}" onchange="appState.orders[${idx}].status=this.value; persistAndSync('Status ${esc(o.code)} diperbarui!')" class="flex-1 border border-slate-300 rounded-lg px-3 py-1.5 text-xs font-bold text-emerald-700 bg-white">
+                            <datalist id="order-presets-${idx}">${options}</datalist>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function deleteOrder(idx) {
+            appState.orders.splice(idx, 1);
+            persistAndSync('Pesanan dihapus.');
+            renderOrdersList();
+        }
+
+        // INFO & REVIEWS
+        function saveInfoPages() {
+            appState.info.about = document.getElementById('adm-about-text').value;
+            appState.info.terms = document.getElementById('adm-terms-text').value;
+            appState.info.contact = document.getElementById('adm-contact-text').value;
+            persistAndSync('Halaman Info berhasil diperbarui!');
+        }
+
+        function renderReviewsList() {
+            const esc = GT.escapeHtml;
+            const box = document.getElementById('admin-reviews-list');
+            if (!appState.reviews.length) {
+                box.innerHTML = `<div class="text-xs text-slate-400 italic">Belum ada ulasan.</div>`;
+                return;
+            }
+            box.innerHTML = appState.reviews.map((r, idx) => `
+                <div class="flex items-start justify-between gap-3 bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs">
+                    <div>
+                        <div class="font-bold text-slate-900">${esc(r.name)} <span class="text-amber-500 ml-1">${'★'.repeat(Math.max(1, Math.min(5, Number(r.rating) || 5)))}</span></div>
+                        <div class="text-[10px] text-slate-400">${esc(r.category)} • ${esc(r.date)}</div>
+                        <p class="text-slate-700 mt-1">${esc(r.message)}</p>
+                    </div>
+                    <button type="button" onclick="appState.reviews.splice(${idx},1); persistAndSync('Ulasan dihapus.'); renderReviewsList();" class="text-red-600 hover:bg-red-100 px-2 py-1 rounded-lg shrink-0"><i class="fa-solid fa-trash"></i></button>
+                </div>
+            `).join('');
+        }
+
+        // PUBLISH, BACKUP & SECURITY
+        function downloadSiteConfigJson() {
+            const payload = GT.deepClone(appState);
+            payload.meta.updatedAt = new Date().toISOString();
+            // Do not publish personal customer orders into public site-config.json
+            payload.orders = [];
+            GT.downloadFile('site-config.json', JSON.stringify(payload, null, 2), 'application/json;charset=utf-8');
+            GT.showToast('site-config.json diunduh! Ganti file data/site-config.json di hosting Anda.', 'success');
+        }
+
+        function downloadFullBackupJson() {
+            const payload = GT.deepClone(appState);
+            payload.meta.updatedAt = new Date().toISOString();
+            GT.downloadFile(`gawaitrans-backup-${new Date().toISOString().split('T')[0]}.json`, JSON.stringify(payload, null, 2), 'application/json;charset=utf-8');
+            GT.showToast('Backup lengkap berhasil diunduh!', 'success');
+        }
+
+        function handleImportJson(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (evt) => {
+                try {
+                    const parsed = JSON.parse(evt.target.result);
+                    appState = GT.normalizeState(parsed);
+                    persistAndSync('Data backup berhasil di-import!');
+                    populateAllForms();
+                } catch {
+                    GT.showToast('File JSON tidak valid.', 'error');
+                }
+            };
+            reader.readAsText(file);
+            e.target.value = '';
+        }
+
+        function changeOwnerPin() {
+            const oldPin = document.getElementById('adm-old-pin').value.trim();
+            const newPin = document.getElementById('adm-new-pin').value.trim();
+            const currentPin = String((appState.auth && appState.auth.adminPin) || '1234');
+            if (oldPin !== currentPin) return GT.showToast('PIN lama salah.', 'error');
+            if (newPin.length < 4) return GT.showToast('PIN baru minimal 4 digit.', 'warning');
+            appState.auth.adminPin = newPin;
+            document.getElementById('adm-old-pin').value = '';
+            document.getElementById('adm-new-pin').value = '';
+            persistAndSync('PIN Pemilik berhasil diubah!');
+        }
+
+        function openResetConfirm() {
+            document.getElementById('reset-confirm-dialog').showModal();
+        }
+
+        async function confirmResetAllData() {
+            document.getElementById('reset-confirm-dialog').close();
+            GT.clearLocalState();
+            const loaded = await GT.loadState();
+            appState = loaded.state;
+            populateAllForms();
+            GT.showToast('Semua data dikembalikan ke pengaturan awal.', 'info');
+        }
+
+        // Init
+        (async function init() {
+            GT.initDialogLightDismissFallback();
+            GT.initPwa({
+                installButtonId: 'owner-pwa-install-btn',
+                iosDialogId: 'ios-install-dialog'
+            });
+
+            const loaded = await GT.loadState();
+            appState = loaded.state;
+            refreshStatsAndHeader();
+
+            if (sessionStorage.getItem(SESSION_KEY) === '1') {
+                showOwnerApp();
+            }
+
+            // Live sync if a passenger places an order in another tab
+            GT.onExternalStateChange((newState) => {
+                appState = newState;
+                if (!document.getElementById('owner-app').classList.contains('hidden')) {
+                    refreshStatsAndHeader();
+                    renderOrdersList();
+                    renderReviewsList();
+                    GT.showToast('Data pesanan/ulasan terbaru masuk!', 'info');
+                }
+            });
+        })();
+    </script>
+</body>
+</html>

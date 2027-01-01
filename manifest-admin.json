@@ -1,0 +1,48 @@
+{
+  "id": "./?app=pemilik",
+  "name": "GawaiTrans Owner - Panel Pemilik",
+  "short_name": "GT Owner",
+  "description": "Dashboard pemilik GawaiTrans untuk mengatur harga rute, jadwal, kargo, paket wisata, hotel, promo, kursi armada, pesanan tiket & resi.",
+  "lang": "id",
+  "start_url": "./admin.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "categories": ["business", "productivity"],
+  "icons": [
+    {
+      "src": "./assets/admin-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/admin-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/admin-icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Ubah Harga Rute",
+      "short_name": "Rute",
+      "url": "./admin.html#routes",
+      "icons": [{ "src": "./assets/admin-icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Pesanan Masuk",
+      "short_name": "Pesanan",
+      "url": "./admin.html#orders",
+      "icons": [{ "src": "./assets/admin-icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}
